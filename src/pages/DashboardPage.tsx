@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import TimezoneManager from '../components/timezone/TimezoneManager';
 import UserSettings from '../components/settings/UserSettings';
-import FavoriteTimezones from '../components/timezone/FavoriteTimezones';
 import { dashboardApi, DashboardStats } from '../services/api';
 
 interface UserWithMembership {
@@ -38,7 +37,7 @@ const DashboardPage: React.FC = () => {
     // Check if there's a hash in the URL when component mounts
     const handleHashChange = () => {
       const hash = window.location.hash.slice(1); // Remove the '#' character
-      if (hash === 'timezones' || hash === 'favorites' || hash === 'overview' || hash === 'settings') {
+      if (hash === 'timezones' || hash === 'overview' || hash === 'settings') {
         setActiveTab(hash);
       }
     };
@@ -151,16 +150,6 @@ const DashboardPage: React.FC = () => {
               Overview
             </button>
             <button
-              onClick={() => changeTab('favorites')}
-              className={`py-4 px-1 inline-flex items-center border-b-2 font-medium text-sm ${
-                activeTab === 'favorites'
-                  ? 'border-primary text-primary dark:text-primary-light'
-                  : 'border-transparent text-text-secondary dark:text-text-secondary-dark hover:text-text-primary dark:hover:text-text-primary-dark hover:border-border dark:hover:border-border-dark'
-              }`}
-            >
-              Favorites
-            </button>
-            <button
               onClick={() => changeTab('timezones')}
               className={`py-4 px-1 inline-flex items-center border-b-2 font-medium text-sm ${
                 activeTab === 'timezones'
@@ -221,12 +210,12 @@ const DashboardPage: React.FC = () => {
                   </div>
                 </div>
                 <div className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
-                  <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Active Favorites</div>
+                  <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Configuration Count</div>
                   <div className="text-3xl font-bold mt-2 text-text-primary dark:text-text-primary-dark">
-                    {dashboardStats?.activeFavoritesCount || 0}
+                    {dashboardStats?.savedTimezoneSetCount || 0}
                   </div>
                   <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1">
-                    {isPro ? 'Unlimited favorites' : 'Pro users can save unlimited favorites'}
+                    {isPro ? 'Unlimited configurations' : 'Pro users can save unlimited configurations'}
                   </div>
                 </div>
               </div>
@@ -302,16 +291,16 @@ const DashboardPage: React.FC = () => {
           </div>
         )}
         
-        {activeTab === 'favorites' && (
-          <FavoriteTimezones />
-        )}
-        
         {activeTab === 'timezones' && (
-          <TimezoneManager />
+          <div>
+            <TimezoneManager />
+          </div>
         )}
         
         {activeTab === 'settings' && (
-          <UserSettings />
+          <div>
+            <UserSettings />
+          </div>
         )}
       </div>
       
