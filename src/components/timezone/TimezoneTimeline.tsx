@@ -104,23 +104,6 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   // Get weekend days from settings
   const weekendDays = settings?.weekendDays || [0, 6]; // Default to Saturday and Sunday
   
-  // Number of hours to display (24 for a full day)
-  const hoursToDisplay = 24;
-  
-  // Generate hours array based on the time format
-  const hours = useMemo(() => {
-    const hoursArray = [];
-    for (let i = 0; i < hoursToDisplay; i++) {
-      if (timeFormat === '12h') {
-        const hour12 = i === 0 ? '12a' : i < 12 ? `${i}a` : i === 12 ? '12p' : `${i - 12}p`;
-        hoursArray.push(hour12);
-      } else {
-        hoursArray.push(`${i.toString().padStart(2, '0')}`);
-      }
-    }
-    return hoursArray;
-  }, [timeFormat]);
-
   // Meeting-related state
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isCreatingMeeting, setIsCreatingMeeting] = useState(false);
@@ -525,12 +508,15 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
     const startHour = parseInt(timezone.workingHoursStart.split(':')[0], 10);
     const endHour = parseInt(timezone.workingHoursEnd.split(':')[0], 10);
     
+    // Convert the hour index to the local hour in this timezone
+    const localHour = date.set({ hour }).setZone(timezone.identifier).hour;
+    
     // Handle cases where working hours cross midnight
     if (startHour > endHour) {
-      return hour >= startHour || hour < endHour;
+      return localHour >= startHour || localHour < endHour;
     }
     
-    return hour >= startHour && hour < endHour;
+    return localHour >= startHour && localHour < endHour;
   };
 
   // Convert an hour from one timezone to another
@@ -584,21 +570,10 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
     
     // For each timezone, increment the count for each working hour
     timezones.forEach(timezone => {
-      const startHour = parseInt(timezone.workingHoursStart.split(':')[0], 10);
-      const endHour = parseInt(timezone.workingHoursEnd.split(':')[0], 10);
-      
-      // Handle cases where working hours cross midnight
-      if (startHour < endHour) {
-        for (let hour = startHour; hour < endHour; hour++) {
-          overlapMap.set(hour, (overlapMap.get(hour) || 0) + 1);
-        }
-      } else {
-        // Hours from start to midnight
-        for (let hour = startHour; hour < 24; hour++) {
-          overlapMap.set(hour, (overlapMap.get(hour) || 0) + 1);
-        }
-        // Hours from midnight to end
-        for (let hour = 0; hour < endHour; hour++) {
+      // Check each hour in the timeline (0-23) to see if it's a working hour in this timezone
+      for (let hour = 0; hour < 24; hour++) {
+        // Use our isWithinWorkingHours function that handles timezone conversion
+        if (isWithinWorkingHours(timezone, hour)) {
           overlapMap.set(hour, (overlapMap.get(hour) || 0) + 1);
         }
       }
@@ -609,25 +584,48 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
     return result;
   };
   
-  const overlappingHours = useMemo(() => findOverlappingHours(), [timezones]);
+  const overlappingHours = useMemo(() => findOverlappingHours(), [timezones, date]);
   
   // Find the best meeting time (max overlap during working hours)
-  const bestMeetingTime = useMemo(() => {
-    if (timezones.length < 2) return null;
+  const suggestedMeetingTimes = useMemo(() => {
+    if (timezones.length < 2) return [];
     
-    const sorted = [...overlappingHours].sort((a, b) => {
-      // Sort by count first (descending)
-      if (b.count !== a.count) return b.count - a.count;
+    // Find all hours where we have at least 75% of timezones overlapping
+    const minOverlapThreshold = Math.max(2, Math.ceil(timezones.length * 0.75));
+    const fullOverlapThreshold = timezones.length;
+    
+    // First, get hours with complete overlap (all timezones)
+    let bestHours = overlappingHours
+      .filter(h => h.count >= fullOverlapThreshold)
+      .map(h => h.hour);
+    
+    // If no full overlap exists, find hours with the most overlap (at least 75%)
+    if (bestHours.length === 0) {
+      const maxOverlap = Math.max(...overlappingHours.map(h => h.count));
+      if (maxOverlap >= minOverlapThreshold) {
+        bestHours = overlappingHours
+          .filter(h => h.count === maxOverlap)
+          .map(h => h.hour);
+      }
+    }
+    
+    // Sort hours by proximity to midday in UTC (more convenient times)
+    bestHours.sort((a, b) => {
+      const aHourInUTC = date.set({ hour: a }).toUTC().hour;
+      const bHourInUTC = date.set({ hour: b }).toUTC().hour;
       
-      // If counts are equal, prefer hours in the middle of the day
-      const aDist = Math.abs(a.hour - 12);
-      const bDist = Math.abs(b.hour - 12);
-      return aDist - bDist;
+      // Calculate distance from noon (12 PM)
+      const aDistFromNoon = Math.abs(aHourInUTC - 12);
+      const bDistFromNoon = Math.abs(bHourInUTC - 12);
+      
+      return aDistFromNoon - bDistFromNoon;
     });
     
-    // Return the hour with the highest overlap
-    return sorted[0].count > 0 ? sorted[0].hour : null;
-  }, [overlappingHours, timezones]);
+    return bestHours;
+  }, [overlappingHours, timezones, date]);
+  
+  // The primary suggested meeting time (best of the suggested times)
+  const bestMeetingTime = suggestedMeetingTimes.length > 0 ? suggestedMeetingTimes[0] : null;
   
   // If no timezones are provided, show a message
   if (timezones.length === 0) {
@@ -722,30 +720,14 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
         onMouseUp={handleMouseUp}
       >
         <div className="min-w-full table-fixed">
-          {/* Hours header */}
+          {/* Remove the hours header row and replace with a spacer */}
           <div className="flex border-b border-border dark:border-border-dark">
             <div className="w-[110px] p-2 border-r border-border dark:border-border-dark">
               <span className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">Timezone</span>
             </div>
             <div className="flex flex-1">
-              {hours.map((hour, index) => (
-                <div 
-                  key={`hour-${index}`}
-                  className={`hour-cell flex-1 p-1 text-center relative ${
-                    hoveredHour === index ? 'bg-primary/10 dark:bg-primary-light/10' : ''
-                  } ${
-                    selectedTimeRange && index >= selectedTimeRange.start && index <= selectedTimeRange.end 
-                      ? 'bg-primary/15 dark:bg-primary-light/15' : ''
-                  }`}
-                  onMouseEnter={() => setHoveredHour(index)}
-                  onMouseLeave={() => setHoveredHour(null)}
-                  onMouseDown={() => handleMouseDown(index)}
-                  onMouseMove={() => handleMouseMove(index)}
-                >
-                  <span className="text-xs font-mono text-text-secondary dark:text-text-secondary-dark flex items-center justify-center">
-                    {hour}
-                  </span>
-                </div>
+              {Array.from({ length: 24 }).map((_, index) => (
+                <div key={`spacer-${index}`} className="flex-1"></div>
               ))}
             </div>
           </div>
@@ -771,6 +753,43 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                 </div>
               </div>
               <div className="flex flex-1 relative">
+                {/* Overlap indicators - Adding a new vertical overlay for hours with good overlap */}
+                {timezones.length > 1 && tzIndex === 0 && (
+                  <div className="absolute inset-0 flex pointer-events-none z-10">
+                    {overlappingHours.map((data, hourIndex) => {
+                      // Only show overlap indicator if it includes at least 2/3 of timezones
+                      const threshold = timezones.length > 2 ? Math.ceil(timezones.length * 2/3) : timezones.length;
+                      const showOverlapIndicator = data.count >= threshold;
+                      
+                      // Count working hours overlap for visual intensity
+                      const workingHoursCount = timezones.reduce((count, tz) => {
+                        return count + (isWithinWorkingHours(tz, hourIndex) ? 1 : 0);
+                      }, 0);
+                      
+                      // Strong indicator when all or most timezones have working hours overlap
+                      const isStrongOverlap = workingHoursCount >= threshold;
+                      
+                      const width = 100 / 24; // Each hour is 1/24 of the width
+                      const left = hourIndex * width;
+                      
+                      return showOverlapIndicator ? (
+                        <div
+                          key={`overlap-indicator-${hourIndex}`}
+                          className={isStrongOverlap 
+                            ? 'absolute top-0 bottom-0 bg-primary/15 dark:bg-primary-light/15' 
+                            : 'absolute top-0 bottom-0 bg-blue-400/15 dark:bg-blue-500/15'
+                          }
+                          style={{
+                            left: `${left}%`,
+                            width: `${width}%`,
+                            height: `${timezones.length * 100}%`
+                          }}
+                        ></div>
+                      ) : null;
+                    })}
+                  </div>
+                )}
+                
                 {/* Weekend background */}
                 <div className="absolute inset-y-0 flex w-full">
                   {Array.from({ length: 24 }).map((_, hourIndex) => {
@@ -854,15 +873,20 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                 </div>
                 
                 {/* Hour cells */}
-                {hours.map((_, hourIndex) => {
+                {Array.from({ length: 24 }).map((_, hourIndex) => {
                   const isWorkingHour = isWithinWorkingHours(timezone, hourIndex);
                   const isHovered = hoveredHour === hourIndex;
                   const isSelected = selectedTimeRange && hourIndex >= selectedTimeRange.start && hourIndex <= selectedTimeRange.end;
                   const isWeekendHour = isWeekend(timezone.identifier, hourIndex);
-                  const isBestMeetingTime = bestMeetingTime === hourIndex && isWorkingHour;
+                  const isSuggestedMeetingTime = suggestedMeetingTimes.includes(hourIndex) && isWorkingHour;
                   
                   // Get the equivalent hour in this timezone
                   const localHour = date.set({ hour: hourIndex }).setZone(timezone.identifier).hour;
+                  
+                  // Format hour for display
+                  const displayHour = timeFormat === '12h' 
+                    ? localHour === 0 ? '12a' : localHour > 12 ? `${localHour - 12}p` : localHour === 12 ? '12p' : `${localHour}a`
+                    : `${localHour.toString().padStart(2, '0')}`;
                   
                   return (
                     <div 
@@ -872,15 +896,20 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                       } ${
                         isSelected ? 'bg-primary/15 dark:bg-primary-light/15' : ''
                       } ${
-                        isBestMeetingTime ? 'border border-dashed border-primary dark:border-primary-light' : ''
+                        isSuggestedMeetingTime ? 'bg-primary/15 dark:bg-primary-light/15' : ''
                       }`}
                       onMouseEnter={() => setHoveredHour(hourIndex)}
                       onMouseLeave={() => setHoveredHour(null)}
                       onMouseDown={() => handleMouseDown(hourIndex)}
                       onMouseMove={() => handleMouseMove(hourIndex)}
                     >
+                      {/* Hour label in top-right corner */}
+                      <div className="absolute top-0 right-1 text-[9px] font-mono text-text-secondary/70 dark:text-text-secondary-dark/70">
+                        {displayHour}
+                      </div>
+                      
                       {!isHovered && (
-                        <div className="text-xs opacity-80">
+                        <div className={`text-xs ${isWorkingHour ? 'text-yellow-500 dark:text-yellow-400' : 'text-blue-500/70 dark:text-blue-400/70'}`}>
                           {renderClockIcon(hourIndex, timezone.identifier)}
                         </div>
                       )}
@@ -888,17 +917,12 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                       {isHovered && (
                         <div className="text-xs font-mono text-text-primary dark:text-text-primary-dark font-medium">
                           {timeFormat === '12h' 
-                            ? localHour === 0 ? '12' : localHour > 12 ? (localHour - 12).toString() : localHour.toString()
-                            : localHour.toString()
+                            ? localHour === 0 ? '12AM' : 
+                              localHour > 12 ? `${localHour - 12}PM` : 
+                              localHour === 12 ? '12PM' : 
+                              `${localHour}AM`
+                            : `${localHour.toString().padStart(2, '0')}:00`
                           }
-                        </div>
-                      )}
-                      
-                      {isBestMeetingTime && (
-                        <div className="absolute top-0 right-0">
-                          <svg className="h-3 w-3 text-primary dark:text-primary-light" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                          </svg>
                         </div>
                       )}
                     </div>
@@ -916,8 +940,9 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
               </div>
               <div className="flex flex-1">
                 {overlappingHours.map((data, index) => {
-                  const percentage = (data.count / timezones.length) * 100;
-                  const intensity = Math.max(0.1, percentage / 100);
+                  // Calculate percentage of timezones that overlap
+                  const baseIntensity = data.count > 0 ? (data.count / timezones.length) : 0;
+                  const opacity = data.count === 0 ? 0.1 : 0.3 + (baseIntensity * 0.7); // Scale from 0.3 to 1.0
                   
                   // Count how many timezones have this hour as a working hour
                   const workingHoursCount = timezones.reduce((count, tz) => {
@@ -927,6 +952,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                   // Use a special color when all overlaps are during working hours
                   const isAllWorkingHours = data.count > 0 && workingHoursCount === data.count;
                   
+                  // Calculate threshold for significant overlap
+                  const threshold = timezones.length > 2 ? Math.ceil(timezones.length * 2/3) : timezones.length;
+                  const isSignificantOverlap = data.count >= threshold && workingHoursCount >= threshold;
+                  const isSuggestedTime = suggestedMeetingTimes.includes(index);
+                  
                   return (
                     <div 
                       key={`overlap-${index}`}
@@ -935,6 +965,10 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                       } ${
                         selectedTimeRange && index >= selectedTimeRange.start && index <= selectedTimeRange.end 
                           ? 'bg-primary/15 dark:bg-primary-light/15' : ''
+                      } ${
+                        isSignificantOverlap ? 'bg-primary/15 dark:bg-primary-light/15' : ''
+                      } ${
+                        isSuggestedTime ? 'bg-primary/20 dark:bg-primary-light/20 border-t-2 border-b-2 border-primary dark:border-primary-light' : ''
                       }`}
                       onMouseEnter={() => setHoveredHour(index)}
                       onMouseLeave={() => setHoveredHour(null)}
@@ -943,10 +977,12 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                     >
                       <div 
                         className={`h-4 ${isAllWorkingHours ? 'bg-yellow-500' : 'bg-primary'} dark:${isAllWorkingHours ? 'bg-yellow-400' : 'bg-primary-light'} rounded relative`} 
-                        style={{ opacity: intensity }}
+                        style={{ opacity }}
                       >
                         {data.count > 0 && (
-                          <span className="absolute inset-0 flex items-center justify-center text-xs font-medium text-white dark:text-text-primary-dark">
+                          <span className={`absolute inset-0 flex items-center justify-center text-xs font-medium ${
+                            opacity > 0.6 ? 'text-white dark:text-white' : 'text-primary dark:text-primary-light'
+                          }`}>
                             {data.count}
                           </span>
                         )}
@@ -1001,20 +1037,20 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
         </div>
       )}
       
-      {/* Best meeting time suggestion */}
-      {bestMeetingTime !== null && timezones.length > 1 && (
+      {/* Suggested Meeting Time */}
+      {suggestedMeetingTimes.length > 0 && timezones.length > 1 && (
         <div className="mt-4 p-4 bg-primary/10 dark:bg-primary-light/10 rounded-md border border-primary/30 dark:border-primary-light/30">
           <h3 className="text-md font-medium text-primary dark:text-primary-light mb-2 flex items-center">
             <svg className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
             </svg>
-            Suggested Meeting Time
+            Suggested Meeting {suggestedMeetingTimes.length > 1 ? 'Times' : 'Time'}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {timezones.map(timezone => {
               // Get the equivalent hour in this timezone using date conversion
               const equivalentHour = date
-                .set({ hour: bestMeetingTime }) // Use the base date with the best hour
+                .set({ hour: bestMeetingTime || 0 }) // Use the base date with the best hour
                 .setZone(timezone.identifier) // Convert to the target timezone
                 .hour;
                 
@@ -1023,16 +1059,31 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                 : `${equivalentHour.toString().padStart(2, '0')}:00`;
               
               return (
-                <div key={`best-${timezone.identifier}`} className="text-sm">
-                  <span className="font-medium text-text-primary dark:text-text-primary-dark">{timezone.city}: </span>
-                  <span className="text-text-secondary dark:text-text-secondary-dark">
-                    {formattedTime}
-                  </span>
+                <div key={`suggested-time-${timezone.identifier}`} className="flex items-start">
+                  <span className="font-medium text-primary dark:text-primary-light mr-1">{timezone.city}:</span>
+                  <span className="text-text-primary dark:text-text-primary-dark">{formattedTime}</span>
                 </div>
               );
             })}
           </div>
-          <p className="text-xs text-text-secondary dark:text-text-secondary-dark mt-2">
+          {suggestedMeetingTimes.length > 1 && (
+            <div className="mt-3 text-xs text-text-secondary dark:text-text-secondary-dark">
+              <div className="font-medium mb-1">Alternative times with good overlap:</div>
+              <div className="flex flex-wrap gap-2">
+                {suggestedMeetingTimes.slice(1).map(hour => {
+                  const baseTime = date.set({ hour });
+                  return (
+                    <div key={`alt-time-${hour}`} className="bg-primary/5 dark:bg-primary-light/5 px-2 py-1 rounded">
+                      {timeFormat === '12h' 
+                        ? baseTime.toFormat('h:mm a') 
+                        : baseTime.toFormat('HH:mm')} UTC
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          <p className="text-xs text-text-secondary dark:text-text-secondary-dark mt-3">
             This suggestion is based on the maximum overlap of working hours across all selected timezones.
           </p>
         </div>
