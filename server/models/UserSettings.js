@@ -24,6 +24,10 @@ const userSettingsSchema = new mongoose.Schema({
     type: Boolean,
     default: true
   },
+  weekendDays: {
+    type: [Number],
+    default: [0, 6]  // Default to Sunday (0) and Saturday (6)
+  },
   timeFormat: {
     type: String,
     enum: ['12h', '24h'],

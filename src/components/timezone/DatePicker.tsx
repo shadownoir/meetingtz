@@ -1,5 +1,6 @@
 import React from 'react';
 import { DateTime } from 'luxon';
+import { useSettings } from '../../context/SettingsContext';
 
 interface DatePickerProps {
   selectedDate: DateTime;
@@ -7,6 +8,8 @@ interface DatePickerProps {
 }
 
 const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) => {
+  const { isWeekendDay } = useSettings();
+  
   // Format date for input field
   const formattedDate = selectedDate.toFormat('yyyy-MM-dd');
   
@@ -35,7 +38,8 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
   
   // Get day of week display
   const dayOfWeek = selectedDate.toFormat('EEEE');
-  const isWeekend = dayOfWeek === 'Saturday' || dayOfWeek === 'Sunday';
+  const dayNumber = selectedDate.weekday % 7; // Convert to 0-based (0 = Sunday, 6 = Saturday) to match settings format
+  const isWeekend = isWeekendDay(dayNumber);
   
   return (
     <div className="bg-card dark:bg-card-dark p-6 rounded-card shadow-card border border-border/30 dark:border-border-dark">
@@ -65,7 +69,7 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
           <div className="relative">
             <input 
               type="date" 
-              className="py-1.5 px-3 border border-border dark:border-border-dark rounded focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light transition-all duration-150 bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark"
+              className="py-1.5 px-3 border border-border dark:border-border-dark rounded focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light transition-all duration-150 bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark dark:[color-scheme:dark]"
               value={formattedDate}
               onChange={handleDateChange}
               aria-label="Select date"

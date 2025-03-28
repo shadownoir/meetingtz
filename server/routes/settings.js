@@ -17,6 +17,7 @@ router.get('/', verifyToken, async (req, res) => {
         defaultWorkingHoursStart: '09:00',
         defaultWorkingHoursEnd: '17:00',
         showWeekends: true,
+        weekendDays: [0, 6], // Default to Sunday and Saturday
         timeFormat: '24h',
         notifications: true
       });
@@ -39,6 +40,7 @@ router.put('/', verifyToken, async (req, res) => {
       defaultWorkingHoursStart,
       defaultWorkingHoursEnd,
       showWeekends,
+      weekendDays,
       timeFormat,
       notifications
     } = req.body;
@@ -52,6 +54,7 @@ router.put('/', verifyToken, async (req, res) => {
       settings.defaultWorkingHoursStart = defaultWorkingHoursStart || settings.defaultWorkingHoursStart;
       settings.defaultWorkingHoursEnd = defaultWorkingHoursEnd || settings.defaultWorkingHoursEnd;
       settings.showWeekends = showWeekends !== undefined ? showWeekends : settings.showWeekends;
+      settings.weekendDays = weekendDays || settings.weekendDays;
       settings.timeFormat = timeFormat || settings.timeFormat;
       settings.notifications = notifications !== undefined ? notifications : settings.notifications;
     } else {
@@ -62,6 +65,7 @@ router.put('/', verifyToken, async (req, res) => {
         defaultWorkingHoursStart,
         defaultWorkingHoursEnd,
         showWeekends,
+        weekendDays: weekendDays || [0, 6],
         timeFormat,
         notifications
       });

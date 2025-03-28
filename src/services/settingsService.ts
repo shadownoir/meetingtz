@@ -28,7 +28,7 @@ export const settingsService = {
         timeFormat: backendSettings.timeFormat || DEFAULT_SETTINGS.timeFormat,
         defaultStartTime: backendSettings.defaultWorkingHoursStart || DEFAULT_SETTINGS.defaultStartTime,
         defaultEndTime: backendSettings.defaultWorkingHoursEnd || DEFAULT_SETTINGS.defaultEndTime,
-        weekendDays: backendSettings.showWeekends ? [0, 6] : [],
+        weekendDays: backendSettings.weekendDays || DEFAULT_SETTINGS.weekendDays,
         browserNotifications: backendSettings.notifications || DEFAULT_SETTINGS.browserNotifications,
         createdAt: backendSettings.createdAt || new Date().toISOString(),
         updatedAt: backendSettings.updatedAt || new Date().toISOString()
@@ -57,7 +57,7 @@ export const settingsService = {
         timeFormat: updates.timeFormat,
         defaultWorkingHoursStart: updates.defaultStartTime,
         defaultWorkingHoursEnd: updates.defaultEndTime,
-        showWeekends: updates.weekendDays && updates.weekendDays.length > 0,
+        weekendDays: updates.weekendDays,
         notifications: updates.browserNotifications
       };
       
@@ -75,7 +75,7 @@ export const settingsService = {
         timeFormat: backendSettings.timeFormat || DEFAULT_SETTINGS.timeFormat,
         defaultStartTime: backendSettings.defaultWorkingHoursStart || DEFAULT_SETTINGS.defaultStartTime,
         defaultEndTime: backendSettings.defaultWorkingHoursEnd || DEFAULT_SETTINGS.defaultEndTime,
-        weekendDays: backendSettings.showWeekends ? [0, 6] : [],
+        weekendDays: backendSettings.weekendDays || DEFAULT_SETTINGS.weekendDays,
         browserNotifications: backendSettings.notifications || DEFAULT_SETTINGS.browserNotifications,
         createdAt: backendSettings.createdAt || new Date().toISOString(),
         updatedAt: backendSettings.updatedAt || new Date().toISOString()
