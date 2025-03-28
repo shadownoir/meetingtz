@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import TimezoneManager from '../components/timezone/TimezoneManager';
+import UserSettings from '../components/settings/UserSettings';
 
 interface UserWithMembership {
   id: string;
@@ -211,88 +212,11 @@ const DashboardPage: React.FC = () => {
         )}
         
         {activeTab === 'timezones' && (
-          <div>
-            <h3 className="text-xl font-semibold mb-4">My Time Zones</h3>
-            <TimezoneManager />
-          </div>
+          <TimezoneManager />
         )}
         
         {activeTab === 'settings' && (
-          <div>
-            <h3 className="text-xl font-semibold mb-4">Settings</h3>
-            <div className="space-y-6">
-              <div>
-                <h4 className="font-medium mb-2">Profile Information</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Full Name</label>
-                    <input 
-                      type="text" 
-                      className="input-field" 
-                      value={user?.fullName}
-                      disabled
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Email Address</label>
-                    <input 
-                      type="email" 
-                      className="input-field" 
-                      value={user?.email}
-                      disabled
-                    />
-                  </div>
-                </div>
-              </div>
-              
-              <div>
-                <h4 className="font-medium mb-2">Preferences</h4>
-                <div className="space-y-3">
-                  <div className="flex items-center">
-                    <input type="checkbox" id="pref-1" className="mr-2" />
-                    <label htmlFor="pref-1">
-                      Use 24-hour format (military time)
-                    </label>
-                  </div>
-                  <div className="flex items-center">
-                    <input type="checkbox" id="pref-2" className="mr-2" />
-                    <label htmlFor="pref-2">
-                      Auto-detect my timezone
-                    </label>
-                  </div>
-                </div>
-              </div>
-              
-              <div>
-                <h4 className="font-medium mb-2">Membership</h4>
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <div className="font-medium">
-                    Current Plan: {isPro ? 'Pro' : 'Basic'}
-                  </div>
-                  {isPro ? (
-                    <div className="mt-2">
-                      <p className="text-sm text-gray-600 mb-2">
-                        Your Pro plan is active until {formatDate(userWithMembership?.membershipExpiryDate)}.
-                      </p>
-                      <button className="text-primary text-sm hover:underline">Manage Subscription</button>
-                    </div>
-                  ) : (
-                    <div className="mt-2">
-                      <p className="text-sm text-gray-600 mb-2">
-                        Upgrade to Pro for unlimited configurations and premium features.
-                      </p>
-                      <button 
-                        onClick={() => setShowUpgradeModal(true)}
-                        className="btn btn-sm btn-primary"
-                      >
-                        Upgrade to Pro
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+          <UserSettings />
         )}
       </div>
       

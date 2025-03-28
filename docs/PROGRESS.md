@@ -27,13 +27,23 @@
 - [x] Added optimal meeting time calculation algorithm
 - [x] Enhanced timezone search with smart ranking algorithm
 - [x] Added date selection functionality
+- [x] Implemented user settings persistence
+  - [x] Created UserSettings model in MongoDB
+  - [x] Added settings API endpoints
+  - [x] Built settings UI with theme and working hours preferences
+  - [x] Created migration script for existing users
+- [x] Completed frontend integration with MongoDB timezone configs
+  - [x] Implemented timezone configuration saving to MongoDB
+  - [x] Added auto-loading of default configurations
+  - [x] Implemented membership limits (3 saved configurations for Basic users)
+  - [x] Enhanced UI with configuration details and status indicators
 
 ## In Progress
-- [ ] Frontend integration with MongoDB timezone configs
-- [ ] Implementing timezone configuration saving to MongoDB
-- [ ] Finalizing working hours customization
-- [ ] Testing membership limits (3 saved configurations for Basic users)
 - [ ] Daylight Saving Time awareness improvements
+- [ ] Finalizing working hours customization
+- [ ] Day/night visualization for timezone timeline
+- [ ] Applying theme preferences throughout the application
+- [ ] Implementing shareable configuration links
 
 ## Upcoming Tasks
 - [ ] Develop overlap detection for optimal meeting times

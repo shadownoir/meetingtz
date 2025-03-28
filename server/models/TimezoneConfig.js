@@ -7,7 +7,17 @@ const timezoneSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
-  timezone: {
+  city: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  country: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  identifier: {
     type: String,
     required: true
   },

@@ -5,6 +5,7 @@ import connectDB from './config/db.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/user.js';
 import timezoneRoutes from './routes/timezone.js';
+import settingsRoutes from './routes/settings.js';
 import { verifyToken } from './middleware/auth.js';
 
 // Load environment variables - make sure this runs first
@@ -30,6 +31,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/user', verifyToken, userRoutes);
 app.use('/api/timezone', verifyToken, timezoneRoutes);
+app.use('/api/user/settings', verifyToken, settingsRoutes);
 
 // Basic route
 app.get('/', (req, res) => {

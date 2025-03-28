@@ -36,9 +36,20 @@ const TimezoneManager: React.FC = () => {
         setIsLoading(true);
         const response = await timezoneApi.getConfigurations();
         setSavedConfigs(response.timezoneConfigs || []);
+        
+        // If there's a default configuration, load it automatically
+        const defaultConfig = response.timezoneConfigs?.find(config => config.isDefault);
+        if (defaultConfig) {
+          setSelectedTimezones(defaultConfig.timezones);
+        }
+        
         setIsLoading(false);
       } catch (error) {
         console.error('Error fetching saved configurations:', error);
+        setSaveMessage({
+          text: 'Failed to load your saved configurations',
+          type: 'error'
+        });
         setIsLoading(false);
       }
     };
@@ -92,6 +103,15 @@ const TimezoneManager: React.FC = () => {
     if (selectedTimezones.length === 0) {
       setSaveMessage({
         text: 'Please add at least one timezone',
+        type: 'error'
+      });
+      return;
+    }
+    
+    // Check membership limits on frontend as well
+    if (!isPro && savedConfigs.length >= 3) {
+      setSaveMessage({
+        text: 'Basic plan is limited to 3 saved configurations. Please upgrade to Pro.',
         type: 'error'
       });
       return;
@@ -227,13 +247,22 @@ const TimezoneManager: React.FC = () => {
       )}
       
       {/* Save Configuration */}
-      <div className="bg-white p-6 rounded-lg shadow-md">
+      <div className="bg-white p-6 rounded-lg shadow-md mb-6">
         <h2 className="text-xl font-semibold mb-4">Save Configuration</h2>
+        
+        {saveMessage && (
+          <div className={`mb-4 p-3 rounded ${
+            saveMessage.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+          }`}>
+            {saveMessage.text}
+          </div>
+        )}
         
         {!canSaveMore && !isPro && (
           <div className="mb-4 p-3 bg-yellow-100 text-yellow-800 rounded">
-            You've reached the limit of 3 saved configurations on the Basic plan.
-            <button className="ml-2 text-primary font-medium hover:underline">
+            <p>You've reached the limit of 3 saved configurations on the Basic plan.</p>
+            <p className="mt-1">Upgrade to Pro for unlimited configurations and more features.</p>
+            <button className="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded transition-colors">
               Upgrade to Pro
             </button>
           </div>
@@ -242,14 +271,14 @@ const TimezoneManager: React.FC = () => {
         <div className="flex space-x-2">
           <input 
             type="text"
-            className="input-field flex-1"
+            className="flex-1 p-2 border border-gray-300 rounded-md"
             placeholder="Configuration name"
             value={configName}
             onChange={(e) => setConfigName(e.target.value)}
-            disabled={!canSaveMore}
+            disabled={!canSaveMore || isSaving}
           />
           <button 
-            className="btn btn-primary"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition-colors disabled:bg-gray-400"
             onClick={handleSaveConfig}
             disabled={isSaving || !canSaveMore}
           >
@@ -257,26 +286,37 @@ const TimezoneManager: React.FC = () => {
           </button>
         </div>
         
-        {isLoading ? (
-          <div className="mt-4 text-center py-4">
-            <p className="text-gray-500">Loading saved configurations...</p>
-          </div>
-        ) : savedConfigs.length > 0 ? (
-          <div className="mt-4">
-            <h3 className="font-medium mb-2">Saved Configurations</h3>
+        {/* Saved configurations list */}
+        <div className="mt-6">
+          <h3 className="font-medium mb-3">Your Saved Configurations {savedConfigs.length > 0 && `(${savedConfigs.length}${!isPro ? '/3' : ''})`}</h3>
+          
+          {isLoading ? (
+            <div className="text-center py-4">
+              <p className="text-gray-500">Loading saved configurations...</p>
+            </div>
+          ) : savedConfigs.length > 0 ? (
             <ul className="space-y-2">
               {savedConfigs.map(config => (
-                <li key={config._id} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                  <span className="font-medium">{config.name}</span>
+                <li key={config._id} className="flex justify-between items-center p-3 bg-gray-50 rounded border border-gray-200">
                   <div>
+                    <span className="font-medium">{config.name}</span>
+                    {config.isDefault && (
+                      <span className="ml-2 bg-green-100 text-green-800 text-xs px-1.5 py-0.5 rounded">Default</span>
+                    )}
+                    <div className="text-xs text-gray-500 mt-1">
+                      {config.timezones.length} timezone{config.timezones.length !== 1 ? 's' : ''} • 
+                      Last updated: {new Date(config.updatedAt || '').toLocaleDateString()}
+                    </div>
+                  </div>
+                  <div className="flex items-center">
                     <button 
-                      className="text-primary text-sm hover:underline mr-3"
+                      className="text-blue-600 text-sm hover:underline mr-4"
                       onClick={() => handleLoadConfig(config._id as string)}
                     >
                       Load
                     </button>
                     <button 
-                      className="text-gray-500 text-sm hover:text-red-500"
+                      className="text-red-600 text-sm hover:underline"
                       onClick={() => handleDeleteConfig(config._id as string)}
                     >
                       Delete
@@ -285,12 +325,12 @@ const TimezoneManager: React.FC = () => {
                 </li>
               ))}
             </ul>
-          </div>
-        ) : (
-          <div className="mt-4 text-center py-4 bg-gray-50 rounded">
-            <p className="text-gray-500">No saved configurations yet</p>
-          </div>
-        )}
+          ) : (
+            <div className="text-center py-4 bg-gray-50 rounded border border-gray-200">
+              <p className="text-gray-500">No saved configurations yet</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

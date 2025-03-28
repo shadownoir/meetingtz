@@ -55,11 +55,36 @@ router.post('/', async (req, res) => {
     const userId = req.user.id;
     const { name, timezones, isDefault } = req.body;
     
+    console.log('Received timezones data:', JSON.stringify(timezones));
+    
     // Validate input
     if (!name || !timezones || !Array.isArray(timezones) || timezones.length === 0) {
       return res.status(400).json({ 
         message: 'Please provide a valid name and at least one timezone' 
       });
+    }
+    
+    // Verify each timezone has required fields
+    const requiredFields = ['name', 'city', 'country', 'identifier', 'offset'];
+    
+    for (const timezone of timezones) {
+      for (const field of requiredFields) {
+        if (!timezone[field]) {
+          return res.status(400).json({
+            message: `Missing required field '${field}' in timezone data`,
+            receivedData: timezone
+          });
+        }
+      }
+      
+      // Ensure working hours are present, or set defaults
+      if (!timezone.workingHoursStart) {
+        timezone.workingHoursStart = '09:00';
+      }
+      
+      if (!timezone.workingHoursEnd) {
+        timezone.workingHoursEnd = '17:00';
+      }
     }
     
     // Verify user exists
@@ -101,7 +126,12 @@ router.post('/', async (req, res) => {
       timezoneConfig: newTimezoneConfig
     });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error saving timezone configuration:', error);
+    res.status(500).json({ 
+      message: 'Server error while saving configuration', 
+      error: error.message,
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
   }
 });
 
@@ -111,6 +141,42 @@ router.put('/:id', async (req, res) => {
     const userId = req.user.id;
     const configId = req.params.id;
     const { name, timezones, isDefault } = req.body;
+    
+    console.log('Updating configuration. Received data:', JSON.stringify({ name, timezones, isDefault }));
+    
+    // Validate input
+    if (name !== undefined && !name.trim()) {
+      return res.status(400).json({ message: 'Configuration name cannot be empty' });
+    }
+    
+    if (timezones !== undefined) {
+      if (!Array.isArray(timezones) || timezones.length === 0) {
+        return res.status(400).json({ message: 'Please provide at least one timezone' });
+      }
+      
+      // Verify each timezone has required fields
+      const requiredFields = ['name', 'city', 'country', 'identifier', 'offset'];
+      
+      for (const timezone of timezones) {
+        for (const field of requiredFields) {
+          if (!timezone[field]) {
+            return res.status(400).json({
+              message: `Missing required field '${field}' in timezone data`,
+              receivedData: timezone
+            });
+          }
+        }
+        
+        // Ensure working hours are present, or set defaults
+        if (!timezone.workingHoursStart) {
+          timezone.workingHoursStart = '09:00';
+        }
+        
+        if (!timezone.workingHoursEnd) {
+          timezone.workingHoursEnd = '17:00';
+        }
+      }
+    }
     
     // Find the timezone config
     const timezoneConfig = await TimezoneConfig.findOne({
@@ -122,25 +188,19 @@ router.put('/:id', async (req, res) => {
       return res.status(404).json({ message: 'Timezone configuration not found' });
     }
     
-    // Update fields
-    if (name) timezoneConfig.name = name;
-    if (timezones && Array.isArray(timezones) && timezones.length > 0) {
-      timezoneConfig.timezones = timezones;
-    }
-    
-    // Handle default flag
+    // If setting this as default, unset any existing default
     if (isDefault) {
-      // Unset any existing default first
       await TimezoneConfig.updateMany(
-        { user: userId, isDefault: true, _id: { $ne: configId } },
+        { user: userId, _id: { $ne: configId }, isDefault: true },
         { isDefault: false }
       );
-      timezoneConfig.isDefault = true;
-    } else if (isDefault === false) {
-      timezoneConfig.isDefault = false;
     }
     
-    timezoneConfig.updatedAt = new Date();
+    // Update the config
+    if (name !== undefined) timezoneConfig.name = name;
+    if (timezones !== undefined) timezoneConfig.timezones = timezones;
+    if (isDefault !== undefined) timezoneConfig.isDefault = isDefault;
+    
     await timezoneConfig.save();
     
     res.status(200).json({ 
@@ -148,7 +208,12 @@ router.put('/:id', async (req, res) => {
       timezoneConfig
     });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error updating timezone configuration:', error);
+    res.status(500).json({ 
+      message: 'Server error while updating configuration', 
+      error: error.message,
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
   }
 });
 

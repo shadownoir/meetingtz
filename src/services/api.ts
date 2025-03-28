@@ -84,6 +84,15 @@ export interface TimezoneConfig {
   updatedAt?: string;
 }
 
+export interface UserSettings {
+  theme: 'light' | 'dark' | 'system';
+  defaultWorkingHoursStart: string;
+  defaultWorkingHoursEnd: string;
+  showWeekends: boolean;
+  timeFormat: '12h' | '24h';
+  notifications: boolean;
+}
+
 export const timezoneApi = {
   // Get all timezone configurations for the current user
   getConfigurations: () => {
@@ -115,6 +124,22 @@ export const timezoneApi = {
   deleteConfiguration: (id: string) => {
     return fetchWithAuth(`/timezone/${id}`, {
       method: 'DELETE'
+    });
+  }
+};
+
+// User Settings API calls
+export const userSettingsApi = {
+  // Get user settings
+  getSettings: () => {
+    return fetchWithAuth('/user/settings');
+  },
+  
+  // Update user settings
+  updateSettings: (settings: UserSettings) => {
+    return fetchWithAuth('/user/settings', {
+      method: 'PUT',
+      body: JSON.stringify(settings)
     });
   }
 };
