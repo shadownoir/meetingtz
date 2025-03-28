@@ -7,6 +7,8 @@ import DatePicker from './DatePicker';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
 import { timezoneApi, Timezone, TimezoneConfig } from '../../services/api';
+import EditConfigNameModal from './EditConfigNameModal';
+import ConfirmationDialog from '../shared/ConfirmationDialog';
 
 const TimezoneManager: React.FC = () => {
   const { user } = useAuth();
@@ -18,6 +20,19 @@ const TimezoneManager: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [saveMessage, setSaveMessage] = useState<{text: string, type: 'success' | 'error'} | null>(null);
+  
+  // State for configuration editing
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [configToEdit, setConfigToEdit] = useState<TimezoneConfig | null>(null);
+  
+  // State for the selected config to update
+  const [selectedConfigToUpdate, setSelectedConfigToUpdate] = useState<string | null>(null);
+  
+  // State for confirmation dialogs
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [configToDelete, setConfigToDelete] = useState<string | null>(null);
+  const [saveConfirmOpen, setSaveConfirmOpen] = useState(false);
+  const [configToSave, setConfigToSave] = useState<string | null>(null);
   
   // Get the time format from settings
   const timeFormat = settings?.timeFormat || '24h';
@@ -50,6 +65,7 @@ const TimezoneManager: React.FC = () => {
         const defaultConfig = response.timezoneConfigs?.find(config => config.isDefault);
         if (defaultConfig) {
           setSelectedTimezones(defaultConfig.timezones);
+          setSelectedConfigToUpdate(defaultConfig._id as string);
         }
         
         setIsLoading(false);
@@ -136,16 +152,20 @@ const TimezoneManager: React.FC = () => {
     setIsSaving(true);
     
     try {
+      // Make default if it's the first one
+      const isFirstConfig = savedConfigs.length === 0;
+      
       const newConfig: Omit<TimezoneConfig, '_id' | 'user' | 'createdAt' | 'updatedAt'> = {
         name: configName,
         timezones: selectedTimezones,
-        isDefault: savedConfigs.length === 0 // Make default if it's the first one
+        isDefault: isFirstConfig
       };
       
       const response = await timezoneApi.createConfiguration(newConfig);
       
       setSavedConfigs([...savedConfigs, response.timezoneConfig]);
       setConfigName('');
+      setSelectedConfigToUpdate(response.timezoneConfig._id);
       setIsSaving(false);
       setSaveMessage({
         text: 'Configuration saved successfully',
@@ -163,10 +183,56 @@ const TimezoneManager: React.FC = () => {
     }
   };
   
+  const handleUpdateConfig = async (configId: string) => {
+    if (selectedTimezones.length === 0) {
+      setSaveMessage({
+        text: 'Please add at least one timezone',
+        type: 'error'
+      });
+      return;
+    }
+    
+    setIsSaving(true);
+    
+    try {
+      const config = savedConfigs.find(c => c._id === configId);
+      if (!config) {
+        throw new Error('Configuration not found');
+      }
+      
+      const updatedConfig: Partial<TimezoneConfig> = {
+        timezones: selectedTimezones
+      };
+      
+      await timezoneApi.updateConfiguration(configId, updatedConfig);
+      
+      // Update local state
+      setSavedConfigs(savedConfigs.map(c => 
+        c._id === configId ? { ...c, timezones: selectedTimezones } : c
+      ));
+      
+      setIsSaving(false);
+      setSaveMessage({
+        text: 'Configuration updated successfully',
+        type: 'success'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+    } catch (error) {
+      console.error('Error updating configuration:', error);
+      setIsSaving(false);
+      setSaveMessage({
+        text: error instanceof Error ? error.message : 'Failed to update configuration',
+        type: 'error'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+    }
+  };
+  
   const handleLoadConfig = async (configId: string) => {
     try {
       const response = await timezoneApi.getConfiguration(configId);
       setSelectedTimezones(response.timezoneConfig.timezones);
+      setSelectedConfigToUpdate(configId);
       setSaveMessage({
         text: `Loaded configuration: ${response.timezoneConfig.name}`,
         type: 'success'
@@ -183,13 +249,28 @@ const TimezoneManager: React.FC = () => {
   };
   
   const handleDeleteConfig = async (configId: string) => {
-    if (!window.confirm('Are you sure you want to delete this configuration?')) {
-      return;
-    }
-    
     try {
+      // Check if this is the default configuration
+      const configToDelete = savedConfigs.find(config => config._id === configId);
+      const isDefault = configToDelete?.isDefault || false;
+      
       await timezoneApi.deleteConfiguration(configId);
-      setSavedConfigs(savedConfigs.filter(config => config._id !== configId));
+      
+      // Update local state
+      const updatedConfigs = savedConfigs.filter(config => config._id !== configId);
+      setSavedConfigs([...updatedConfigs]);
+      
+      // Clear selected config to update if it was deleted
+      if (selectedConfigToUpdate === configId) {
+        setSelectedConfigToUpdate(null);
+      }
+      
+      // If we deleted the default configuration, promote another one to default
+      if (isDefault && updatedConfigs.length > 0) {
+        const newDefaultConfig = updatedConfigs[0];
+        await handleSetDefaultConfig(newDefaultConfig._id as string);
+      }
+      
       setSaveMessage({
         text: 'Configuration deleted successfully',
         type: 'success'
@@ -205,6 +286,174 @@ const TimezoneManager: React.FC = () => {
     }
   };
   
+  // Handle opening the edit modal for a configuration
+  const handleEditConfigName = (config: TimezoneConfig) => {
+    setConfigToEdit(config);
+    setEditModalOpen(true);
+  };
+  
+  // Handle saving the edited configuration name
+  const handleSaveConfigName = async (newName: string) => {
+    if (!configToEdit) return;
+    
+    try {
+      const configId = configToEdit._id as string;
+      const updatedConfig: Partial<TimezoneConfig> = {
+        name: newName
+      };
+      
+      await timezoneApi.updateConfiguration(configId, updatedConfig);
+      
+      // Update local state
+      setSavedConfigs(savedConfigs.map(c => 
+        c._id === configId ? { ...c, name: newName } : c
+      ));
+      
+      setSaveMessage({
+        text: 'Configuration name updated',
+        type: 'success'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+      
+      // Close the modal
+      setEditModalOpen(false);
+      setConfigToEdit(null);
+    } catch (error) {
+      console.error('Error updating configuration name:', error);
+      setSaveMessage({
+        text: 'Failed to update configuration name',
+        type: 'error'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+    }
+  };
+  
+  // Handle setting a configuration as the default
+  const handleSetDefaultConfig = async (configId: string) => {
+    try {
+      // For basic users, there can only be one default configuration
+      // For pro users, we could allow multiple default configurations
+      if (!isPro) {
+        // Remove default status from all other configurations
+        const updatedConfigs = savedConfigs.map(config => ({
+          ...config,
+          isDefault: config._id === configId
+        }));
+        setSavedConfigs(updatedConfigs);
+      } else {
+        // For pro users, just toggle the current one
+        const updatedConfigs = savedConfigs.map(config => {
+          if (config._id === configId) {
+            return {
+              ...config,
+              isDefault: !config.isDefault
+            };
+          }
+          return config;
+        });
+        setSavedConfigs(updatedConfigs);
+      }
+      
+      // Update in the backend
+      await timezoneApi.updateConfiguration(configId, { isDefault: true });
+      
+      setSaveMessage({
+        text: 'Default configuration updated',
+        type: 'success'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+      
+      // If we're in a basic account, make sure no other configuration is set as default
+      if (!isPro) {
+        const nonDefaultConfigs = savedConfigs.filter(config => 
+          config._id !== configId && config.isDefault
+        );
+        
+        for (const config of nonDefaultConfigs) {
+          await timezoneApi.updateConfiguration(config._id as string, { isDefault: false });
+        }
+      }
+      
+      // Refresh configurations from server to ensure consistency
+      const response = await timezoneApi.getConfigurations();
+      setSavedConfigs(response.timezoneConfigs || []);
+      
+    } catch (error) {
+      console.error('Error setting default configuration:', error);
+      setSaveMessage({
+        text: 'Failed to update default configuration',
+        type: 'error'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+    }
+  };
+  
+  // Handle delete confirmation
+  const confirmDeleteConfig = (configId: string) => {
+    setConfigToDelete(configId);
+    setDeleteConfirmOpen(true);
+  };
+  
+  // Handle executing delete after confirmation
+  const executeDeleteConfig = () => {
+    if (!configToDelete) return;
+    
+    const idToDelete = configToDelete;
+    const configBeingDeleted = savedConfigs.find(config => config._id === idToDelete);
+    const isDefault = configBeingDeleted?.isDefault || false;
+    
+    // Reset state immediately to avoid any race conditions
+    setConfigToDelete(null);
+    setDeleteConfirmOpen(false);
+    
+    // Start deletion process
+    timezoneApi.deleteConfiguration(idToDelete)
+      .then(() => {
+        // Update local state after successful deletion
+        const updatedConfigs = savedConfigs.filter(config => config._id !== idToDelete);
+        setSavedConfigs(updatedConfigs);
+        
+        // Clear selected config to update if it was deleted
+        if (selectedConfigToUpdate === idToDelete) {
+          setSelectedConfigToUpdate(null);
+        }
+        
+        // If we deleted the default configuration, promote another one to default
+        if (isDefault && updatedConfigs.length > 0) {
+          const newDefaultConfig = updatedConfigs[0];
+          handleSetDefaultConfig(newDefaultConfig._id as string);
+        }
+        
+        setSaveMessage({
+          text: 'Configuration deleted successfully',
+          type: 'success'
+        });
+        setTimeout(() => setSaveMessage(null), 3000);
+      })
+      .catch(error => {
+        console.error('Error deleting configuration:', error);
+        setSaveMessage({
+          text: 'Failed to delete configuration',
+          type: 'error'
+        });
+        setTimeout(() => setSaveMessage(null), 3000);
+      });
+  };
+  
+  // Handle save confirmation
+  const confirmSaveConfig = (configId: string) => {
+    setConfigToSave(configId);
+    setSaveConfirmOpen(true);
+  };
+  
+  // Handle executing save after confirmation
+  const executeSaveConfig = () => {
+    if (configToSave) {
+      handleUpdateConfig(configToSave);
+      setConfigToSave(null);
+    }
+  };
+
   const isPro = user?.membershipPlan === 'pro';
   const canSaveMore = isPro || savedConfigs.length < 3;
   
@@ -285,6 +534,25 @@ const TimezoneManager: React.FC = () => {
           </div>
         )}
         
+        {/* Display button to update selected configuration if one is active */}
+        {selectedConfigToUpdate && (
+          <div className="mb-4 p-3 bg-primary/5 dark:bg-primary-light/10 border border-primary/20 dark:border-primary-light/20 rounded text-text-primary dark:text-text-primary-dark flex justify-between items-center">
+            <div>
+              <p>Currently editing: <span className="font-medium">{savedConfigs.find(c => c._id === selectedConfigToUpdate)?.name}</span></p>
+              <p className="text-sm text-text-secondary dark:text-text-secondary-dark mt-1">
+                You can save your changes to update this configuration
+              </p>
+            </div>
+            <button 
+              className="ml-4 px-4 py-2 bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white rounded transition-colors"
+              onClick={() => confirmSaveConfig(selectedConfigToUpdate)}
+              disabled={isSaving}
+            >
+              {isSaving ? 'Saving...' : 'Update'}
+            </button>
+          </div>
+        )}
+        
         <div className="flex space-x-2">
           <input 
             type="text"
@@ -299,7 +567,7 @@ const TimezoneManager: React.FC = () => {
             onClick={handleSaveConfig}
             disabled={isSaving || !canSaveMore}
           >
-            {isSaving ? 'Saving...' : 'Save Configuration'}
+            {isSaving ? 'Saving...' : 'Save As New'}
           </button>
         </div>
         
@@ -327,16 +595,49 @@ const TimezoneManager: React.FC = () => {
                   </div>
                   <div className="flex items-center">
                     <button 
-                      className="text-primary dark:text-primary-light text-sm hover:underline mr-4"
-                      onClick={() => handleLoadConfig(config._id as string)}
+                      className={`p-1.5 rounded-full mr-2 ${
+                        config.isDefault ? 
+                        'text-yellow-500 dark:text-yellow-400' : 
+                        'text-text-secondary dark:text-text-secondary-dark hover:text-yellow-500 dark:hover:text-yellow-400'
+                      }`}
+                      onClick={() => handleSetDefaultConfig(config._id as string)}
+                      title={config.isDefault ? "Default configuration" : "Set as default"}
+                      aria-label={config.isDefault ? "Default configuration" : "Set as default"}
                     >
-                      Load
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill={config.isDefault ? "currentColor" : "none"} stroke="currentColor" strokeWidth={config.isDefault ? "0" : "1.5"}>
+                        <path fillRule="evenodd" d="M10 15.27L16.18 19l-1.64-7.03L20 7.24l-7.19-.61L10 0 7.19 6.63 0 7.24l5.46 4.73L3.82 19z" clipRule="evenodd" />
+                      </svg>
                     </button>
                     <button 
-                      className="text-error dark:text-error-dark text-sm hover:underline"
-                      onClick={() => handleDeleteConfig(config._id as string)}
+                      className="p-1.5 rounded-full mr-2 text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light"
+                      onClick={() => handleEditConfigName(config)}
+                      title="Edit name"
+                      aria-label="Edit configuration name"
                     >
-                      Delete
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                      </svg>
+                    </button>
+                    <button 
+                      className="p-1.5 rounded-full mr-2 text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light"
+                      onClick={() => handleLoadConfig(config._id as string)}
+                      title="Load configuration"
+                      aria-label="Load configuration"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                        <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+                    <button 
+                      className="p-1.5 rounded-full text-text-secondary dark:text-text-secondary-dark hover:text-error dark:hover:text-error-dark"
+                      onClick={() => confirmDeleteConfig(config._id as string)}
+                      title="Delete configuration"
+                      aria-label="Delete configuration"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                      </svg>
                     </button>
                   </div>
                 </li>
@@ -349,6 +650,42 @@ const TimezoneManager: React.FC = () => {
           )}
         </div>
       </div>
+      
+      {/* Edit Configuration Name Modal */}
+      <EditConfigNameModal
+        isOpen={editModalOpen}
+        onClose={() => {
+          setEditModalOpen(false);
+          setConfigToEdit(null);
+        }}
+        onSave={handleSaveConfigName}
+        currentName={configToEdit?.name || ''}
+        configId={configToEdit?._id as string}
+      />
+      
+      {/* Delete Confirmation Dialog */}
+      <ConfirmationDialog
+        isOpen={deleteConfirmOpen}
+        onClose={() => setDeleteConfirmOpen(false)}
+        onConfirm={executeDeleteConfig}
+        title="Delete Configuration"
+        message="Are you sure you want to delete this configuration? This action cannot be undone."
+        confirmText="Yes, Delete"
+        cancelText="Cancel"
+        type="danger"
+      />
+      
+      {/* Save Confirmation Dialog */}
+      <ConfirmationDialog
+        isOpen={saveConfirmOpen}
+        onClose={() => setSaveConfirmOpen(false)}
+        onConfirm={executeSaveConfig}
+        title="Save Changes"
+        message="Are you sure you want to save your changes to this configuration? This will overwrite the existing configuration."
+        confirmText="Yes, Save Changes"
+        cancelText="Cancel"
+        type="warning"
+      />
     </div>
   );
 };

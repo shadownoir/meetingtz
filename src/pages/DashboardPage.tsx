@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import TimezoneManager from '../components/timezone/TimezoneManager';
 import UserSettings from '../components/settings/UserSettings';
+import FavoriteTimezones from '../components/timezone/FavoriteTimezones';
 import { dashboardApi, DashboardStats } from '../services/api';
 
 interface UserWithMembership {
@@ -30,6 +31,34 @@ const DashboardPage: React.FC = () => {
   const formatDate = (dateString: string | null) => {
     if (!dateString) return 'Never';
     return new Date(dateString).toLocaleDateString();
+  };
+
+  // Handle hash changes for navigation
+  useEffect(() => {
+    // Check if there's a hash in the URL when component mounts
+    const handleHashChange = () => {
+      const hash = window.location.hash.slice(1); // Remove the '#' character
+      if (hash === 'timezones' || hash === 'favorites' || hash === 'overview' || hash === 'settings') {
+        setActiveTab(hash);
+      }
+    };
+
+    // Set initial tab based on hash if present
+    handleHashChange();
+
+    // Listen for hash changes
+    window.addEventListener('hashchange', handleHashChange);
+    
+    // Clean up event listener
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, []);
+
+  // Change the hash when tab changes
+  const changeTab = (tab: string) => {
+    setActiveTab(tab);
+    window.location.hash = tab;
   };
 
   // Fetch dashboard statistics from the backend
@@ -112,7 +141,7 @@ const DashboardPage: React.FC = () => {
         <div className="mb-6 border-b border-border dark:border-border-dark">
           <nav className="flex space-x-8">
             <button
-              onClick={() => setActiveTab('overview')}
+              onClick={() => changeTab('overview')}
               className={`py-4 px-1 inline-flex items-center border-b-2 font-medium text-sm ${
                 activeTab === 'overview'
                   ? 'border-primary text-primary dark:text-primary-light'
@@ -122,24 +151,34 @@ const DashboardPage: React.FC = () => {
               Overview
             </button>
             <button
-              onClick={() => setActiveTab('timezones')}
+              onClick={() => changeTab('favorites')}
+              className={`py-4 px-1 inline-flex items-center border-b-2 font-medium text-sm ${
+                activeTab === 'favorites'
+                  ? 'border-primary text-primary dark:text-primary-light'
+                  : 'border-transparent text-text-secondary dark:text-text-secondary-dark hover:text-text-primary dark:hover:text-text-primary-dark hover:border-border dark:hover:border-border-dark'
+              }`}
+            >
+              Favorites
+            </button>
+            <button
+              onClick={() => changeTab('timezones')}
               className={`py-4 px-1 inline-flex items-center border-b-2 font-medium text-sm ${
                 activeTab === 'timezones'
                   ? 'border-primary text-primary dark:text-primary-light'
                   : 'border-transparent text-text-secondary dark:text-text-secondary-dark hover:text-text-primary dark:hover:text-text-primary-dark hover:border-border dark:hover:border-border-dark'
               }`}
             >
-              Manage Timezones
+              Timezones
             </button>
             <button
-              onClick={() => setActiveTab('settings')}
+              onClick={() => changeTab('settings')}
               className={`py-4 px-1 inline-flex items-center border-b-2 font-medium text-sm ${
                 activeTab === 'settings'
                   ? 'border-primary text-primary dark:text-primary-light'
                   : 'border-transparent text-text-secondary dark:text-text-secondary-dark hover:text-text-primary dark:hover:text-text-primary-dark hover:border-border dark:hover:border-border-dark'
               }`}
             >
-              User Settings
+              Settings
             </button>
           </nav>
         </div>
@@ -198,7 +237,7 @@ const DashboardPage: React.FC = () => {
               <div className="flex flex-wrap gap-4">
                 <button 
                   className="px-4 py-2 bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 rounded text-white transition-colors duration-150"
-                  onClick={() => setActiveTab('timezones')}
+                  onClick={() => changeTab('timezones')}
                 >
                   New Timezone Set
                 </button>
@@ -261,6 +300,10 @@ const DashboardPage: React.FC = () => {
               </div>
             )}
           </div>
+        )}
+        
+        {activeTab === 'favorites' && (
+          <FavoriteTimezones />
         )}
         
         {activeTab === 'timezones' && (
