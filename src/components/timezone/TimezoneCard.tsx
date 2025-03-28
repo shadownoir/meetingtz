@@ -43,16 +43,28 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
     setIsEditing(false);
   };
   
+  // Get a color based on continent for consistent visual grouping
+  const getRegionColor = (identifier: string) => {
+    if (identifier.startsWith('America')) return 'border-blue-500';
+    if (identifier.startsWith('Europe')) return 'border-emerald-500';
+    if (identifier.startsWith('Asia')) return 'border-amber-500';
+    if (identifier.startsWith('Africa')) return 'border-red-500';
+    if (identifier.startsWith('Australia') || identifier.startsWith('Pacific')) return 'border-purple-500';
+    return 'border-gray-500';
+  };
+  
+  const regionColor = getRegionColor(timezone.identifier);
+  
   return (
-    <div className="bg-white p-4 rounded-lg shadow-md">
-      <div className="flex justify-between items-start mb-2">
+    <div className={`bg-card p-5 rounded-card shadow-card hover:shadow-card-hover transition-shadow duration-200 border-l-4 ${regionColor}`}>
+      <div className="flex justify-between items-start mb-3">
         <div>
-          <h3 className="font-semibold text-lg">{timezone.city}, {timezone.country}</h3>
-          <p className="text-gray-600 text-sm">{timezone.name} ({timezone.offset})</p>
+          <h3 className="font-display text-text-primary text-lg font-semibold tracking-tight">{timezone.city}, {timezone.country}</h3>
+          <p className="text-text-secondary text-sm mt-0.5">{timezone.name} ({timezone.offset})</p>
         </div>
         <button 
           onClick={() => onRemove(timezone.identifier)}
-          className="text-gray-400 hover:text-red-500"
+          className="text-text-secondary/70 hover:text-error transition-colors duration-150 rounded-full hover:bg-error/5 p-1"
           aria-label="Remove timezone"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -61,47 +73,50 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
         </button>
       </div>
       
-      <div className="flex items-center justify-between mb-4">
-        <div className="text-3xl font-mono">{currentTime}</div>
-        <div className="text-sm text-gray-500">
+      <div className="flex items-center justify-between mb-4 bg-background rounded-md p-3">
+        <div className="font-mono text-3xl text-text-primary font-semibold">{currentTime}</div>
+        <div className="text-sm text-text-secondary bg-white px-2 py-1 rounded shadow-sm">
           {currentDate}
         </div>
       </div>
       
       {!isEditing ? (
-        <div className="flex justify-between items-center">
-          <div className="text-sm">
-            <span className="text-gray-500">Working hours: </span>
-            <span>{workingHoursStart} - {workingHoursEnd}</span>
+        <div className="flex justify-between items-center mt-4">
+          <div className="text-sm flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 text-secondary" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+            </svg>
+            <span className="text-text-secondary mr-1">Working hours:</span>
+            <span className="font-medium text-text-primary">{workingHoursStart} - {workingHoursEnd}</span>
           </div>
           <button 
             onClick={() => setIsEditing(true)}
-            className="text-primary text-sm hover:underline"
+            className="text-primary text-sm hover:bg-primary/5 transition-colors duration-150 px-2 py-1 rounded"
           >
             Edit
           </button>
         </div>
       ) : (
-        <div className="mt-2">
-          <div className="text-sm font-medium mb-1">Working Hours</div>
-          <div className="flex space-x-2 mb-2">
-            <div>
-              <label htmlFor={`start-${timezone.identifier}`} className="sr-only">Start time</label>
+        <div className="mt-3 p-3 bg-background rounded-md">
+          <div className="text-sm font-medium text-text-primary mb-2">Working Hours</div>
+          <div className="flex space-x-2 mb-3">
+            <div className="flex-1">
+              <label htmlFor={`start-${timezone.identifier}`} className="block text-xs text-text-secondary mb-1">Start time</label>
               <input 
                 id={`start-${timezone.identifier}`}
                 type="time" 
-                className="input-field py-1 px-2 text-sm" 
+                className="w-full rounded border-border p-1.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary" 
                 value={workingHoursStart}
                 onChange={(e) => setWorkingHoursStart(e.target.value)}
               />
             </div>
-            <div className="flex items-center">-</div>
-            <div>
-              <label htmlFor={`end-${timezone.identifier}`} className="sr-only">End time</label>
+            <div className="flex items-center text-text-secondary">—</div>
+            <div className="flex-1">
+              <label htmlFor={`end-${timezone.identifier}`} className="block text-xs text-text-secondary mb-1">End time</label>
               <input 
                 id={`end-${timezone.identifier}`}
                 type="time" 
-                className="input-field py-1 px-2 text-sm" 
+                className="w-full rounded border-border p-1.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary" 
                 value={workingHoursEnd}
                 onChange={(e) => setWorkingHoursEnd(e.target.value)}
               />
@@ -110,13 +125,13 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
           <div className="flex justify-end space-x-2">
             <button 
               onClick={() => setIsEditing(false)}
-              className="text-sm px-2 py-1 text-gray-500 hover:text-gray-700"
+              className="text-sm px-3 py-1.5 text-text-secondary hover:bg-border rounded transition-colors duration-150"
             >
               Cancel
             </button>
             <button 
               onClick={handleWorkingHoursSubmit}
-              className="text-sm px-2 py-1 bg-primary text-white rounded hover:bg-blue-600"
+              className="text-sm px-3 py-1.5 bg-primary text-white rounded hover:bg-primary-light transition-colors duration-150"
             >
               Save
             </button>

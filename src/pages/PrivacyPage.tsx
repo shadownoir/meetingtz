@@ -1,108 +1,166 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 const PrivacyPage: React.FC = () => {
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
-    <div className="max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6">Privacy Policy</h1>
-      
-      <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-        <div className="prose max-w-none">
-          <p className="mb-4">Last Updated: March 28, 2025</p>
+    <div className="container mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto">
+        {/* Page header with background */}
+        <div className="bg-gradient-to-r from-primary to-accent text-white p-8 md:p-12 rounded-card mb-8 relative overflow-hidden">
+          {/* Decorative elements */}
+          <div className="absolute top-0 right-0 w-48 h-48 bg-white opacity-10 rounded-full translate-x-1/3 -translate-y-1/3"></div>
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-white opacity-5 rounded-full -translate-x-1/3 translate-y-1/3"></div>
           
-          <p className="mb-4">
-            At Meeting Timezone Visualizer, we respect your privacy and are committed to protecting your personal data. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our service.
-          </p>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">1. Information We Collect</h2>
-          <h3 className="text-lg font-medium mt-4 mb-2">1.1 Personal Data</h3>
-          <p>We may collect personal identification information from users in various ways, including, but not limited to:</p>
-          <ul className="list-disc pl-6 my-4">
-            <li>Account registration information (name, email address)</li>
-            <li>Payment information for Pro subscribers (processed securely via third-party payment processors)</li>
-            <li>User preferences and saved configurations</li>
-            <li>Time zone and location data that you provide explicitly</li>
-          </ul>
-          
-          <h3 className="text-lg font-medium mt-4 mb-2">1.2 Usage Data</h3>
-          <p>We may collect non-personal identification information about users whenever they interact with our Service. This may include:</p>
-          <ul className="list-disc pl-6 my-4">
-            <li>Browser type and version</li>
-            <li>Operating system</li>
-            <li>Access time and date</li>
-            <li>Pages visited</li>
-            <li>Time spent on pages</li>
-            <li>Other statistics</li>
-          </ul>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">2. How We Use Your Information</h2>
-          <p>We may use the information we collect from you for the following purposes:</p>
-          <ul className="list-disc pl-6 my-4">
-            <li>To provide and maintain our Service</li>
-            <li>To process your subscription payments</li>
-            <li>To notify you about changes to our Service</li>
-            <li>To allow you to participate in interactive features of our Service</li>
-            <li>To provide customer support</li>
-            <li>To gather analysis or valuable information so that we can improve our Service</li>
-            <li>To monitor the usage of our Service</li>
-            <li>To detect, prevent and address technical issues</li>
-          </ul>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">3. Data Security</h2>
-          <p>
-            We use administrative, technical, and physical security measures to help protect your personal information. While we have taken reasonable steps to secure the personal information you provide to us, please be aware that despite our efforts, no security measures are perfect or impenetrable, and no method of data transmission can be guaranteed against any interception or other type of misuse.
-          </p>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">4. Data Retention</h2>
-          <p>
-            We will retain your personal information only for as long as is necessary for the purposes set out in this Privacy Policy. We will retain and use your information to the extent necessary to comply with our legal obligations, resolve disputes, and enforce our policies.
-          </p>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">5. Third-Party Services</h2>
-          <p>
-            Our Service may contain links to third-party websites or services that are not owned or controlled by Meeting Timezone Visualizer. We have no control over, and assume no responsibility for, the content, privacy policies, or practices of any third-party websites or services.
-          </p>
-          <p>
-            For Pro users, we may integrate with third-party services such as Google Calendar. These integrations are always opt-in, and you can disconnect them at any time. When you connect these services, please review their privacy policies as well.
-          </p>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">6. Children's Privacy</h2>
-          <p>
-            Our Service does not address anyone under the age of 13. We do not knowingly collect personally identifiable information from children under 13. If you are a parent or guardian and you are aware that your child has provided us with personal data, please contact us so that we can take necessary actions.
-          </p>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">7. Your Data Protection Rights</h2>
-          <p>
-            Depending on your location, you may have the following data protection rights:
-          </p>
-          <ul className="list-disc pl-6 my-4">
-            <li>The right to access, update, or delete the information we have on you</li>
-            <li>The right of rectification - the right to have your information corrected if it is inaccurate or incomplete</li>
-            <li>The right to object to our processing of your personal data</li>
-            <li>The right of restriction - the right to request that we restrict the processing of your personal information</li>
-            <li>The right to data portability - the right to be provided with a copy of your personal data in a structured, machine-readable format</li>
-            <li>The right to withdraw consent - the right to withdraw your consent at any time where we relied on your consent to process your personal information</li>
-          </ul>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">8. Cookies and Tracking Technologies</h2>
-          <p>
-            We use cookies and similar tracking technologies to track the activity on our Service and hold certain information. Cookies are files with a small amount of data which may include an anonymous unique identifier. You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent.
-          </p>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">9. Changes to This Privacy Policy</h2>
-          <p>
-            We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date at the top of this Privacy Policy. You are advised to review this Privacy Policy periodically for any changes.
-          </p>
-          
-          <h2 className="text-xl font-semibold mt-6 mb-4">10. Contact Us</h2>
-          <p>
-            If you have any questions about this Privacy Policy, please contact us:
-          </p>
-          <p>Email: privacy@meetingtz.app</p>
+          <div className="relative z-10">
+            <h1 className="text-3xl md:text-4xl font-display font-bold mb-3 tracking-tight">Privacy Policy</h1>
+            <p className="text-white/80">Last Updated: March 28, 2025</p>
+          </div>
         </div>
         
-        <div className="mt-8 pt-6 border-t border-gray-200">
-          <Link to="/terms" className="text-primary hover:underline">View Terms of Service</Link>
+        <div className="bg-card p-8 rounded-card shadow-card border border-border/30 mb-8">
+          <div className="prose max-w-none text-text-secondary">
+            <p className="text-text-primary">
+              At Meeting Timezone Visualizer, we respect your privacy and are committed to protecting your personal data. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our service.
+            </p>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">1. Information We Collect</h2>
+            
+            <h3 className="text-lg font-medium mt-6 mb-3 text-text-primary">1.1 Personal Data</h3>
+            <p>We may collect personal identification information from users in various ways, including, but not limited to:</p>
+            <ul className="list-disc pl-6 my-4 space-y-2">
+              <li>Account registration information (name, email address)</li>
+              <li>Payment information for Pro subscribers (processed securely via third-party payment processors)</li>
+              <li>User preferences and saved configurations</li>
+              <li>Time zone and location data that you provide explicitly</li>
+            </ul>
+            
+            <h3 className="text-lg font-medium mt-6 mb-3 text-text-primary">1.2 Usage Data</h3>
+            <p>We may collect non-personal identification information about users whenever they interact with our Service. This may include:</p>
+            <ul className="list-disc pl-6 my-4 space-y-2">
+              <li>Browser type and version</li>
+              <li>Operating system</li>
+              <li>Access time and date</li>
+              <li>Pages visited</li>
+              <li>Time spent on pages</li>
+              <li>Other statistics</li>
+            </ul>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">2. How We Use Your Information</h2>
+            <p>We may use the information we collect from you for the following purposes:</p>
+            <ul className="list-disc pl-6 my-4 space-y-2">
+              <li>To provide and maintain our Service</li>
+              <li>To process your subscription payments</li>
+              <li>To notify you about changes to our Service</li>
+              <li>To allow you to participate in interactive features of our Service</li>
+              <li>To provide customer support</li>
+              <li>To gather analysis or valuable information so that we can improve our Service</li>
+              <li>To monitor the usage of our Service</li>
+              <li>To detect, prevent and address technical issues</li>
+            </ul>
+            
+            <div className="bg-background p-6 rounded-card my-8 border border-border">
+              <h3 className="text-lg font-medium text-text-primary mb-3">Data Protection Commitment</h3>
+              <p className="mb-3">
+                We implement strong security measures to maintain the safety of your personal information when you enter, submit, or access your personal information.
+              </p>
+              <p>
+                All payment transactions are processed through secure payment gateway providers. We do not store or process payment card details on our servers.
+              </p>
+            </div>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">3. Data Retention</h2>
+            <p>
+              We will retain your Personal Data only for as long as is necessary for the purposes set out in this Privacy Policy. We will retain and use your Personal Data to the extent necessary to comply with our legal obligations, resolve disputes, and enforce our legal agreements and policies.
+            </p>
+            <p className="mt-4">
+              We will also retain Usage Data for internal analysis purposes. Usage Data is generally retained for a shorter period of time, except when this data is used to strengthen the security or to improve the functionality of our Service, or we are legally obligated to retain this data for longer time periods.
+            </p>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">4. Data Transfer</h2>
+            <p>
+              Your information, including Personal Data, may be transferred to — and maintained on — computers located outside of your state, province, country or other governmental jurisdiction where the data protection laws may differ from those of your jurisdiction.
+            </p>
+            <p className="mt-4">
+              If you are located outside the United States and choose to provide information to us, please note that we transfer the data, including Personal Data, to the United States and process it there.
+            </p>
+            <p className="mt-4">
+              Your consent to this Privacy Policy followed by your submission of such information represents your agreement to that transfer.
+            </p>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">5. Disclosure of Data</h2>
+            <h3 className="text-lg font-medium mt-6 mb-3 text-text-primary">5.1 Legal Requirements</h3>
+            <p>
+              Meeting Timezone Visualizer may disclose your Personal Data in the good faith belief that such action is necessary to:
+            </p>
+            <ul className="list-disc pl-6 my-4 space-y-2">
+              <li>Comply with a legal obligation</li>
+              <li>Protect and defend the rights or property of Meeting Timezone Visualizer</li>
+              <li>Prevent or investigate possible wrongdoing in connection with the Service</li>
+              <li>Protect the personal safety of users of the Service or the public</li>
+              <li>Protect against legal liability</li>
+            </ul>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">6. Your Data Protection Rights</h2>
+            <p>
+              If you are a resident of the European Economic Area (EEA), you have certain data protection rights. Meeting Timezone Visualizer aims to take reasonable steps to allow you to correct, amend, delete, or limit the use of your Personal Data.
+            </p>
+            <p className="mt-4">
+              If you wish to be informed what Personal Data we hold about you and if you want it to be removed from our systems, please contact us.
+            </p>
+            <p className="mt-4">
+              In certain circumstances, you have the following data protection rights:
+            </p>
+            <ul className="list-disc pl-6 my-4 space-y-2">
+              <li><span className="font-medium text-text-primary">The right to access, update or to delete</span> the information we have on you.</li>
+              <li><span className="font-medium text-text-primary">The right of rectification.</span> You have the right to have your information rectified if that information is inaccurate or incomplete.</li>
+              <li><span className="font-medium text-text-primary">The right to object.</span> You have the right to object to our processing of your Personal Data.</li>
+              <li><span className="font-medium text-text-primary">The right of restriction.</span> You have the right to request that we restrict the processing of your personal information.</li>
+              <li><span className="font-medium text-text-primary">The right to data portability.</span> You have the right to be provided with a copy of the information we have on you in a structured, machine-readable and commonly used format.</li>
+              <li><span className="font-medium text-text-primary">The right to withdraw consent.</span> You also have the right to withdraw your consent at any time where Meeting Timezone Visualizer relied on your consent to process your personal information.</li>
+            </ul>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">7. Service Providers</h2>
+            <p>
+              We may employ third-party companies and individuals to facilitate our Service ("Service Providers"), to provide the Service on our behalf, to perform Service-related services or to assist us in analyzing how our Service is used.
+            </p>
+            <p className="mt-4">
+              These third parties have access to your Personal Data only to perform these tasks on our behalf and are obligated not to disclose or use it for any other purpose.
+            </p>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">8. Children's Privacy</h2>
+            <p>
+              Our Service does not address anyone under the age of 18 ("Children"). We do not knowingly collect personally identifiable information from anyone under the age of 18. If you are a parent or guardian and you are aware that your Child has provided us with Personal Data, please contact us. If we become aware that we have collected Personal Data from children without verification of parental consent, we take steps to remove that information from our servers.
+            </p>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">9. Changes to This Privacy Policy</h2>
+            <p>
+              We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date at the top of this Privacy Policy.
+            </p>
+            <p className="mt-4">
+              You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective when they are posted on this page.
+            </p>
+            
+            <h2 className="text-xl font-display font-semibold mt-8 mb-4 text-text-primary">10. Contact Us</h2>
+            <p>
+              If you have any questions about this Privacy Policy, please contact us:
+            </p>
+            <ul className="list-disc pl-6 my-4 space-y-2">
+              <li>By email: privacy@meetingtz.app</li>
+              <li>By visiting the contact page on our website: <Link to="/contact" className="text-primary hover:underline">Contact Us</Link></li>
+            </ul>
+          </div>
+        </div>
+        
+        <div className="bg-card p-6 rounded-card shadow-card border border-border/30 text-center mb-12">
+          <p className="text-text-secondary">
+            Have questions about our Privacy Policy? 
+            <Link to="/contact" className="text-primary hover:underline ml-1">Contact us</Link>
+          </p>
         </div>
       </div>
     </div>

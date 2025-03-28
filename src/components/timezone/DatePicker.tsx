@@ -38,14 +38,14 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
   const isWeekend = dayOfWeek === 'Saturday' || dayOfWeek === 'Sunday';
   
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md">
-      <h2 className="text-xl font-semibold mb-4">Date Selection</h2>
+    <div className="bg-card p-6 rounded-card shadow-card">
+      <h2 className="text-xl font-display font-semibold tracking-tight text-text-primary mb-5">Date Selection</h2>
       
-      <div className="flex flex-col md:flex-row md:items-center mb-4">
+      <div className="flex flex-col md:flex-row md:items-center mb-5 bg-background rounded-md p-3">
         <div className="flex-1 mb-4 md:mb-0">
-          <p className="text-lg font-medium">
+          <p className="text-lg font-display font-medium text-text-primary">
             {selectedDate.toFormat('MMMM d, yyyy')}
-            <span className={`ml-2 text-sm ${isWeekend ? 'text-red-500' : 'text-gray-500'}`}>
+            <span className={`ml-2 text-sm ${isWeekend ? 'text-warning' : 'text-text-secondary'}`}>
               ({dayOfWeek})
             </span>
           </p>
@@ -54,7 +54,7 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
         <div className="flex space-x-2 items-center">
           <button 
             onClick={handlePreviousDay}
-            className="p-2 bg-gray-100 hover:bg-gray-200 rounded"
+            className="p-2 text-text-secondary hover:text-primary hover:bg-primary/5 rounded-full transition-colors duration-150"
             aria-label="Previous day"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -62,17 +62,19 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
             </svg>
           </button>
           
-          <input 
-            type="date" 
-            className="py-1 px-2 border border-gray-300 rounded"
-            value={formattedDate}
-            onChange={handleDateChange}
-            aria-label="Select date"
-          />
+          <div className="relative">
+            <input 
+              type="date" 
+              className="py-1.5 px-3 border border-border rounded focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-150 bg-white"
+              value={formattedDate}
+              onChange={handleDateChange}
+              aria-label="Select date"
+            />
+          </div>
           
           <button 
             onClick={handleNextDay}
-            className="p-2 bg-gray-100 hover:bg-gray-200 rounded"
+            className="p-2 text-text-secondary hover:text-primary hover:bg-primary/5 rounded-full transition-colors duration-150"
             aria-label="Next day"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -86,29 +88,35 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
         <div className="flex space-x-3">
           <button 
             onClick={handleToday}
-            className="text-sm text-blue-600 hover:underline"
+            className="text-sm text-primary hover:bg-primary/5 px-2.5 py-1 rounded transition-colors duration-150 flex items-center"
           >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+            </svg>
             Today
           </button>
           
           <button 
             onClick={() => onDateChange(DateTime.now().plus({ days: 1 }))}
-            className="text-sm text-blue-600 hover:underline"
+            className="text-sm text-primary hover:bg-primary/5 px-2.5 py-1 rounded transition-colors duration-150"
           >
             Tomorrow
           </button>
           
           <button 
             onClick={() => onDateChange(DateTime.now().plus({ days: 7 }))}
-            className="text-sm text-blue-600 hover:underline"
+            className="text-sm text-primary hover:bg-primary/5 px-2.5 py-1 rounded transition-colors duration-150"
           >
             Next Week
           </button>
         </div>
         
         {isWeekend && (
-          <div className="text-sm text-red-500">
-            Note: This is a weekend day
+          <div className="text-sm flex items-center text-warning bg-warning/5 px-3 py-1 rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+            </svg>
+            Weekend day
           </div>
         )}
       </div>
