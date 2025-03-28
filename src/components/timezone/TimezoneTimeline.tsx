@@ -9,6 +9,16 @@ interface TimelineTimezoneData extends TimezoneData {
   color?: string;
 }
 
+// Interface for meeting data
+interface Meeting {
+  id: string;
+  title: string;
+  startHour: number;
+  endHour: number;
+  date: DateTime;
+  color: string;
+}
+
 interface TimezoneTimelineProps {
   timezones: TimelineTimezoneData[];
   date: DateTime;
@@ -45,6 +55,58 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
     return hoursArray;
   }, [timeFormat]);
 
+  // Meeting-related state
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
+  const [isCreatingMeeting, setIsCreatingMeeting] = useState(false);
+  const [newMeetingDraft, setNewMeetingDraft] = useState<Omit<Meeting, 'id' | 'color'> | null>(null);
+  const [showMeetingForm, setShowMeetingForm] = useState(false);
+  const [meetingTitle, setMeetingTitle] = useState('');
+  const [selectedMeeting, setSelectedMeeting] = useState<Meeting | null>(null);
+  const [showMeetingDetails, setShowMeetingDetails] = useState(false);
+  const [isEditingMeeting, setIsEditingMeeting] = useState(false);
+  
+  // Meeting colors
+  const meetingColors = [
+    'bg-blue-500',
+    'bg-green-500',
+    'bg-purple-500',
+    'bg-rose-500',
+    'bg-amber-500',
+    'bg-cyan-500',
+    'bg-emerald-500',
+    'bg-indigo-500',
+  ];
+  
+  // Edit an existing meeting
+  const startEditingMeeting = (meeting: Meeting) => {
+    setSelectedMeeting(meeting);
+    setMeetingTitle(meeting.title);
+    setIsEditingMeeting(true);
+    setShowMeetingDetails(false);
+    setShowMeetingForm(true);
+  };
+  
+  const updateMeeting = () => {
+    if (!selectedMeeting) return;
+    
+    const updatedMeeting = {
+      ...selectedMeeting,
+      title: meetingTitle || 'Untitled Meeting'
+    };
+    
+    setMeetings(meetings.map(m => m.id === updatedMeeting.id ? updatedMeeting : m));
+    setSelectedMeeting(null);
+    setMeetingTitle('');
+    setIsEditingMeeting(false);
+    setShowMeetingForm(false);
+  };
+  
+  // View meeting details
+  const viewMeetingDetails = (meeting: Meeting) => {
+    setSelectedMeeting(meeting);
+    setShowMeetingDetails(true);
+  };
+  
   // Clock icon for visual time indicator
   const renderClockIcon = (hour: number, timezone?: string) => {
     // If timezone is provided, convert the hour to that timezone
@@ -106,8 +168,13 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
     );
   };
   
-  // Handle mouse events for time selection
+  // Handle mouse events for time selection and meeting creation
   const handleMouseDown = (hour: number) => {
+    if (isCreatingMeeting) {
+      // If we're already in meeting creation mode, ignore additional mouse downs
+      return;
+    }
+    
     setIsDragging(true);
     setDragStart(hour);
     setSelectedTimeRange({ start: hour, end: hour });
@@ -122,7 +189,58 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
   };
   
   const handleMouseUp = () => {
+    if (isDragging && selectedTimeRange && selectedTimeRange.start !== selectedTimeRange.end) {
+      // Only show meeting form if a range was actually selected (not just a click)
+      setIsCreatingMeeting(true);
+      setNewMeetingDraft({
+        title: '',
+        startHour: selectedTimeRange.start,
+        endHour: selectedTimeRange.end,
+        date: date
+      });
+      setShowMeetingForm(true);
+    }
     setIsDragging(false);
+  };
+  
+  // Generate a random color for a new meeting
+  const getRandomMeetingColor = () => {
+    return meetingColors[Math.floor(Math.random() * meetingColors.length)];
+  };
+  
+  // Create a new meeting from the draft
+  const createMeeting = () => {
+    if (!newMeetingDraft) return;
+    
+    const newMeeting: Meeting = {
+      id: `meeting-${Date.now()}`,
+      title: meetingTitle || 'Untitled Meeting',
+      startHour: newMeetingDraft.startHour,
+      endHour: newMeetingDraft.endHour,
+      date: newMeetingDraft.date,
+      color: getRandomMeetingColor()
+    };
+    
+    setMeetings([...meetings, newMeeting]);
+    setNewMeetingDraft(null);
+    setMeetingTitle('');
+    setIsCreatingMeeting(false);
+    setShowMeetingForm(false);
+    setSelectedTimeRange(null);
+  };
+  
+  // Cancel meeting creation
+  const cancelMeetingCreation = () => {
+    setNewMeetingDraft(null);
+    setMeetingTitle('');
+    setIsCreatingMeeting(false);
+    setShowMeetingForm(false);
+    setSelectedTimeRange(null);
+  };
+  
+  // Delete a meeting
+  const deleteMeeting = (id: string) => {
+    setMeetings(meetings.filter(meeting => meeting.id !== id));
   };
   
   // Add mouse up event listener to document
@@ -347,10 +465,9 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
                 </div>
               </div>
               <div className="flex flex-1 relative">
-                {/* Working hours background */}
+                {/* Weekend background */}
                 <div className="absolute inset-y-0 flex w-full">
                   {Array.from({ length: 24 }).map((_, hourIndex) => {
-                    const isWorkingHour = isWithinWorkingHours(timezone, hourIndex);
                     const isWeekendHour = isWeekend(timezone.identifier, hourIndex);
                     
                     return (
@@ -364,6 +481,70 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
                       ></div>
                     );
                   })}
+                </div>
+                
+                {/* Meetings rendered on top of the background */}
+                <div className="absolute inset-0 flex flex-col">
+                  {/* Group meetings by rows to handle overlapping */}
+                  {(() => {
+                    // Group meetings into rows to avoid overlap
+                    const rows: Meeting[][] = [];
+                    
+                    // Sort meetings by start time and duration
+                    const sortedMeetings = [...meetings].sort((a, b) => {
+                      if (a.startHour !== b.startHour) return a.startHour - b.startHour;
+                      return (b.endHour - b.startHour) - (a.endHour - a.startHour);
+                    });
+                    
+                    // Place each meeting in a row where it doesn't overlap
+                    sortedMeetings.forEach(meeting => {
+                      let placed = false;
+                      for (let i = 0; i < rows.length; i++) {
+                        const row = rows[i];
+                        const lastMeeting = row[row.length - 1];
+                        if (meeting.startHour > lastMeeting.endHour) {
+                          row.push(meeting);
+                          placed = true;
+                          break;
+                        }
+                      }
+                      
+                      if (!placed) {
+                        rows.push([meeting]);
+                      }
+                    });
+                    
+                    // Render meetings by row
+                    return rows.map((row, rowIndex) => (
+                      <div key={`meeting-row-${rowIndex}-${timezone.identifier}`} className="flex-1 relative">
+                        {row.map(meeting => {
+                          const width = (meeting.endHour - meeting.startHour + 1) * (100 / 24); // Width as percentage
+                          const left = (meeting.startHour * (100 / 24)); // Left position as percentage
+                          
+                          return (
+                            <div
+                              key={`meeting-${meeting.id}-${timezone.identifier}-${rowIndex}`}
+                              className={`absolute h-[80%] top-[10%] ${meeting.color} shadow-sm rounded-sm text-white cursor-pointer flex items-center px-2 overflow-hidden transition-all hover:brightness-90 z-20`}
+                              style={{ 
+                                left: `${left}%`, 
+                                width: `${width}%`
+                              }}
+                              onClick={() => viewMeetingDetails(meeting)}
+                            >
+                              <div className="text-xs font-medium truncate w-full flex items-center">
+                                {meeting.endHour - meeting.startHour > 0 && (
+                                  <span className="text-[10px] opacity-80 font-normal mr-1">
+                                    {meeting.endHour - meeting.startHour}h
+                                  </span>
+                                )}
+                                {meeting.title}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ));
+                  })()}
                 </div>
                 
                 {/* Hour cells */}
@@ -548,6 +729,183 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
           <p className="text-xs text-text-secondary dark:text-text-secondary-dark mt-2">
             This suggestion is based on the maximum overlap of working hours across all selected timezones.
           </p>
+        </div>
+      )}
+      
+      {/* Meeting creation form */}
+      {showMeetingForm && (newMeetingDraft || isEditingMeeting) && (
+        <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50">
+          <div className="bg-card dark:bg-card-dark p-6 rounded-lg shadow-lg w-96 border border-border dark:border-border-dark">
+            <h3 className="text-lg font-medium text-text-primary dark:text-text-primary-dark mb-4">
+              {isEditingMeeting ? 'Edit Meeting' : 'Create New Meeting'}
+            </h3>
+            
+            <div className="mb-4">
+              <label htmlFor="meeting-title" className="block text-sm font-medium text-text-secondary dark:text-text-secondary-dark mb-1">
+                Meeting Title
+              </label>
+              <input
+                id="meeting-title"
+                type="text"
+                value={meetingTitle}
+                onChange={(e) => setMeetingTitle(e.target.value)}
+                placeholder="Enter meeting title"
+                className="w-full px-3 py-2 border border-border dark:border-border-dark rounded-md bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark focus:outline-none focus:ring-1 focus:ring-primary dark:focus:ring-primary-light"
+                autoFocus
+              />
+            </div>
+            
+            <div className="mb-4">
+              <div className="text-sm text-text-secondary dark:text-text-secondary-dark mb-2">
+                Time Range
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                {timezones.map(timezone => {
+                  // Get the start and end hours based on whether we're editing or creating
+                  const startHour = isEditingMeeting && selectedMeeting 
+                    ? selectedMeeting.startHour 
+                    : newMeetingDraft?.startHour || 0;
+                    
+                  const endHour = isEditingMeeting && selectedMeeting 
+                    ? selectedMeeting.endHour 
+                    : newMeetingDraft?.endHour || 0;
+                  
+                  // Convert to the timezone's local time
+                  const localStartHour = date
+                    .set({ hour: startHour })
+                    .setZone(timezone.identifier)
+                    .hour;
+                    
+                  const localEndHour = date
+                    .set({ hour: endHour })
+                    .setZone(timezone.identifier)
+                    .hour;
+                  
+                  const startTime = timeFormat === '12h'
+                    ? DateTime.fromObject({ hour: localStartHour }).toFormat('h:mm a')
+                    : `${localStartHour.toString().padStart(2, '0')}:00`;
+                  
+                  const endTime = timeFormat === '12h'
+                    ? DateTime.fromObject({ hour: localEndHour + 1 }).toFormat('h:mm a')
+                    : `${(localEndHour + 1).toString().padStart(2, '0')}:00`;
+                  
+                  return (
+                    <div key={`form-time-${timezone.identifier}`} className="text-sm">
+                      <span className="font-medium text-text-primary dark:text-text-primary-dark">{timezone.city}: </span>
+                      <span className="text-text-secondary dark:text-text-secondary-dark">
+                        {startTime} - {endTime}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-2">
+              <button
+                onClick={isEditingMeeting ? () => {
+                  setSelectedMeeting(null);
+                  setMeetingTitle('');
+                  setIsEditingMeeting(false);
+                  setShowMeetingForm(false);
+                } : cancelMeetingCreation}
+                className="px-3 py-2 border border-border dark:border-border-dark rounded-md text-text-secondary dark:text-text-secondary-dark hover:bg-background dark:hover:bg-background-dark transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={isEditingMeeting ? updateMeeting : createMeeting}
+                className="px-3 py-2 bg-primary dark:bg-primary-light text-white rounded-md hover:bg-primary/90 dark:hover:bg-primary-light/90 transition-colors"
+              >
+                {isEditingMeeting ? 'Update' : 'Create'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Meeting details view */}
+      {showMeetingDetails && selectedMeeting && (
+        <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50">
+          <div className="bg-card dark:bg-card-dark p-6 rounded-lg shadow-lg w-96 border border-border dark:border-border-dark">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-medium text-text-primary dark:text-text-primary-dark">
+                Meeting Details
+              </h3>
+              <button 
+                onClick={() => setShowMeetingDetails(false)}
+                className="text-text-secondary dark:text-text-secondary-dark hover:text-text-primary dark:hover:text-text-primary-dark"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+            
+            <div className="mb-4">
+              <h4 className="text-md font-semibold text-text-primary dark:text-text-primary-dark">
+                {selectedMeeting.title}
+              </h4>
+              <p className="text-sm text-text-secondary dark:text-text-secondary-dark">
+                {date.toFormat('EEEE, MMMM d, yyyy')}
+              </p>
+            </div>
+            
+            <div className="mb-6">
+              <div className="text-sm text-text-secondary dark:text-text-secondary-dark mb-2">
+                Meeting Times
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                {timezones.map(timezone => {
+                  const localStartHour = date
+                    .set({ hour: selectedMeeting.startHour })
+                    .setZone(timezone.identifier)
+                    .hour;
+                    
+                  const localEndHour = date
+                    .set({ hour: selectedMeeting.endHour })
+                    .setZone(timezone.identifier)
+                    .hour;
+                  
+                  const startTime = timeFormat === '12h'
+                    ? DateTime.fromObject({ hour: localStartHour }).toFormat('h:mm a')
+                    : `${localStartHour.toString().padStart(2, '0')}:00`;
+                  
+                  const endTime = timeFormat === '12h'
+                    ? DateTime.fromObject({ hour: localEndHour + 1 }).toFormat('h:mm a')
+                    : `${(localEndHour + 1).toString().padStart(2, '0')}:00`;
+                  
+                  return (
+                    <div key={`details-time-${timezone.identifier}`} className="text-sm">
+                      <span className="font-medium text-text-primary dark:text-text-primary-dark">{timezone.city}: </span>
+                      <span className="text-text-secondary dark:text-text-secondary-dark">
+                        {startTime} - {endTime}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-2">
+              <button
+                onClick={() => {
+                  deleteMeeting(selectedMeeting.id);
+                  setShowMeetingDetails(false);
+                  setSelectedMeeting(null);
+                }}
+                className="px-3 py-2 border border-error dark:border-error-dark text-error dark:text-error-dark rounded-md hover:bg-error/5 dark:hover:bg-error-dark/10 transition-colors"
+              >
+                Delete
+              </button>
+              <button
+                onClick={() => startEditingMeeting(selectedMeeting)}
+                className="px-3 py-2 bg-primary dark:bg-primary-light text-white rounded-md hover:bg-primary/90 dark:hover:bg-primary-light/90 transition-colors"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
