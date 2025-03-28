@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.js';
 import userRoutes from './routes/user.js';
 import timezoneRoutes from './routes/timezone.js';
 import settingsRoutes from './routes/settings.js';
+import dashboardRoutes from './routes/dashboard.js';
 import { verifyToken } from './middleware/auth.js';
 
 // Load environment variables - make sure this runs first
@@ -32,6 +33,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/user', verifyToken, userRoutes);
 app.use('/api/timezone', verifyToken, timezoneRoutes);
 app.use('/api/user/settings', verifyToken, settingsRoutes);
+app.use('/api/dashboard', verifyToken, dashboardRoutes);
 
 // Basic route
 app.get('/', (req, res) => {

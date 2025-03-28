@@ -1,6 +1,7 @@
 import express from 'express';
 import TimezoneConfig from '../models/TimezoneConfig.js';
 import User from '../models/User.js';
+import { trackActivity } from '../middleware/activityTracker.js';
 
 const router = express.Router();
 
@@ -28,7 +29,7 @@ router.get('/', async (req, res) => {
 });
 
 // Get a specific timezone configuration
-router.get('/:id', async (req, res) => {
+router.get('/:id', trackActivity('timezone_view'), async (req, res) => {
   try {
     const userId = req.user.id;
     const configId = req.params.id;
@@ -50,7 +51,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create a new timezone configuration
-router.post('/', async (req, res) => {
+router.post('/', trackActivity('timezone_create', req => ({ name: req.body.name })), async (req, res) => {
   try {
     const userId = req.user.id;
     const { name, timezones, isDefault } = req.body;
@@ -136,7 +137,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update a timezone configuration
-router.put('/:id', async (req, res) => {
+router.put('/:id', trackActivity('timezone_update', req => ({ id: req.params.id })), async (req, res) => {
   try {
     const userId = req.user.id;
     const configId = req.params.id;
@@ -218,7 +219,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete a timezone configuration
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', trackActivity('timezone_delete', req => ({ id: req.params.id })), async (req, res) => {
   try {
     const userId = req.user.id;
     const configId = req.params.id;

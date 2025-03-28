@@ -37,19 +37,9 @@ const DashboardPage: React.FC = () => {
     const fetchDashboardStats = async () => {
       try {
         setIsLoading(true);
-        // Simulate API call with mock data for now
-        // In a real environment, this would be: const response = await dashboardApi.getStats();
-        
-        // Mock data - this would come from the backend in production
-        const mockStats: DashboardStats = {
-          savedTimezoneSetCount: isPro ? Math.floor(Math.random() * 8) + 3 : Math.min(Math.floor(Math.random() * 4), 3),
-          recentSessionsCount: Math.floor(Math.random() * 15) + 1,
-          activeFavoritesCount: Math.floor(Math.random() * 6),
-          lastActiveDate: new Date(Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000)).toISOString(),
-        };
-        
-        // In production: setDashboardStats(response);
-        setDashboardStats(mockStats);
+        // Fetch real data from the backend API
+        const response = await dashboardApi.getStats();
+        setDashboardStats(response);
         setIsLoading(false);
       } catch (error) {
         console.error('Error fetching dashboard statistics:', error);
@@ -57,8 +47,11 @@ const DashboardPage: React.FC = () => {
       }
     };
     
-    fetchDashboardStats();
-  }, [isPro]);
+    // Fetch data when component mounts or when switching to overview tab
+    if (activeTab === 'overview') {
+      fetchDashboardStats();
+    }
+  }, [activeTab]); // Re-run when activeTab changes
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">

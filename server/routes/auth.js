@@ -2,6 +2,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { trackActivity } from '../middleware/activityTracker.js';
 
 const router = express.Router();
 
@@ -128,10 +129,17 @@ router.post('/login', async (req, res) => {
       createdAt: user.createdAt
     };
     
-    res.status(200).json({
-      message: 'Login successful',
-      user: userResponse,
-      token
+    // Set req.user for the activity tracker middleware
+    req.user = { id: user._id };
+    
+    // Track login activity
+    await trackActivity('login')(req, res, () => {
+      // Send response after activity is tracked
+      res.status(200).json({
+        message: 'Login successful',
+        user: userResponse,
+        token
+      });
     });
 
   } catch (error) {
