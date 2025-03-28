@@ -94,6 +94,14 @@
     - Implemented dashboard API endpoint to fetch real statistics
     - Created database migration for the new activity collection
     - Developed data seeding script for testing dashboard statistics
+  - Enhanced user settings persistence and integration
+    - Implemented full MongoDB persistence for all user settings
+    - Connected timezone visualization to user settings (timeFormat, working hours, weekend days)
+    - Applied default working hours from settings to new timezones only
+    - Updated timeline visualization to respect user-defined weekend days
+    - Added proper data transformations between frontend and backend models
+    - Settings changes take effect immediately across the application
+    - Full database persistence replacing previous localStorage implementation
 
 ## In Progress
 - [ ] Daylight Saving Time awareness improvements

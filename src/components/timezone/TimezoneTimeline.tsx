@@ -15,7 +15,10 @@ interface TimezoneTimelineProps {
 }
 
 const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) => {
-  const { isDarkMode } = useSettings();
+  const { settings, isDarkMode } = useSettings();
+  
+  // Get weekend days from user settings
+  const weekendDays = settings?.weekendDays || [0, 6]; // Default to Sunday and Saturday if not set
   
   // Generate hours array for the timeline
   const hours = Array.from({ length: 24 }, (_, i) => i);
@@ -28,6 +31,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
   const parseTimeToHours = (time: string): number => {
     const [hours, minutes] = time.split(':').map(Number);
     return hours + minutes / 60;
+  };
+  
+  // Check if a day is a weekend based on user settings
+  const isWeekendDay = (dateTime: DateTime): boolean => {
+    return weekendDays.includes(dateTime.weekday % 7); // Convert to 0-6 format where 0 is Sunday
   };
   
   // Calculate optimal meeting times
@@ -163,6 +171,14 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
                 className="absolute h-full bg-night-hours/10 dark:bg-night-hours/30" 
                 style={{ left: '83.33%', width: '16.67%' }} // 20-24 hours (16.67%)
               ></div>
+              
+              {/* Weekend day shading */}
+              {isWeekendDay(dateInZone) && (
+                <div 
+                  className="absolute h-full bg-weekend-hours/10 dark:bg-weekend-hours/30" 
+                  style={{ left: '0%', width: '100%' }} 
+                ></div>
+              )}
               
               {/* Working hours highlight */}
               <div
