@@ -13,64 +13,90 @@ The Meeting Time Zone Visualizer is a web application designed to solve the prob
 
 ### 1. Time Zone Selection
 - **Location/Time Zone Search**: Users can search and add locations by city name or time zone identifier (e.g., "New York", "Pacific Time", "UTC+2")
-  - ✅ Implemented with smart ranking algorithm that prioritizes matches by relevance
-  - ✅ Includes all 400+ IANA timezone database entries
+  - Implemented with smart ranking algorithm that prioritizes matches by relevance
+  - Includes all 400+ IANA timezone database entries
 - **Quick Add Common Time Zones**: Pre-populated list of popular business hubs (SF, NYC, London, Singapore, etc.)
-  - ✅ Implemented with quick-access buttons for major business centers
+  - Implemented with quick-access buttons for major business centers
 - **Custom Time Zone Addition**: Ability to manually select a UTC offset
+  - Implemented with intuitive interface
 - **Save Favorite Sets**: Users can save combinations of time zones for quick access later
-  - ✅ Backend API implemented with MongoDB storage
-  - ⏳ Frontend integration in progress
+  - Implemented with MongoDB storage and UI for managing configurations
+  - Added ability to name, edit, and delete saved configurations
+  - Implemented membership limits (3 saved configurations for Basic users)
 
 ### 2. Visualization Components
 - **Time Zone Timeline**: Horizontal timeline showing 24 hours for each selected time zone
-  - ✅ Implemented with responsive design
+  - Implemented with responsive design that adapts to screen size
+  - Added perspective switching to view timeline from different timezone viewpoints
 - **Working Hours Highlighting**: Default 9am-5pm working hours highlighted for each time zone
-  - ✅ Implemented with customizable color coding
+  - Implemented with customizable color coding
+  - Added proper dark mode support
 - **Customizable Working Hours**: Ability to adjust working hours for each time zone
-  - ✅ Implemented with time picker controls
+  - Implemented with time picker controls
+  - Added persistent storage of custom working hours
 - **Overlap Indicator**: Clear visual indication of time periods where all selected time zones have working hours
-  - ✅ Implemented with optimal meeting time algorithm
+  - Implemented with optimal meeting time algorithm
+  - Added dedicated optimal times row for better visibility
+  - Added dotted border indicators on timeline to highlight overlapping times
 - **Current Time Indicator**: Visual marker showing current time in each time zone
-  - ✅ Implemented with real-time updates
+  - Implemented with real-time updates
 - **Day/Night Visualization**: Subtle background shading indicating daytime/nighttime
-  - ⏳ In development
+  - In development
 
 ### 3. Date Selection
 - **Date Picker**: Calendar interface to select specific dates
-  - ⏳ In development
+  - Implemented with intuitive UI and date navigation
 - **Date Navigation**: Forward/backward controls to check different days
-  - ⏳ In development
+  - Implemented with today, tomorrow quick navigation
 - **Day of Week Awareness**: Highlight weekends differently in the visualization
-  - ⏳ In development
+  - Implemented with customizable weekend days from user settings
 
 ### 4. User Interface Elements
 - **Timezone Cards**: Each added time zone gets a card with:
-  - ✅ Location name
-  - ✅ Current time (with real-time updates)
-  - ✅ UTC offset
-  - ✅ Working hours settings
-  - ✅ Remove button
+  - Location name
+  - Current time (with real-time updates)
+  - UTC offset
+  - Working hours settings
+  - Remove button
 - **Best Meeting Time Suggestion**: Automatically suggested optimal meeting slots
-  - ✅ Implemented with algorithm to find overlapping working hours
-  - ✅ Shows duration and formatted time ranges
+  - Implemented with algorithm to find overlapping working hours
+  - Shows duration and formatted time ranges
+  - Added visual indicators directly on timeline
 - **Responsive Layout**: Adapts to desktop, tablet, and mobile views
-  - ✅ Implemented with Tailwind CSS
+  - Implemented with Tailwind CSS
 
 ### 5. Additional Features
+- **Meeting Scheduling**: Interactive meeting creation on timeline
+  - Implemented drag-and-drop functionality to create meetings
+  - Added create, view, edit, and delete capabilities
+  - Implemented intelligent overlapping meeting visualization
+  - Added timezone-specific time conversion for meetings
 - **Shareable Links**: Generate links that can be shared with team members, preserving selected time zones
+  - In development
 - **Meeting Duration Selector**: Specify required meeting length to find suitable slots
+  - Implemented with meeting duration selection during creation
 - **Dark/Light Mode**: Toggle between UI themes
+  - Implemented with full application support
+  - Added persistent user preference storage
 - **Export Options**: Save visualization as image or PDF
+  - In development (Pro feature)
 - **Recurring Meeting Analysis**: View how a recurring meeting time performs across different time zones over time
+  - In development (Pro feature)
 - **Daylight Saving Time Awareness**: Account for DST transitions in relevant time zones
+  - Implemented basic DST support
+  - Enhanced DST visualization in development
 
 ### 6. User Management & Authentication
 - **User Registration**: Email and password-based account creation
+  - Implemented with JWT token authentication
 - **Secure Authentication**: JWT token-based authentication system
+  - Implemented with proper token handling and storage
 - **Protected Routes**: Certain features accessible only to logged-in users
+  - Implemented with React Router and authentication context
 - **Password Security**: Bcrypt hashing for secure password storage
+  - Implemented with server-side hashing
 - **Persistent Sessions**: Maintain user state across browser sessions
+  - Implemented with localStorage token persistence
 
 ### 7. Membership Plans
 - **Basic Plan (Free)**:
@@ -79,11 +105,11 @@ The Meeting Time Zone Visualizer is a web application designed to solve the prob
   - Standard support
 - **Pro Plan ($5/month)**:
   - Unlimited saved configurations
-  - Google Calendar integration
-  - Export options (PDF, PNG, CSV)
-  - Team sharing capabilities
+  - Google Calendar integration (in development)
+  - Export options (PDF, PNG, CSV) (in development)
+  - Team sharing capabilities (in development)
   - Priority support
-  - Recurring meeting analysis
+  - Recurring meeting analysis (in development)
 
 ## Technical Stack
 
@@ -118,6 +144,20 @@ The Meeting Time Zone Visualizer is a web application designed to solve the prob
     - Working hours settings
   - Default flag
   - Creation and update timestamps
+  
+- **UserSettings Model**:
+  - User reference (owner)
+  - Time format preference (12h/24h)
+  - Theme preference (light/dark)
+  - Default working hours (start/end times)
+  - Weekend days selection
+  - Creation and update timestamps
+  
+- **UserActivity Model**:
+  - User reference
+  - Activity type (login, create configuration, etc.)
+  - Activity timestamp
+  - Additional metadata
 
 ## Membership Model
 
@@ -129,29 +169,28 @@ The Meeting Time Zone Visualizer offers two membership tiers:
 - Basic working hours customization
 - Manual meeting time selection
 - Limited saved configurations (up to 3)
+- Meeting creation and management
 
 ### Pro ($5/month)
 - All Basic features
-- Google Calendar integration
+- Google Calendar integration (coming soon)
 - Unlimited saved configurations
-- Export to PDF, PNG, and CSV formats
-- Team sharing features
-- Recurring meeting analysis
+- Export to PDF, PNG, and CSV formats (coming soon)
+- Team sharing features (coming soon)
+- Recurring meeting analysis (coming soon)
 - Email notifications for optimal meeting times
 - Priority support
 
 Most functionality is available in the Basic plan, ensuring users can effectively use the application without paying. The Pro plan adds convenience features, integrations, and advanced tools for power users.
 
-*Note: Payment system integration is planned for future development.*
-
 ## Technical Architecture
 
 ### Frontend
 - **Framework**: React.js with TypeScript
-- **State Management**: React Context API or Redux
+- **State Management**: React Context API
 - **Styling**: 
   - Tailwind CSS for utility classes
-  - CSS Modules for component-specific styling
+  - Custom color system with light/dark mode variants
 - **Key Components**:
   - `App`: Main container
   - `TimeZoneSelector`: Interface for searching and adding time zones
@@ -160,18 +199,21 @@ Most functionality is available in the Basic plan, ensuring users can effectivel
   - `DatePicker`: Calendar interface
   - `OverlapIndicator`: Shows optimal meeting times
   - `SettingsPanel`: User preferences
+  - `TimezoneManager`: Overall timezone management
+  - `MeetingModal`: Meeting creation and editing interface
 
-### Backend (Optional - Can be client-side only)
+### Backend
 - **Language**: Node.js with Express
 - **Features**:
-  - User authentication (optional)
-  - Saved configurations storage
-  - Shareable link generation
+  - User authentication with JWT
+  - MongoDB integration for data persistence
+  - Settings and configuration storage
+  - RESTful API endpoints for all operations
 
 ### Data Sources and Libraries
-- **Time Zone Data**: [Moment Timezone](https://momentjs.com/timezone/) or [Luxon](https://moment.github.io/luxon/)
-- **Location Database**: [GeoNames](https://www.geonames.org/) or similar for mapping city names to time zones
-- **Visualization**: [D3.js](https://d3js.org/) for timeline visualization
+- **Time Zone Data**: Luxon for timezone handling
+- **Location Database**: Complete IANA timezone database with city mapping
+- **Visualization**: Custom React components with Tailwind styling
 
 ## Implementation Details
 
@@ -196,117 +238,83 @@ The application includes a sophisticated algorithm to determine optimal meeting 
    - Creates time ranges with start and end times
    - Calculates the duration of each optimal meeting window
    - Presents the results in an easy-to-understand format
+   - Highlights the slots directly on the timeline visualization
+
+### Meeting Management System
+The application includes a complete meeting scheduling system:
+
+1. Interactive creation:
+   - Drag across timeline to select time range
+   - Set meeting title and details
+   - Automatic timezone conversion
+
+2. Visualization:
+   - Color-coded meeting blocks on timeline
+   - Intelligent stacking for overlapping meetings
+   - Clear duration and time display
+
+3. Management:
+   - Edit meeting details and times
+   - Delete unwanted meetings
+   - View meeting details in any timezone perspective
 
 ### Smart Search Functionality
 The timezone search implements a ranking algorithm:
-- Assigns higher scores to exact city matches
-- Considers country and timezone name matches
-- Includes offset search for technical users
-- Prioritizes popular business hubs in results
 
-## Pages and Routes
+1. Exact matches on city or timezone name receive highest rank
+2. Partial matches on the start of a name receive high rank
+3. Substring matches receive medium rank
+4. Fuzzy matches receive lower rank
+5. Results are sorted by rank and then alphabetically
 
-### Home Page (`/`)
-- Brief introduction to the tool
-- Quick start time zone selector
-- Sample visualization with common business centers
+## User Experience Design
 
-### Main App (`/app`)
-- Full visualization interface
-- All controls for time zone selection
-- Timeline display
-
-### Saved Configurations (`/saved`)
-- List of user's saved time zone sets
-- Quick load functionality
-
-### Settings (`/settings`)
-- User preferences
-- Default working hours configuration
-- UI theme selection
-
-### Shared View (`/share/:shareId`)
-- View-only version of a shared configuration
-- Option to clone to editable version
-
-## UI/UX Design Guidelines
-
-### Color Scheme
-- **Primary**: #3B82F6 (Blue)
-- **Secondary**: #10B981 (Green)
-- **Accent**: #8B5CF6 (Purple)
-- **Background**: #F9FAFB (Light gray)
-- **Text**: #1F2937 (Dark gray)
-- **Working Hours**: #DBEAFE (Light blue)
-- **Overlap Highlight**: #BFDBFE (Medium blue)
-- **Current Time Indicator**: #EF4444 (Red)
-
-### Typography
-- **Primary Font**: Inter, sans-serif
-- **Heading Size**: 1.5rem for main headings
-- **Body Text**: 1rem for regular text
-- **Time Display**: Monospace font for better readability of times
-
-### Layout
+### Responsive Design Strategy
 - **Desktop**: Side-by-side layout with controls on left, visualization on right
 - **Tablet**: Stacked layout with controls above visualization
 - **Mobile**: Fully stacked layout with collapsible sections
 
 ## Implementation Phases
 
-### Phase 1: MVP
-- Basic time zone selection
-- Timeline visualization with working hours
-- Current time indicator
-- Simple overlap detection
+### Phase 1: Core Functionality (Completed)
+- Basic application setup
+- Authentication system
+- Timezone search and selection
+- Basic timeline visualization
+- Working hours display
 
-### Phase 2: Enhanced Features
-- Customizable working hours
+### Phase 2: Enhanced Visualization (Completed)
+- Optimal meeting time algorithm
+- Interactive timeline
+- Working hours customization
 - Date selection
-- Improved visualization with day/night indication
-- Shareable links
+- Dark/light mode themes
 
-### Phase 3: Advanced Features
-- User accounts
+### Phase 3: Meeting Management (Completed)
+- Interactive meeting creation
+- Meeting visualization on timeline
+- Meeting editing and deletion
+- Timezone conversion for meetings
+
+### Phase 4: User Experience Enhancements (Completed)
+- Settings persistence
 - Saved configurations
-- Meeting duration selection
-- Recurring meeting analysis
+- Perspective switching
+- Weekend day customization
+- Header and UI improvements
+
+### Phase 5: Advanced Features (In Progress)
+- Shareable configurations
 - Export functionality
+- Enhanced DST visualization
+- Google Calendar integration
+- Team sharing capabilities
 
-## Accessibility Requirements
-- Keyboard navigation support
-- Screen reader compatibility
-- Minimum contrast ratios following WCAG 2.1 AA standards
-- Alternative text-based view of time zone information
+## Production Deployment
 
-## Performance Considerations
-- Limit initial bundle size by lazy loading non-essential components
-- Use memoization for expensive timezone calculations
-- Consider implementing service workers for offline capabilities
-- Optimize for mobile performance by reducing unnecessary rendering
-
-## Browser Compatibility
-- Support for latest versions of Chrome, Firefox, Safari, and Edge
-- Graceful degradation for older browsers
-
-## Future Expansion Possibilities
-- Calendar integration (Google Calendar, Outlook)
-- Team management features
-- Automated meeting scheduling based on availability
-- Mobile app versions
-- Desktop application
-
-## Development Tools and Environment
-- **Package Manager**: npm or yarn
-- **Build Tool**: Vite
-- **Linting**: ESLint with Airbnb configuration
-- **Code Formatting**: Prettier
-- **Testing Framework**: Jest with React Testing Library
-- **CI/CD**: GitHub Actions
-
-## Hosting and Deployment
-- **Frontend Hosting**: Vercel or Netlify
-- **Backend Hosting** (if needed): Heroku or Railway
-- **Domain Strategy**: meetingtz.app or timezonemeet.io
-
-This specification provides a comprehensive blueprint for building the Meeting Time Zone Visualizer. The application focuses on solving a specific problem well rather than attempting to be a complete scheduling solution, making it valuable for its target audience while remaining technically manageable.
+For production deployment, the application will use:
+- Frontend hosting on Vercel or Netlify
+- Backend API on a Node.js hosting provider (Heroku, DigitalOcean, etc.)
+- MongoDB Atlas for database hosting
+- Environment-specific configuration management
+- CI/CD pipeline for automated testing and deployment

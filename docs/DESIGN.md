@@ -31,6 +31,8 @@ We've implemented a refined corporate color scheme using Tailwind CSS custom col
   - **Overlap**: #A7F3D0 (Mint) - Optimal meeting time indicators
   - **Current Time**: #4F46E5 (Indigo) - Current time marker
   - **Night Hours**: #1E293B (Dark Blue-Gray) - Night time periods
+  - **Meeting Block**: #93C5FD (Blue) - Default meeting visualization color
+  - **Meeting Text**: #1E3A8A (Dark Blue) - Text on meeting blocks
 
 #### Dark Mode Theme
 We've implemented a comprehensive dark mode theme with the following color scheme:
@@ -48,8 +50,10 @@ We've implemented a comprehensive dark mode theme with the following color schem
   - **Overlap Dark**: #8BC34A - Optimal meeting time indicators in dark mode
   - **Current Time Dark**: (same as light mode) - Current time marker
   - **Night Hours Dark**: (same as light mode) - Night time periods
+  - **Meeting Block Dark**: #3B82F6 - Meeting visualization in dark mode
+  - **Meeting Text Dark**: #EFF6FF - Text on meeting blocks in dark mode
 
-The dark mode system is implemented using Tailwind's dark mode class variant. All components respond to the user's theme preference, which can be toggled from the Settings page, and preferences are stored persistently.
+The dark mode system is implemented using Tailwind's dark mode class variant. All components respond to the user's theme preference, which can be toggled from the Settings page, and preferences are stored persistently in the database.
 
 ### Typography
 We've chosen a sophisticated typographic system:
@@ -69,6 +73,7 @@ Text treatments:
 - Headings use letter-spacing of -0.025em for a refined look
 - Body text uses optimal line length (65-75 characters)
 - Font weights range from 400 (regular) to 700 (bold)
+- Time displays use monospace for better alignment and readability
 
 ### Component Design
 
@@ -78,6 +83,7 @@ We've developed a sophisticated card system with multiple tiers:
 - **Secondary Cards**: Very light gray background (#F8FAFC), 1px border, 6px border radius
 - **Interactive Cards**: White background with hover effects, scaling and shadow changes
 - **Status Cards**: Color-coded borders indicating status (4px left border)
+- **Timezone Cards**: Special cards with time display, working hours controls, and status indicators
 
 #### Button System
 A refined, multi-tier button system:
@@ -93,6 +99,7 @@ All buttons feature:
 - Purposeful transitions (150ms)
 - Focused states with keyboard accessibility
 - Loading states with subtle animations
+- Consistent dark mode variants
 
 #### Form Elements
 Elegant form design:
@@ -101,40 +108,65 @@ Elegant form design:
 - Clear validation states with color-coding and icons
 - Custom checkboxes and radio buttons with brand styling
 - Dropdown menus with smooth animations
+- Time input fields with format validation
 
 #### Navigation System
 - Clean, minimal topbar with shadow separation
 - Sidebar navigation for dashboard views with subtle iconography
 - Breadcrumb navigation for complex workflows
 - Tab designs with animated active indicators
+- Hash-based navigation between dashboard tabs
 
 ### Specialized Components
 
 #### Timezone Timeline
-- Gradient backgrounds representing day/night cycles
-- Animated current time indicator
-- Color-coded working hour blocks with transparency
-- Optimized meeting time indicators with subtle highlighting
-- Interactive time selection with tooltip information
+- Horizontal timeline display with 24-hour view per timezone
+- Color-coded time blocks (blue for AM, amber for PM)
+- Yellow highlighting for working hours with total hours badge
+- Perspective switching to view timeline from different timezone viewpoints
+- Interactive meeting creation through drag-and-drop
+- Meeting visualization with compact "Nh Title" format
+- Multi-row display for overlapping meetings
+- Optimal meeting time indicators with dotted borders
+- Dedicated optimal times row at timeline top
+- Weekend day visualization based on user settings
+- Full dark mode support with appropriate contrast
+
+#### Meeting Management Interface
+- Drag-and-drop meeting creation on timeline
+- Modal for meeting details with all timezone conversions
+- Meeting editing with time and title fields
+- Color selection for meeting categorization
+- Confirmation dialogs for meeting deletion
+- Real-time updates across the timeline
+- Intelligent placement algorithm for overlapping meetings
+- Clear meeting duration display
 
 #### Timezone Cards
 - Location information with flag icons
-- Current time with digital clock styling
-- Working hours visualization minimap
-- Quick action buttons with tooltip explanations
+- Current time with digital clock styling in user's preferred format (12h/24h)
+- Working hours configuration with time pickers
+- Quick access controls for common actions
+- Drag handle for reordering
+- Delete confirmation to prevent accidental removal
+- Color-coded background based on assigned timezone color
 
 #### Settings Panels
 - Organized in logical groups with clear headings
-- Toggle switches with animation
-- Segmented controls for option selection
+- Toggle switches with animation for boolean settings
+- Time format selection (12h/24h)
+- Working hours configuration with time pickers
+- Weekend day selection with multi-select checkboxes
+- Theme selection (light/dark/system)
 - Immediate visual feedback for changes
+- Form validation with error messages
 
 ## Theme System
 
 ### Global Theme Management
 Our application features a comprehensive theme system that applies consistently across all components:
 
-- **Theme Persistence**: User theme preferences are saved and applied automatically across sessions
+- **Theme Persistence**: User theme preferences are saved in MongoDB and applied automatically across sessions
 - **Context-Based Management**: React Context API manages and distributes theme settings to all components
 - **CSS Variables**: Key colors and values are stored as CSS variables for consistency
 - **Tailwind Integration**: Seamless integration with Tailwind's dark mode variant system
@@ -156,6 +188,7 @@ Components are designed to adapt elegantly between themes:
 - **Interactive Elements**: Hover and active states adapt to maintain visual hierarchy
 - **Visualizations**: Data visualizations maintain clarity and legibility in both themes
 - **Icons**: Icon colors adjust to complement each theme
+- **Meetings**: Meeting blocks adjust colors for better visibility in each theme
 
 ### Theme Extension
 The theme system is built for extensibility:
@@ -181,6 +214,7 @@ Our application employs a comprehensive animation system to enhance user experie
 - **Fade-in-up**: Content fades in while moving upward for a subtle entrance
 - **Pulse**: Gentle scaling and opacity changes for attention-grabbing elements
 - **Hover Transforms**: Elements subtly rise or change on interaction
+- **Timeline Interactions**: Drag-and-drop animations for meeting creation
 
 ### Animation Principles
 - **Purposeful**: Animations serve functional purposes, not just decoration
@@ -199,127 +233,99 @@ Our application employs a comprehensive animation system to enhance user experie
 ### Navigation Design
 - **Sticky Header**: Fixed position at top of viewport for persistent access
 - **Visual Distinction**: Logout button visually distinguished from other navigation items
-- **Responsive Layout**: Adaptive spacing and sizing across breakpoints
-- **Active States**: Clear indication of current page location
+- **Mobile Adaptation**: Collapsed menu on small screens with hamburger toggle
+- **Active State**: Current page highlighted in navigation
+- **Sign In Button**: Combined login/register into a single button with arrow icon
+
+### Dashboard Layout
+- **Tab Navigation**: Clear tabs for different dashboard sections
+- **Main Content Area**: White card with appropriate padding and shadow
+- **Responsive Design**: Adapts to screen size with appropriate breakpoints
+- **Empty States**: Helpful messages when no data is present
+- **Loading States**: Skeleton loaders during data fetching
 
 ### Homepage Design
-Our homepage features a sophisticated and engaging design to instantly communicate the app's purpose:
-
 - **Hero Section**: 
   - Full-width edge-to-edge design with no gaps
   - Dotted dark overlay with gradient to enhance text readability
   - Animated entrance of headline, subheading, and call-to-action elements
   - Subtle pulsing background elements for visual interest
-  - Hover animations on buttons with shadow elevation and transform effects
+- **Feature Section**:
+  - Three-column layout on desktop, stacked on mobile
+  - Icon-based feature highlights with consistent styling
+  - Appropriate spacing between features
+- **Testimonial Section**:
+  - Card-based testimonial display with avatar images
+  - Quote styling with large quote marks
+  - Author information with subtle styling
+- **Call to Action**:
+  - High-contrast section with clear button
+  - Simple, direct messaging
 
-- **Feature Cards**:
-  - Animated entrance with staggered timing for visual flow
-  - Three-column grid on desktop, single column on mobile
-  - Hover transform effects with shadow depth increase
-  - Consistent iconography with brand color backgrounds
+## Responsive Design Approach
 
-- **Interactive Demo**:
-  - Animated entrance of visualization components
-  - Sequential reveal of timeline, data, and interface elements
-  - Visual preview of the core timezone visualization functionality
-  - Subtle hover interactions for enhanced engagement
+### Global Responsiveness
+- **Mobile-First Approach**: Core design starts with mobile layouts
+- **Strategic Breakpoints**: sm (640px), md (768px), lg (1024px), xl (1280px)
+- **No Horizontal Scrolling**: Content always fits viewport width
+- **Conditional Elements**: Some UI elements only appear on larger screens
+- **Touch Targets**: Minimum 44px touch targets for mobile usability
 
-- **Testimonials**:
-  - Staggered fade-in animations for each testimonial card
-  - Hover elevation effect with upward transform
-  - Grid layout with user avatars (initial letters in brand colors)
-  - Five-star rating system for visual trust signals
+### Component-Specific Adaptations
+- **Timeline**: Scrollable horizontally on small screens, full-width on large screens
+- **Cards**: Fluid width with minimum and maximum constraints
+- **Navigation**: Transforms into hamburger menu on mobile
+- **Tables**: Responsive tables with horizontal scrolling or card transformation
+- **Modals**: Full-screen on mobile, centered with margins on desktop
 
-- **CTA Section**:
-  - Animated decorative elements with pulsing effects
-  - Fade-in-up animation for content elements
-  - Hover animations on buttons for interactive feedback
-  - Gradient background with decorative geometric elements
+### Testing Protocol
+- **Device Testing**: Regular testing on iOS, Android, desktop browsers
+- **Orientation Testing**: Both portrait and landscape orientations verified
+- **Breakpoint Testing**: Design checked at each tailwind breakpoint
+- **Touch vs. Mouse**: Interactions optimized for both touch and mouse input
 
-### Contact Page Design
-A professional and helpful contact interface with comprehensive information:
+## Meeting Visualization Design
 
-- **Header Banner**:
-  - Gradient overlay with animated background elements
-  - Clear, concise headline and supporting text
-  - Visual consistency with other page headers
+### Timeline Meetings
+- Meeting blocks span their duration across the timeline
+- Color-coded based on meeting category or default colors
+- Compact format showing duration and title: "2h Meeting Title"
+- Multi-row display for overlapping meetings to prevent visual clutter
+- Subtle hover effects to indicate interactivity
+- Click interaction to view/edit meeting details
 
-- **Three-Column Layout**:
-  - Left: Contact information with branded icon treatments
-  - Middle & Right: User-friendly form with clear field labels
-  - Responsive design that shifts to vertical stacking on mobile
+### Meeting Modal
+- Clean, focused interface for meeting information
+- Timezone-specific time conversion displayed for all timezones
+- Form controls for title, duration, and color
+- Prominent save and delete buttons
+- Validation for required fields
 
-- **Form Elements**:
-  - Floating labels for improved usability
-  - Contextual validation with clear error states
-  - Animated submit button with loading state
-  - Success feedback with subtle animation
+### Meeting Creation Interaction
+- Drag across timeline to select meeting time range
+- Preview of selected range during drag
+- Automatic conversion to nearest half-hour increments
+- Modal appears immediately after selection to complete details
+- Cancel button to abort creation process
 
-- **FAQ Section**:
-  - Common questions with clearly formatted answers
-  - Subtle border separators between questions
-  - Consistent text hierarchy throughout
+## Timezone Visualization Design
 
-### Legal Pages (Terms & Privacy)
-Clean, readable design for content-heavy legal pages:
+### Working Hours
+- Yellow highlighting for working hours
+- Total working hours badge on each timezone
+- Custom working hours editable per timezone
+- Default working hours applied from user settings
 
-- **Header Banner**:
-  - Consistent with other pages for brand continuity
-  - Clear title and last-updated information
-  - Gradient overlay with decorative elements
+### Optimal Meeting Times
+- Highlighted regions where all working hours overlap
+- Dedicated row at top of timeline showing optimal meeting slots
+- Dotted border indicators on individual timezone rows
+- Time labels for optimal meeting slots when space permits
 
-- **Content Formatting**:
-  - Increased line height and paragraph spacing for readability
-  - Clear typographic hierarchy with section numbering
-  - Indented lists with bullet styling
-  - Highlighted callout boxes for important information
-  - Visual separation between major sections
+### Perspective Switching
+- Eye icon to indicate perspective switching
+- Visual indicator for current perspective timezone
+- All times recalculated based on selected perspective
+- Reset button to return to default view
 
-- **Navigation Aids**:
-  - "Back to top" functionality built into scroll behavior
-  - Contact link prominently displayed at the bottom
-  - Cross-links between related legal documents
-
-- **Mobile Considerations**:
-  - Adjusted font sizes for small screens
-  - Preserved whitespace for readability
-  - Stack layouts that maintain information hierarchy
-
-## Responsive Design
-Our enhanced responsive design system follows a fluid approach:
-
-- **Mobile-first** with progressive enhancement
-- **Fluid typography** that scales between viewports
-- **Flexible grid system** with intentional breakpoints:
-  - Small (sm): 640px
-  - Medium (md): 768px
-  - Large (lg): 1024px
-  - Extra Large (xl): 1280px
-  - 2XL (2xl): 1536px
-
-- Layout transformations between breakpoints:
-  - Card grids flow from 1 column to 3 columns
-  - Navigation transforms from mobile menu to horizontal
-  - Timezone timeline adapts from scrollable to full-width
-
-## Motion Design
-Subtle, purposeful animations enhance the experience:
-- Micro-interactions provide feedback (150-200ms duration)
-- Page transitions use subtle fade effects
-- Data visualizations animate on load with sequential timing
-- Loading states use subtle pulse animations
-
-## Accessibility Considerations
-- WCAG 2.1 AA compliance throughout
-- Proper contrast ratios (minimum 4.5:1 for normal text)
-- Focus states clearly visible for keyboard navigation
-- Semantic HTML with proper ARIA attributes
-- Color not used as the only means of conveying information
-- Reduced motion options for vestibular disorders
-
-## Design-to-Code Implementation
-- Custom Tailwind configuration with extended theme
-- Component-based architecture for consistency
-- Design token system for colors, spacing, and typography
-- Responsive utility classes
-- Dark mode support included but optional
+This design system provides a comprehensive framework for maintaining consistency, professionalism, and usability throughout the Meeting Timezone Visualizer application. All design decisions prioritize user experience while maintaining visual appeal and functionality.
