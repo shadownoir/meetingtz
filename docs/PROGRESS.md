@@ -74,6 +74,20 @@
   - Added theme-specific color adjustments for data visualizations
   - Completed dark mode support for the homepage and all its sections
   - Made all dashboard elements fully dark mode compatible
+  - Improved header styling with better alignment and more professional design
+    - Removed settings link from main navigation
+    - Enhanced spacing and alignment between navigation elements
+    - Added responsiveness improvements for mobile displays
+    - Applied consistent styling with proper dark mode support
+    - Updated to a darker, more corporate blue color scheme
+    - Enhanced typography with improved font styling and tracking
+    - Combined login/register into a single "Sign In" button with arrow icon
+    - Added proper spacing between navigation items and buttons
+  - Added dark mode support to all static pages
+    - About page fully supports dark mode for all elements
+    - Contact page with forms and interactive elements supports dark mode
+    - Privacy Policy and Terms of Service pages support dark mode
+    - All page headers, backgrounds, cards and UI components properly styled
 
 ## In Progress
 - [ ] Daylight Saving Time awareness improvements

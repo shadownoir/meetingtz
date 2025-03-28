@@ -14,63 +14,59 @@ const Layout = () => {
   
   return (
     <div className="min-h-screen flex flex-col bg-background dark:bg-background-dark">
-      <header className="bg-primary shadow-lg border-b border-primary-light/20 sticky top-0 z-50">
+      <header className="bg-primary dark:bg-primary-dark shadow-md border-b border-primary-light/20 dark:border-primary-dark/30 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3">
           <div className="flex justify-between items-center">
             <div className="text-xl font-display font-semibold tracking-tight text-white">
-              <Link to="/" className="flex items-center space-x-2">
+              <Link to="/" className="flex items-center space-x-2 hover:opacity-90 transition-opacity">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                 </svg>
-                <span>Meeting Time Zone Visualizer</span>
+                <span className="font-display tracking-wide">Meeting TZ Visualizer</span>
               </Link>
             </div>
-            <nav>
-              <ul className="flex space-x-6 text-sm font-medium">
+            <nav className="flex items-center">
+              <ul className="hidden md:flex items-center space-x-8 text-sm font-medium mr-6">
                 <li>
-                  <Link to="/" className="text-white/90 hover:text-white transition-colors duration-150 py-2">Home</Link>
+                  <Link to="/" className="text-white/90 hover:text-white transition-colors duration-150 font-sans tracking-wide">Home</Link>
                 </li>
                 <li>
-                  <Link to="/about" className="text-white/90 hover:text-white transition-colors duration-150 py-2">About</Link>
+                  <Link to="/about" className="text-white/90 hover:text-white transition-colors duration-150 font-sans tracking-wide">About</Link>
                 </li>
                 <li>
-                  <Link to="/contact" className="text-white/90 hover:text-white transition-colors duration-150 py-2">Contact</Link>
+                  <Link to="/contact" className="text-white/90 hover:text-white transition-colors duration-150 font-sans tracking-wide">Contact</Link>
                 </li>
-                {isAuthenticated ? (
-                  // Links for authenticated users
-                  <>
-                    <li>
-                      <Link to="/dashboard" className="text-white/90 hover:text-white transition-colors duration-150 py-2">Dashboard</Link>
-                    </li>
-                    <li>
-                      <Link to="/settings" className="text-white/90 hover:text-white transition-colors duration-150 py-2">Settings</Link>
-                    </li>
-                    <li>
-                      <button 
-                        onClick={handleLogout}
-                        className="text-primary bg-white hover:bg-white/90 transition-colors duration-150 px-4 py-1.5 rounded-md font-medium shadow-sm"
-                      >
-                        Logout
-                      </button>
-                    </li>
-                  </>
-                ) : (
-                  // Links for non-authenticated users
-                  <>
-                    <li>
-                      <Link to="/login" className="text-white/90 hover:text-white transition-colors duration-150 py-2">Login</Link>
-                    </li>
-                    <li>
-                      <Link 
-                        to="/register" 
-                        className="bg-white text-primary hover:bg-primary-light/10 hover:text-white transition-colors duration-150 px-4 py-1.5 rounded-md shadow-sm"
-                      >
-                        Register
-                      </Link>
-                    </li>
-                  </>
+                {isAuthenticated && (
+                  <li>
+                    <Link to="/dashboard" className="text-white/90 hover:text-white transition-colors duration-150 font-sans tracking-wide">Dashboard</Link>
+                  </li>
                 )}
               </ul>
+              <div className="flex items-center">
+                {isAuthenticated ? (
+                  <div className="flex items-center space-x-6">
+                    <Link to="/dashboard" className="text-white/90 hover:text-white transition-colors duration-150 md:hidden font-sans tracking-wide">
+                      Dashboard
+                    </Link>
+                    <button 
+                      onClick={handleLogout}
+                      className="text-primary dark:text-primary-dark bg-white hover:bg-white/90 transition-colors duration-150 px-4 py-1.5 rounded-md font-sans font-medium tracking-wide shadow-sm"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                ) : (
+                  <Link 
+                    to="/login" 
+                    className="bg-white text-primary dark:text-primary-dark hover:bg-white/90 transition-colors duration-150 px-5 py-1.5 rounded-md shadow-sm font-sans font-medium tracking-wide flex items-center"
+                  >
+                    <span>Sign In</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-1.5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </Link>
+                )}
+              </div>
             </nav>
           </div>
         </div>

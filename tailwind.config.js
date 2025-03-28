@@ -9,8 +9,9 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: "#1E40AF", // Royal Blue
-          light: "#3B82F6", // Bright Blue
+          DEFAULT: "#0F2557", // Darker corporate blue
+          dark: "#102C60", // Dark mode variant
+          light: "#2563EB", // Lighter blue for accents
         },
         secondary: "#0F766E", // Teal
         accent: "#4F46E5", // Indigo
