@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { DateTime } from 'luxon';
+import { TimezoneData, ALL_TIMEZONES, POPULAR_TIMEZONES_DATA } from '../../data/timezones';
 
 // Define the timezone data structure
 interface Timezone {
@@ -10,27 +11,13 @@ interface Timezone {
   identifier: string;
 }
 
-// Sample popular timezones for quick selection
-const POPULAR_TIMEZONES = [
-  { name: 'Pacific Time', city: 'Los Angeles', country: 'USA', offset: 'UTC-8/UTC-7', identifier: 'America/Los_Angeles' },
-  { name: 'Eastern Time', city: 'New York', country: 'USA', offset: 'UTC-5/UTC-4', identifier: 'America/New_York' },
-  { name: 'Greenwich Mean Time', city: 'London', country: 'UK', offset: 'UTC+0/UTC+1', identifier: 'Europe/London' },
-  { name: 'Central European Time', city: 'Paris', country: 'France', offset: 'UTC+1/UTC+2', identifier: 'Europe/Paris' },
-  { name: 'Indian Standard Time', city: 'New Delhi', country: 'India', offset: 'UTC+5:30', identifier: 'Asia/Kolkata' },
-  { name: 'Singapore Time', city: 'Singapore', country: 'Singapore', offset: 'UTC+8', identifier: 'Asia/Singapore' },
-  { name: 'Japan Standard Time', city: 'Tokyo', country: 'Japan', offset: 'UTC+9', identifier: 'Asia/Tokyo' },
-  { name: 'Australian Eastern Time', city: 'Sydney', country: 'Australia', offset: 'UTC+10/UTC+11', identifier: 'Australia/Sydney' }
-];
-
-// A more comprehensive list of timezones could be loaded from an API or a larger dataset
-
 interface TimezoneSearchProps {
-  onSelect: (timezone: Timezone) => void;
+  onSelect: (timezone: TimezoneData) => void;
 }
 
 const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Timezone[]>([]);
+  const [results, setResults] = useState<TimezoneData[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -41,14 +28,55 @@ const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
       return;
     }
 
-    const filtered = POPULAR_TIMEZONES.filter(tz => 
-      tz.name.toLowerCase().includes(query.toLowerCase()) ||
-      tz.city.toLowerCase().includes(query.toLowerCase()) ||
-      tz.country.toLowerCase().includes(query.toLowerCase()) ||
-      tz.offset.toLowerCase().includes(query.toLowerCase())
-    );
+    const searchTerms = query.toLowerCase().split(' ').filter(Boolean);
     
-    setResults(filtered);
+    // Score and filter timezones
+    const scoredResults = ALL_TIMEZONES
+      .map(tz => {
+        // Calculate a score based on matches in different fields
+        let score = 0;
+        
+        const cityMatch = searchTerms.every(term => 
+          tz.city.toLowerCase().includes(term)
+        );
+        
+        const countryMatch = searchTerms.every(term => 
+          tz.country.toLowerCase().includes(term)
+        );
+        
+        const nameMatch = searchTerms.every(term => 
+          tz.name.toLowerCase().includes(term)
+        );
+        
+        const offsetMatch = searchTerms.every(term => 
+          tz.offset.toLowerCase().includes(term)
+        );
+        
+        // Prioritize exact city matches
+        if (cityMatch) score += 10;
+        
+        // Country matches are good too
+        if (countryMatch) score += 5;
+        
+        // Name matches (like "Eastern Time")
+        if (nameMatch) score += 8;
+        
+        // Offset matches (like UTC+5)
+        if (offsetMatch) score += 3;
+        
+        // Popular timezones get a boost
+        if (POPULAR_TIMEZONES_DATA.some(popularTz => popularTz.identifier === tz.identifier)) {
+          score += 2;
+        }
+        
+        return { timezone: tz, score };
+      })
+      .filter(item => item.score > 0) // Filter out non-matches
+      .sort((a, b) => b.score - a.score) // Sort by score
+      .slice(0, 10) // Limit to top 10 results
+      .map(item => item.timezone); // Extract just the timezone objects
+    
+    setResults(scoredResults);
   }, [query]);
 
   // Close dropdown when clicking outside
@@ -65,7 +93,7 @@ const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
     };
   }, []);
 
-  const handleSelect = (timezone: Timezone) => {
+  const handleSelect = (timezone: TimezoneData) => {
     onSelect(timezone);
     setQuery('');
     setIsOpen(false);
@@ -114,7 +142,7 @@ const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
               <div className="py-1">
                 <div className="px-4 py-2 text-xs font-semibold text-gray-500">POPULAR TIMEZONES</div>
                 <ul>
-                  {POPULAR_TIMEZONES.map((timezone, index) => (
+                  {POPULAR_TIMEZONES_DATA.slice(0, 8).map((timezone, index) => (
                     <li
                       key={index}
                       className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
@@ -137,7 +165,7 @@ const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
       <div className="mt-4">
         <div className="text-sm font-medium mb-2">Quick Add</div>
         <div className="flex flex-wrap gap-2">
-          {POPULAR_TIMEZONES.slice(0, 4).map((timezone, index) => (
+          {POPULAR_TIMEZONES_DATA.slice(0, 6).map((timezone, index) => (
             <button
               key={index}
               className="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm"

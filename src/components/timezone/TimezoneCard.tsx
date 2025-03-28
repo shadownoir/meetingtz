@@ -1,19 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { DateTime } from 'luxon';
-
-interface Timezone {
-  name: string;
-  city: string;
-  country: string;
-  offset: string;
-  identifier: string;
-  workingHoursStart?: string;
-  workingHoursEnd?: string;
-  color?: string;
-}
+import { TimezoneData } from '../../data/timezones';
 
 interface TimezoneCardProps {
-  timezone: Timezone;
+  timezone: TimezoneData & {
+    workingHoursStart?: string;
+    workingHoursEnd?: string;
+    color?: string;
+  };
   onRemove: (identifier: string) => void;
   onWorkingHoursChange: (identifier: string, start: string, end: string) => void;
 }
@@ -24,6 +18,7 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
   onWorkingHoursChange 
 }) => {
   const [currentTime, setCurrentTime] = useState<string>('');
+  const [currentDate, setCurrentDate] = useState<string>('');
   const [isEditing, setIsEditing] = useState(false);
   const [workingHoursStart, setWorkingHoursStart] = useState(timezone.workingHoursStart || '09:00');
   const [workingHoursEnd, setWorkingHoursEnd] = useState(timezone.workingHoursEnd || '17:00');
@@ -33,6 +28,7 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
     const updateTime = () => {
       const now = DateTime.now().setZone(timezone.identifier);
       setCurrentTime(now.toFormat('HH:mm'));
+      setCurrentDate(now.toFormat('EEEE, MMM d'));
     };
     
     // Update time immediately, then every minute
@@ -68,7 +64,7 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
       <div className="flex items-center justify-between mb-4">
         <div className="text-3xl font-mono">{currentTime}</div>
         <div className="text-sm text-gray-500">
-          {DateTime.now().setZone(timezone.identifier).toFormat('EEEE, MMM d')}
+          {currentDate}
         </div>
       </div>
       

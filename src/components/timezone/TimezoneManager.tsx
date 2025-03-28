@@ -4,25 +4,16 @@ import TimezoneSearch from './TimezoneSearch';
 import TimezoneCard from './TimezoneCard';
 import TimezoneTimeline from './TimezoneTimeline';
 import { useAuth } from '../../context/AuthContext';
-
-interface Timezone {
-  name: string;
-  city: string;
-  country: string;
-  offset: string;
-  identifier: string;
-  workingHoursStart: string;
-  workingHoursEnd: string;
-  color?: string;
-}
+import { timezoneApi, Timezone, TimezoneConfig } from '../../services/api';
 
 const TimezoneManager: React.FC = () => {
   const { user } = useAuth();
   const [selectedDate, setSelectedDate] = useState(DateTime.now());
   const [selectedTimezones, setSelectedTimezones] = useState<Timezone[]>([]);
-  const [savedConfigs, setSavedConfigs] = useState<{name: string, id: string}[]>([]);
+  const [savedConfigs, setSavedConfigs] = useState<TimezoneConfig[]>([]);
   const [configName, setConfigName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [saveMessage, setSaveMessage] = useState<{text: string, type: 'success' | 'error'} | null>(null);
   
   // Colors for timezone cards
@@ -39,12 +30,19 @@ const TimezoneManager: React.FC = () => {
   
   // Load user's saved configurations on component mount
   useEffect(() => {
-    // In a real implementation, this would fetch from the API
-    // For now, use mock data
-    setSavedConfigs([
-      { name: 'My Team', id: '1' },
-      { name: 'Client Meetings', id: '2' }
-    ]);
+    const fetchSavedConfigs = async () => {
+      try {
+        setIsLoading(true);
+        const response = await timezoneApi.getConfigurations();
+        setSavedConfigs(response.timezoneConfigs || []);
+        setIsLoading(false);
+      } catch (error) {
+        console.error('Error fetching saved configurations:', error);
+        setIsLoading(false);
+      }
+    };
+    
+    fetchSavedConfigs();
   }, []);
   
   const handleAddTimezone = (timezone: Timezone) => {
@@ -95,26 +93,80 @@ const TimezoneManager: React.FC = () => {
       return;
     }
     
+    if (selectedTimezones.length === 0) {
+      setSaveMessage({
+        text: 'Please add at least one timezone',
+        type: 'error'
+      });
+      return;
+    }
+    
     setIsSaving(true);
     
     try {
-      // In a real implementation, this would call the API to save
-      // For now, simulate a successful save
-      setTimeout(() => {
-        const newConfig = { name: configName, id: Date.now().toString() };
-        setSavedConfigs([...savedConfigs, newConfig]);
-        setConfigName('');
-        setIsSaving(false);
-        setSaveMessage({
-          text: 'Configuration saved successfully',
-          type: 'success'
-        });
-        setTimeout(() => setSaveMessage(null), 3000);
-      }, 1000);
-    } catch (error) {
+      const newConfig: Omit<TimezoneConfig, '_id' | 'user' | 'createdAt' | 'updatedAt'> = {
+        name: configName,
+        timezones: selectedTimezones,
+        isDefault: savedConfigs.length === 0 // Make default if it's the first one
+      };
+      
+      const response = await timezoneApi.createConfiguration(newConfig);
+      
+      setSavedConfigs([...savedConfigs, response.timezoneConfig]);
+      setConfigName('');
       setIsSaving(false);
       setSaveMessage({
-        text: 'Failed to save configuration',
+        text: 'Configuration saved successfully',
+        type: 'success'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+    } catch (error) {
+      console.error('Error saving configuration:', error);
+      setIsSaving(false);
+      setSaveMessage({
+        text: error instanceof Error ? error.message : 'Failed to save configuration',
+        type: 'error'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+    }
+  };
+  
+  const handleLoadConfig = async (configId: string) => {
+    try {
+      const response = await timezoneApi.getConfiguration(configId);
+      setSelectedTimezones(response.timezoneConfig.timezones);
+      setSaveMessage({
+        text: `Loaded configuration: ${response.timezoneConfig.name}`,
+        type: 'success'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+    } catch (error) {
+      console.error('Error loading configuration:', error);
+      setSaveMessage({
+        text: 'Failed to load configuration',
+        type: 'error'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+    }
+  };
+  
+  const handleDeleteConfig = async (configId: string) => {
+    if (!window.confirm('Are you sure you want to delete this configuration?')) {
+      return;
+    }
+    
+    try {
+      await timezoneApi.deleteConfiguration(configId);
+      setSavedConfigs(savedConfigs.filter(config => config._id !== configId));
+      setSaveMessage({
+        text: 'Configuration deleted successfully',
+        type: 'success'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+    } catch (error) {
+      console.error('Error deleting configuration:', error);
+      setSaveMessage({
+        text: 'Failed to delete configuration',
         type: 'error'
       });
       setTimeout(() => setSaveMessage(null), 3000);
@@ -196,24 +248,38 @@ const TimezoneManager: React.FC = () => {
               </button>
             </div>
             
-            {savedConfigs.length > 0 && (
+            {isLoading ? (
+              <div className="mt-4 text-center py-4">
+                <p className="text-gray-500">Loading saved configurations...</p>
+              </div>
+            ) : savedConfigs.length > 0 ? (
               <div className="mt-4">
                 <h3 className="font-medium mb-2">Saved Configurations</h3>
                 <ul className="space-y-2">
                   {savedConfigs.map(config => (
-                    <li key={config.id} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                      <span>{config.name}</span>
+                    <li key={config._id} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                      <span className="font-medium">{config.name}</span>
                       <div>
-                        <button className="text-primary text-sm hover:underline mr-3">
+                        <button 
+                          className="text-primary text-sm hover:underline mr-3"
+                          onClick={() => handleLoadConfig(config._id as string)}
+                        >
                           Load
                         </button>
-                        <button className="text-gray-500 text-sm hover:text-red-500">
+                        <button 
+                          className="text-gray-500 text-sm hover:text-red-500"
+                          onClick={() => handleDeleteConfig(config._id as string)}
+                        >
                           Delete
                         </button>
                       </div>
                     </li>
                   ))}
                 </ul>
+              </div>
+            ) : (
+              <div className="mt-4 text-center py-4 bg-gray-50 rounded">
+                <p className="text-gray-500">No saved configurations yet</p>
               </div>
             )}
           </div>

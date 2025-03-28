@@ -46,5 +46,75 @@ export const authApi = {
 export const userApi = {
   getProfile: () => {
     return fetchWithAuth('/user/profile');
+  },
+  
+  updateProfile: (profileData: { fullName: string }) => {
+    return fetchWithAuth('/user/profile', {
+      method: 'PUT',
+      body: JSON.stringify(profileData)
+    });
+  },
+  
+  upgradeToPro: () => {
+    return fetchWithAuth('/user/upgrade-to-pro', {
+      method: 'POST'
+    });
+  }
+};
+
+// Timezone API calls
+export interface Timezone {
+  name: string;
+  city: string;
+  country: string;
+  offset: string;
+  identifier: string;
+  workingHoursStart: string;
+  workingHoursEnd: string;
+  color?: string;
+}
+
+export interface TimezoneConfig {
+  _id?: string;
+  name: string;
+  timezones: Timezone[];
+  isDefault: boolean;
+  user?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const timezoneApi = {
+  // Get all timezone configurations for the current user
+  getConfigurations: () => {
+    return fetchWithAuth('/timezone');
+  },
+  
+  // Get a specific timezone configuration by ID
+  getConfiguration: (id: string) => {
+    return fetchWithAuth(`/timezone/${id}`);
+  },
+  
+  // Create a new timezone configuration
+  createConfiguration: (config: Omit<TimezoneConfig, '_id' | 'user' | 'createdAt' | 'updatedAt'>) => {
+    return fetchWithAuth('/timezone', {
+      method: 'POST',
+      body: JSON.stringify(config)
+    });
+  },
+  
+  // Update an existing timezone configuration
+  updateConfiguration: (id: string, config: Partial<TimezoneConfig>) => {
+    return fetchWithAuth(`/timezone/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(config)
+    });
+  },
+  
+  // Delete a timezone configuration
+  deleteConfiguration: (id: string) => {
+    return fetchWithAuth(`/timezone/${id}`, {
+      method: 'DELETE'
+    });
   }
 };
