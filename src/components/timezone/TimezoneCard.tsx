@@ -41,8 +41,38 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
     return () => clearInterval(interval);
   }, [timezone.identifier, timeFormat]);
   
+  // Update local state when props change
+  useEffect(() => {
+    setWorkingHoursStart(timezone.workingHoursStart || '09:00');
+    setWorkingHoursEnd(timezone.workingHoursEnd || '17:00');
+  }, [timezone.workingHoursStart, timezone.workingHoursEnd]);
+
+  // Validate time format (HH:MM)
+  const isValidTimeFormat = (time: string): boolean => {
+    return /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(time);
+  };
+  
   const handleWorkingHoursSubmit = () => {
-    onWorkingHoursChange(timezone.identifier, workingHoursStart, workingHoursEnd);
+    // Validate time formats before submitting
+    if (!isValidTimeFormat(workingHoursStart) || !isValidTimeFormat(workingHoursEnd)) {
+      // If invalid, reset to previous values
+      setWorkingHoursStart(timezone.workingHoursStart || '09:00');
+      setWorkingHoursEnd(timezone.workingHoursEnd || '17:00');
+      setIsEditing(false);
+      return;
+    }
+    
+    // Ensure times are properly formatted with leading zeros if needed
+    const formatTime = (time: string): string => {
+      const [hours, minutes] = time.split(':').map(Number);
+      return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+    };
+    
+    const formattedStart = formatTime(workingHoursStart);
+    const formattedEnd = formatTime(workingHoursEnd);
+    
+    // Only call parent handler if both times are valid
+    onWorkingHoursChange(timezone.identifier, formattedStart, formattedEnd);
     setIsEditing(false);
   };
   
@@ -110,7 +140,14 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
                 type="time" 
                 className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark" 
                 value={workingHoursStart}
-                onChange={(e) => setWorkingHoursStart(e.target.value)}
+                onChange={(e) => {
+                  // Only update if valid or empty
+                  const newValue = e.target.value;
+                  if (newValue === '' || isValidTimeFormat(newValue)) {
+                    setWorkingHoursStart(newValue);
+                  }
+                }}
+                required
               />
             </div>
             <div className="flex items-center text-text-secondary dark:text-text-secondary-dark">—</div>
@@ -121,7 +158,14 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
                 type="time" 
                 className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark" 
                 value={workingHoursEnd}
-                onChange={(e) => setWorkingHoursEnd(e.target.value)}
+                onChange={(e) => {
+                  // Only update if valid or empty
+                  const newValue = e.target.value;
+                  if (newValue === '' || isValidTimeFormat(newValue)) {
+                    setWorkingHoursEnd(newValue);
+                  }
+                }}
+                required
               />
             </div>
           </div>

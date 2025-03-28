@@ -53,6 +53,20 @@ const TimezoneManager: React.FC = () => {
     '#F3E8FF'  // Light purple
   ];
   
+  // Format and validate time string (HH:MM)
+  const formatTimeString = (timeStr: string): string => {
+    // Check if time is in valid format
+    const timeFormatRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
+    if (!timeStr || !timeFormatRegex.test(timeStr)) {
+      console.warn(`Invalid time format: ${timeStr}, using default`);
+      return '09:00'; // Default fallback
+    }
+    
+    // Ensure proper formatting with leading zeros
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+  };
+  
   // Load user's saved configurations on component mount
   useEffect(() => {
     const fetchSavedConfigs = async () => {
@@ -111,12 +125,16 @@ const TimezoneManager: React.FC = () => {
   
   // Update working hours for a timezone
   const handleWorkingHoursChange = (identifier: string, start: string, end: string) => {
+    // Ensure time strings are properly formatted
+    const formattedStart = formatTimeString(start);
+    const formattedEnd = formatTimeString(end);
+    
     setSelectedTimezones(selectedTimezones.map(tz => {
       if (tz.identifier === identifier) {
         return {
           ...tz,
-          workingHoursStart: start,
-          workingHoursEnd: end
+          workingHoursStart: formattedStart,
+          workingHoursEnd: formattedEnd
         };
       }
       return tz;
@@ -157,7 +175,12 @@ const TimezoneManager: React.FC = () => {
       
       const newConfig: Omit<TimezoneConfig, '_id' | 'user' | 'createdAt' | 'updatedAt'> = {
         name: configName,
-        timezones: selectedTimezones,
+        timezones: selectedTimezones.map(tz => ({
+          ...tz,
+          // Ensure working hours are properly formatted before saving
+          workingHoursStart: formatTimeString(tz.workingHoursStart),
+          workingHoursEnd: formatTimeString(tz.workingHoursEnd)
+        })),
         isDefault: isFirstConfig
       };
       
@@ -201,7 +224,12 @@ const TimezoneManager: React.FC = () => {
       }
       
       const updatedConfig: Partial<TimezoneConfig> = {
-        timezones: selectedTimezones
+        timezones: selectedTimezones.map(tz => ({
+          ...tz,
+          // Ensure working hours are properly formatted before updating
+          workingHoursStart: formatTimeString(tz.workingHoursStart),
+          workingHoursEnd: formatTimeString(tz.workingHoursEnd)
+        }))
       };
       
       await timezoneApi.updateConfiguration(configId, updatedConfig);

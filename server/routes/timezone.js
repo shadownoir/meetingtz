@@ -65,7 +65,7 @@ router.post('/', trackActivity('timezone_create', req => ({ name: req.body.name 
       });
     }
     
-    // Verify each timezone has required fields
+    // Validate each timezone has required fields
     const requiredFields = ['name', 'city', 'country', 'identifier', 'offset'];
     
     for (const timezone of timezones) {
@@ -78,13 +78,27 @@ router.post('/', trackActivity('timezone_create', req => ({ name: req.body.name 
         }
       }
       
-      // Ensure working hours are present, or set defaults
-      if (!timezone.workingHoursStart) {
+      // Validate and ensure working hours are in proper format (HH:MM)
+      const timeFormatRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
+      
+      // Check and format workingHoursStart
+      if (!timezone.workingHoursStart || !timeFormatRegex.test(timezone.workingHoursStart)) {
+        console.log(`Invalid or missing workingHoursStart: ${timezone.workingHoursStart}, setting default`);
         timezone.workingHoursStart = '09:00';
+      } else {
+        // Ensure proper formatting with leading zeros
+        const [hours, minutes] = timezone.workingHoursStart.split(':').map(Number);
+        timezone.workingHoursStart = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
       }
       
-      if (!timezone.workingHoursEnd) {
+      // Check and format workingHoursEnd
+      if (!timezone.workingHoursEnd || !timeFormatRegex.test(timezone.workingHoursEnd)) {
+        console.log(`Invalid or missing workingHoursEnd: ${timezone.workingHoursEnd}, setting default`);
         timezone.workingHoursEnd = '17:00';
+      } else {
+        // Ensure proper formatting with leading zeros
+        const [hours, minutes] = timezone.workingHoursEnd.split(':').map(Number);
+        timezone.workingHoursEnd = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
       }
     }
     
@@ -168,13 +182,27 @@ router.put('/:id', trackActivity('timezone_update', req => ({ id: req.params.id 
           }
         }
         
-        // Ensure working hours are present, or set defaults
-        if (!timezone.workingHoursStart) {
+        // Validate and ensure working hours are in proper format (HH:MM)
+        const timeFormatRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
+        
+        // Check and format workingHoursStart
+        if (!timezone.workingHoursStart || !timeFormatRegex.test(timezone.workingHoursStart)) {
+          console.log(`Invalid or missing workingHoursStart: ${timezone.workingHoursStart}, setting default`);
           timezone.workingHoursStart = '09:00';
+        } else {
+          // Ensure proper formatting with leading zeros
+          const [hours, minutes] = timezone.workingHoursStart.split(':').map(Number);
+          timezone.workingHoursStart = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
         }
         
-        if (!timezone.workingHoursEnd) {
+        // Check and format workingHoursEnd
+        if (!timezone.workingHoursEnd || !timeFormatRegex.test(timezone.workingHoursEnd)) {
+          console.log(`Invalid or missing workingHoursEnd: ${timezone.workingHoursEnd}, setting default`);
           timezone.workingHoursEnd = '17:00';
+        } else {
+          // Ensure proper formatting with leading zeros
+          const [hours, minutes] = timezone.workingHoursEnd.split(':').map(Number);
+          timezone.workingHoursEnd = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
         }
       }
     }
