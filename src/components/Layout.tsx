@@ -14,10 +14,10 @@ const Layout = () => {
   
   return (
     <div className="min-h-screen flex flex-col bg-background dark:bg-background-dark">
-      <header className="bg-primary dark:bg-primary-dark shadow-md border-b border-primary-light/20 dark:border-primary-dark/30 sticky top-0 z-50">
+      <header className="bg-white dark:bg-background-dark shadow-md border-b border-border/30 dark:border-border-dark/30 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3">
           <div className="flex justify-between items-center">
-            <div className="text-xl font-display font-semibold tracking-tight text-white">
+            <div className="text-xl font-display font-semibold tracking-tight text-primary dark:text-primary-light">
               <Link to="/" className="flex items-center space-x-2 hover:opacity-90 transition-opacity">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
@@ -28,29 +28,29 @@ const Layout = () => {
             <nav className="flex items-center">
               <ul className="hidden md:flex items-center space-x-8 text-sm font-medium mr-6">
                 <li>
-                  <Link to="/" className="text-white/90 hover:text-white transition-colors duration-150 font-sans tracking-wide">Home</Link>
+                  <Link to="/" className="text-text-primary dark:text-text-primary-dark hover:text-primary dark:hover:text-primary-light transition-colors duration-150 font-sans tracking-wide">Home</Link>
                 </li>
                 <li>
-                  <Link to="/about" className="text-white/90 hover:text-white transition-colors duration-150 font-sans tracking-wide">About</Link>
+                  <Link to="/about" className="text-text-primary dark:text-text-primary-dark hover:text-primary dark:hover:text-primary-light transition-colors duration-150 font-sans tracking-wide">About</Link>
                 </li>
                 <li>
-                  <Link to="/contact" className="text-white/90 hover:text-white transition-colors duration-150 font-sans tracking-wide">Contact</Link>
+                  <Link to="/contact" className="text-text-primary dark:text-text-primary-dark hover:text-primary dark:hover:text-primary-light transition-colors duration-150 font-sans tracking-wide">Contact</Link>
                 </li>
                 {isAuthenticated && (
                   <li>
-                    <Link to="/dashboard" className="text-white/90 hover:text-white transition-colors duration-150 font-sans tracking-wide">Dashboard</Link>
+                    <Link to="/dashboard" className="text-text-primary dark:text-text-primary-dark hover:text-primary dark:hover:text-primary-light transition-colors duration-150 font-sans tracking-wide">Dashboard</Link>
                   </li>
                 )}
               </ul>
               <div className="flex items-center">
                 {isAuthenticated ? (
                   <div className="flex items-center space-x-6">
-                    <Link to="/dashboard" className="text-white/90 hover:text-white transition-colors duration-150 md:hidden font-sans tracking-wide">
+                    <Link to="/dashboard" className="text-text-primary dark:text-text-primary-dark hover:text-primary dark:hover:text-primary-light transition-colors duration-150 md:hidden font-sans tracking-wide">
                       Dashboard
                     </Link>
                     <button 
                       onClick={handleLogout}
-                      className="text-primary dark:text-primary-dark bg-white hover:bg-white/90 transition-colors duration-150 px-4 py-1.5 rounded-md font-sans font-medium tracking-wide shadow-sm"
+                      className="text-white bg-primary dark:bg-primary-dark hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors duration-150 px-4 py-1.5 rounded-md font-sans font-medium tracking-wide shadow-sm"
                     >
                       Logout
                     </button>
@@ -58,7 +58,7 @@ const Layout = () => {
                 ) : (
                   <Link 
                     to="/login" 
-                    className="bg-white text-primary dark:text-primary-dark hover:bg-white/90 transition-colors duration-150 px-5 py-1.5 rounded-md shadow-sm font-sans font-medium tracking-wide flex items-center"
+                    className="bg-primary dark:bg-primary-dark text-white hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors duration-150 px-5 py-1.5 rounded-md shadow-sm font-sans font-medium tracking-wide flex items-center"
                   >
                     <span>Sign In</span>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-1.5" viewBox="0 0 20 20" fill="currentColor">
