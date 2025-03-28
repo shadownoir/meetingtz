@@ -48,6 +48,31 @@ The Meeting Time Zone Visualizer is a web application designed to solve the prob
 - **Recurring Meeting Analysis**: View how a recurring meeting time performs across different time zones over time
 - **Daylight Saving Time Awareness**: Account for DST transitions in relevant time zones
 
+## Membership Model
+
+The Meeting Time Zone Visualizer offers two membership tiers:
+
+### Basic (Free)
+- Access to core time zone visualization features
+- Ability to add and compare multiple time zones
+- Basic working hours customization
+- Manual meeting time selection
+- Limited saved configurations (up to 3)
+
+### Pro ($5/month)
+- All Basic features
+- Google Calendar integration
+- Unlimited saved configurations
+- Export to PDF, PNG, and CSV formats
+- Team sharing features
+- Recurring meeting analysis
+- Email notifications for optimal meeting times
+- Priority support
+
+Most functionality is available in the Basic plan, ensuring users can effectively use the application without paying. The Pro plan adds convenience features, integrations, and advanced tools for power users.
+
+*Note: Payment system integration is planned for future development.*
+
 ## Technical Architecture
 
 ### Frontend

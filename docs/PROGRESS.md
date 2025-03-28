@@ -27,3 +27,8 @@
 - [ ] Create export options for visualizations
 - [ ] Integrate daylight saving time awareness
 - [ ] Add dark/light mode toggle
+- [ ] Implement membership model (Basic vs Pro)
+  - [ ] Create account upgrade UI
+  - [ ] Add feature-gating based on membership level
+  - [ ] Add Pro badge for premium users
+- [ ] Prepare for future payment system integration

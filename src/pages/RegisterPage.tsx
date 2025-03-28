@@ -163,9 +163,9 @@ const RegisterPage: React.FC = () => {
             />
             <label htmlFor="agreeTerms" className="ml-2 block text-sm text-gray-700">
               I agree to the{' '}
-              <Link to="/" className="text-primary hover:underline">Terms of Service</Link>
+              <Link to="/terms" className="text-primary hover:underline">Terms of Service</Link>
               {' '}and{' '}
-              <Link to="/" className="text-primary hover:underline">Privacy Policy</Link>
+              <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
             </label>
           </div>
           

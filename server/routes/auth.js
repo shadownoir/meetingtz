@@ -2,7 +2,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
-import { users } from '../data/users.js';
+import { users, MEMBERSHIP_PLANS } from '../data/users.js';
 
 const router = express.Router();
 
@@ -37,7 +37,11 @@ router.post('/register', async (req, res) => {
       fullName,
       email,
       password: hashedPassword,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      // Add membership plan info - default to basic plan
+      membershipPlan: MEMBERSHIP_PLANS.BASIC,
+      membershipStartDate: new Date().toISOString(),
+      membershipExpiryDate: null // Null for basic plan as it doesn't expire
     };
 
     // Add user to our "database"

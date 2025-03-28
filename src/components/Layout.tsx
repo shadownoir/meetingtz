@@ -71,10 +71,10 @@ const Layout = () => {
             <div>
               <ul className="flex space-x-4">
                 <li>
-                  <Link to="/" className="text-gray-600 hover:text-primary transition duration-200">Terms</Link>
+                  <Link to="/terms" className="text-gray-600 hover:text-primary transition duration-200">Terms of Service</Link>
                 </li>
                 <li>
-                  <Link to="/" className="text-gray-600 hover:text-primary transition duration-200">Privacy</Link>
+                  <Link to="/privacy" className="text-gray-600 hover:text-primary transition duration-200">Privacy Policy</Link>
                 </li>
               </ul>
             </div>
