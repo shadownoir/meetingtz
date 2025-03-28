@@ -7,6 +7,7 @@ import DatePicker from './DatePicker';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
 import { timezoneApi, Timezone, TimezoneConfig } from '../../services/api';
+import { meetingService } from '../../services/meetingService';
 import EditConfigNameModal from './EditConfigNameModal';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
 
@@ -20,6 +21,8 @@ const TimezoneManager: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [saveMessage, setSaveMessage] = useState<{text: string, type: 'success' | 'error'} | null>(null);
+  // Add state for tracking meetings
+  const [currentMeetings, setCurrentMeetings] = useState<any[]>([]);
   
   // State for configuration editing
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -163,131 +166,167 @@ const TimezoneManager: React.FC = () => {
     }
   };
   
+  // Callback to receive meetings from TimezoneTimeline
+  const handleMeetingsChange = (meetings: any[]) => {
+    setCurrentMeetings(meetings);
+  };
+
+  // Save a new configuration with the selected timezones
   const handleSaveConfig = async () => {
     if (!configName.trim()) {
       setSaveMessage({
-        text: 'Please enter a name for this configuration',
+        text: 'Please enter a name for your configuration',
         type: 'error'
       });
+      setTimeout(() => setSaveMessage(null), 3000);
       return;
     }
     
     if (selectedTimezones.length === 0) {
       setSaveMessage({
-        text: 'Please add at least one timezone',
+        text: 'Please select at least one timezone',
         type: 'error'
       });
+      setTimeout(() => setSaveMessage(null), 3000);
       return;
     }
     
-    // Check membership limits on frontend as well
-    if (!isPro && savedConfigs.length >= 3) {
+    // Check if we already have a configuration with this name to avoid duplicates
+    const duplicateName = savedConfigs.some(config => 
+      config.name.toLowerCase() === configName.trim().toLowerCase()
+    );
+    
+    if (duplicateName) {
       setSaveMessage({
-        text: 'Basic plan is limited to 3 saved configurations. Please upgrade to Pro.',
+        text: 'A configuration with this name already exists',
         type: 'error'
       });
+      setTimeout(() => setSaveMessage(null), 3000);
       return;
     }
-    
-    setIsSaving(true);
-    console.log(`Creating new configuration "${configName}" with ${selectedTimezones.length} timezones`);
     
     try {
-      // Make default if it's the first one
-      const isFirstConfig = savedConfigs.length === 0;
+      setIsSaving(true);
       
-      // Process timezones to ensure working hours are properly formatted
-      const processedTimezones = selectedTimezones.map(tz => {
-        // Log the data being saved for each timezone
-        console.log(`Saving timezone ${tz.name} (${tz.identifier}):`);
-        console.log(`- Current working hours - Start: ${tz.workingHoursStart}, End: ${tz.workingHoursEnd}`);
-        
-        // Format the values
-        const formattedStart = formatTimeString(tz.workingHoursStart);
-        const formattedEnd = formatTimeString(tz.workingHoursEnd);
-        
-        console.log(`- Formatted working hours - Start: ${formattedStart}, End: ${formattedEnd}`);
-        
-        // Create new object with explicit property assignments
-        return {
-          ...tz,
-          // Ensure working hours are properly formatted
-          workingHoursStart: formattedStart, // Start time 
-          workingHoursEnd: formattedEnd      // End time
-        };
-      });
+      // Determine if this should be the default configuration
+      const isDefault = savedConfigs.length === 0;
       
+      // Prepare the configuration object
       const newConfig: Omit<TimezoneConfig, '_id' | 'user' | 'createdAt' | 'updatedAt'> = {
-        name: configName,
-        timezones: processedTimezones,
-        isDefault: isFirstConfig
+        name: configName.trim(),
+        timezones: selectedTimezones,
+        isDefault
       };
       
+      // Save the configuration
       const response = await timezoneApi.createConfiguration(newConfig);
       
+      // Get the newly created configuration ID
+      const newConfigId = response.timezoneConfig._id;
+      
+      // Create copies of all meetings for the new configuration
+      if (currentMeetings.length > 0) {
+        // We'll create new meetings directly in the database for the new config
+        const tailwindToHex = (colorClass: string): string => {
+          // Map Tailwind colors to hex values
+          const colorMap: Record<string, string> = {
+            'bg-blue-500': '#3B82F6',
+            'bg-green-500': '#10B981',
+            'bg-purple-500': '#8B5CF6',
+            'bg-rose-500': '#F43F5E',
+            'bg-amber-500': '#F59E0B',
+            'bg-cyan-500': '#06B6D4',
+            'bg-emerald-500': '#10B981',
+            'bg-indigo-500': '#6366F1',
+          };
+          
+          return colorMap[colorClass] || '#3B82F6'; // Default to blue if not found
+        };
+        
+        // Create new meetings for the new configuration
+        for (const meeting of currentMeetings) {
+          const startDateTime = meeting.date.set({ hour: meeting.startHour });
+          const endDateTime = meeting.date.set({ hour: meeting.endHour });
+          
+          try {
+            await meetingService.createMeeting({
+              title: meeting.title,
+              startDateTime: startDateTime.toISO(),
+              endDateTime: endDateTime.toISO(),
+              color: tailwindToHex(meeting.color),
+              timezoneConfig: newConfigId // Use the new configuration ID
+            });
+          } catch (err) {
+            console.error('Error copying meeting:', err);
+          }
+        }
+      }
+      
+      // Update the local state
       setSavedConfigs([...savedConfigs, response.timezoneConfig]);
+      setSelectedConfigToUpdate(newConfigId);
+      
+      // Clear the config name field
       setConfigName('');
-      setSelectedConfigToUpdate(response.timezoneConfig._id);
-      setIsSaving(false);
+      
       setSaveMessage({
-        text: 'Configuration saved successfully',
+        text: 'Configuration and meetings saved successfully',
         type: 'success'
       });
       setTimeout(() => setSaveMessage(null), 3000);
     } catch (error) {
       console.error('Error saving configuration:', error);
-      setIsSaving(false);
       setSaveMessage({
-        text: error instanceof Error ? error.message : 'Failed to save configuration',
+        text: 'Failed to save configuration',
         type: 'error'
       });
       setTimeout(() => setSaveMessage(null), 3000);
+    } finally {
+      setIsSaving(false);
     }
   };
-  
-  const handleUpdateConfig = async (configId: string) => {
-    if (selectedTimezones.length === 0) {
+
+  // Update an existing configuration
+  const handleUpdateConfig = async () => {
+    if (!selectedConfigToUpdate) {
       setSaveMessage({
-        text: 'Please add at least one timezone',
+        text: 'No configuration selected to update',
         type: 'error'
       });
+      setTimeout(() => setSaveMessage(null), 3000);
       return;
     }
     
-    setIsSaving(true);
-    console.log(`Updating configuration ${configId} with ${selectedTimezones.length} timezones`);
+    if (selectedTimezones.length === 0) {
+      setSaveMessage({
+        text: 'Please select at least one timezone',
+        type: 'error'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+      return;
+    }
     
     try {
-      const config = savedConfigs.find(c => c._id === configId);
-      if (!config) {
-        throw new Error('Configuration not found');
-      }
+      setIsSaving(true);
       
-      // Create a deep copy of the timezones and ensure all working hours are properly formatted
-      const processedTimezones = selectedTimezones.map(tz => {
-        // Log the data being saved for each timezone
-        console.log(`Saving timezone ${tz.name}: Working hours ${tz.workingHoursStart}-${tz.workingHoursEnd}`);
-        
-        return {
-          ...tz,
-          // Ensure working hours are properly formatted before updating
-          workingHoursStart: formatTimeString(tz.workingHoursStart),
-          workingHoursEnd: formatTimeString(tz.workingHoursEnd)
-        };
-      });
-      
+      // Prepare the updated configuration
       const updatedConfig: Partial<TimezoneConfig> = {
-        timezones: processedTimezones
+        timezones: selectedTimezones
       };
       
-      await timezoneApi.updateConfiguration(configId, updatedConfig);
+      // Update the configuration in the API
+      await timezoneApi.updateConfiguration(selectedConfigToUpdate, updatedConfig);
       
-      // Update local state with the properly formatted data
-      setSavedConfigs(savedConfigs.map(c => 
-        c._id === configId ? { ...c, timezones: processedTimezones } : c
+      // Save any unsaved meetings to the database
+      await persistMeetings(selectedConfigToUpdate);
+      
+      // Update the local state
+      setSavedConfigs(savedConfigs.map(config => 
+        config._id === selectedConfigToUpdate 
+          ? { ...config, timezones: selectedTimezones }
+          : config
       ));
       
-      setIsSaving(false);
       setSaveMessage({
         text: 'Configuration updated successfully',
         type: 'success'
@@ -295,12 +334,86 @@ const TimezoneManager: React.FC = () => {
       setTimeout(() => setSaveMessage(null), 3000);
     } catch (error) {
       console.error('Error updating configuration:', error);
-      setIsSaving(false);
       setSaveMessage({
-        text: error instanceof Error ? error.message : 'Failed to update configuration',
+        text: 'Failed to update configuration',
         type: 'error'
       });
       setTimeout(() => setSaveMessage(null), 3000);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Function to persist meetings to the database
+  const persistMeetings = async (configId: string) => {
+    try {
+      // Filter meetings that haven't been persisted yet
+      const unpersistMeetings = currentMeetings.filter(meeting => !meeting.isPersisted);
+      
+      // Helper function to convert Tailwind color class to hex
+      const tailwindToHex = (colorClass: string): string => {
+        // Map Tailwind colors to hex values
+        const colorMap: Record<string, string> = {
+          'bg-blue-500': '#3B82F6',
+          'bg-green-500': '#10B981',
+          'bg-purple-500': '#8B5CF6',
+          'bg-rose-500': '#F43F5E',
+          'bg-amber-500': '#F59E0B',
+          'bg-cyan-500': '#06B6D4',
+          'bg-emerald-500': '#10B981',
+          'bg-indigo-500': '#6366F1',
+        };
+        
+        return colorMap[colorClass] || '#3B82F6'; // Default to blue if not found
+      };
+      
+      // Create all unsaved meetings
+      for (const meeting of unpersistMeetings) {
+        const startDateTime = meeting.date.set({ hour: meeting.startHour });
+        const endDateTime = meeting.date.set({ hour: meeting.endHour });
+        
+        await meetingService.createMeeting({
+          title: meeting.title,
+          startDateTime: startDateTime.toISO(),
+          endDateTime: endDateTime.toISO(),
+          color: tailwindToHex(meeting.color),
+          timezoneConfig: configId
+        });
+      }
+      
+      // Update meetings that already exist but might have changed
+      const persisledMeetings = currentMeetings.filter(meeting => meeting.isPersisted);
+      
+      for (const meeting of persisledMeetings) {
+        const startDateTime = meeting.date.set({ hour: meeting.startHour });
+        const endDateTime = meeting.date.set({ hour: meeting.endHour });
+        
+        await meetingService.updateMeeting(meeting.id, {
+          title: meeting.title,
+          startDateTime: startDateTime.toISO(),
+          endDateTime: endDateTime.toISO(),
+          color: tailwindToHex(meeting.color)
+        });
+      }
+      
+      // Set success message
+      if (unpersistMeetings.length > 0) {
+        setSaveMessage({
+          text: `${unpersistMeetings.length} meetings saved successfully`,
+          type: 'success'
+        });
+        setTimeout(() => setSaveMessage(null), 3000);
+      }
+      
+      return true;
+    } catch (error) {
+      console.error('Error persisting meetings:', error);
+      setSaveMessage({
+        text: 'Failed to save meetings',
+        type: 'error'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+      return false;
     }
   };
   
@@ -525,8 +638,11 @@ const TimezoneManager: React.FC = () => {
   // Handle executing save after confirmation
   const executeSaveConfig = () => {
     if (configToSave) {
-      handleUpdateConfig(configToSave);
+      // We're now calling our handleUpdateConfig without arguments
+      // as it will use the selectedConfigToUpdate state
+      handleUpdateConfig();
       setConfigToSave(null);
+      setSaveConfirmOpen(false);
     }
   };
 
@@ -589,6 +705,8 @@ const TimezoneManager: React.FC = () => {
               color: colorPalette[index % colorPalette.length]
             }))} 
             date={selectedDate}
+            timezoneConfigId={selectedConfigToUpdate || (savedConfigs.find(config => config.isDefault)?._id as string)}
+            onMeetingsChange={handleMeetingsChange}
           />
         </div>
       )}
@@ -644,7 +762,7 @@ const TimezoneManager: React.FC = () => {
             disabled={!canSaveMore || isSaving}
           />
           <button 
-            className="bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white px-4 py-2 rounded transition-colors disabled:bg-text-secondary/30 dark:disabled:bg-text-secondary-dark/30 disabled:text-text-secondary/50 dark:disabled:text-text-secondary-dark/50"
+            className="bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white px-4 py-2 rounded transition-colors disabled:bg-text-secondary/30 dark:disabled:bg-text-secondary/30 disabled:text-text-secondary/50 dark:disabled:text-text-secondary-dark/50"
             onClick={handleSaveConfig}
             disabled={isSaving || !canSaveMore}
           >

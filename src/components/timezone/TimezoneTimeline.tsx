@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { DateTime } from 'luxon';
 import { TimezoneData } from '../../data/timezones';
 import { useSettings } from '../../context/SettingsContext';
+import { meetingService } from '../../services/meetingService';
+import { useAuth } from '../../context/AuthContext';
 
 interface TimelineTimezoneData extends TimezoneData {
   workingHoursStart: string;
@@ -17,15 +19,25 @@ interface Meeting {
   endHour: number;
   date: DateTime;
   color: string;
+  timezoneConfigId?: string; // Reference to the config this meeting belongs to
+  isPersisted?: boolean; // Flag to indicate if the meeting is saved to the database
 }
 
 interface TimezoneTimelineProps {
   timezones: TimelineTimezoneData[];
   date: DateTime;
+  timezoneConfigId?: string; // Pass the configuration ID if available
+  onMeetingsChange?: (meetings: Meeting[]) => void; // Callback to notify parent of meetings changes
 }
 
-const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) => {
+const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ 
+  timezones, 
+  date, 
+  timezoneConfigId,
+  onMeetingsChange
+}) => {
   const { isDarkMode, settings } = useSettings();
+  const { user } = useAuth();
   const [hoveredHour, setHoveredHour] = useState<number | null>(null);
   const [selectedTimeRange, setSelectedTimeRange] = useState<{start: number, end: number} | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -64,6 +76,8 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
   const [selectedMeeting, setSelectedMeeting] = useState<Meeting | null>(null);
   const [showMeetingDetails, setShowMeetingDetails] = useState(false);
   const [isEditingMeeting, setIsEditingMeeting] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   // Meeting colors
   const meetingColors = [
@@ -76,6 +90,97 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
     'bg-emerald-500',
     'bg-indigo-500',
   ];
+
+  // Load meetings from the API when the component mounts or when the config changes
+  useEffect(() => {
+    let isMounted = true;
+    
+    const loadMeetings = async () => {
+      if (!timezoneConfigId || !user) return;
+      
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        const loadedMeetings = await meetingService.getMeetingsByConfig(timezoneConfigId);
+        
+        if (isMounted) {
+          // Transform API meetings to component format
+          const formattedMeetings = loadedMeetings.map(meeting => {
+            // Convert hex color to Tailwind class (e.g., #3B82F6 to bg-blue-500)
+            let colorClass = 'bg-blue-500'; // Default color
+            
+            if (meeting.color) {
+              // Check if the color is already a Tailwind class
+              if (meeting.color.startsWith('bg-')) {
+                colorClass = meeting.color;
+              } else {
+                // Map common hex colors to Tailwind bg classes
+                const colorMap: Record<string, string> = {
+                  '#3B82F6': 'bg-blue-500',
+                  '#10B981': 'bg-green-500',
+                  '#8B5CF6': 'bg-purple-500',
+                  '#F43F5E': 'bg-rose-500',
+                  '#F59E0B': 'bg-amber-500',
+                  '#06B6D4': 'bg-cyan-500',
+                  '#10B981': 'bg-emerald-500',
+                  '#6366F1': 'bg-indigo-500',
+                };
+                
+                // Find the closest matching color or use default
+                colorClass = colorMap[meeting.color.toUpperCase()] || 'bg-blue-500';
+                
+                // If the color starts with '#' but isn't in our map, attempt a direct conversion 
+                // by removing the # and adding the bg- prefix
+                if (meeting.color.startsWith('#') && !colorMap[meeting.color.toUpperCase()]) {
+                  // Extract color name if it looks like "#blue-500" format
+                  const match = meeting.color.match(/#([\w-]+)/);
+                  if (match && match[1]) {
+                    colorClass = `bg-${match[1]}`;
+                  }
+                }
+              }
+            }
+            
+            return {
+              id: meeting.id,
+              title: meeting.title,
+              startHour: meeting.startDateTime.hour,
+              endHour: meeting.endDateTime.hour,
+              date: meeting.startDateTime,
+              color: colorClass,
+              timezoneConfigId,
+              isPersisted: true // Mark as already persisted in the database
+            };
+          });
+          
+          setMeetings(formattedMeetings);
+        }
+      } catch (err) {
+        console.error('Error loading meetings:', err);
+        if (isMounted) {
+          setError('Failed to load meetings. Please try refreshing the page.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+    
+    loadMeetings();
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [timezoneConfigId, user]);
+
+  // Notify parent component when meetings change
+  useEffect(() => {
+    if (onMeetingsChange) {
+      onMeetingsChange(meetings);
+    }
+  }, [meetings, onMeetingsChange]);
   
   // Edit an existing meeting
   const startEditingMeeting = (meeting: Meeting) => {
@@ -94,6 +199,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
       title: meetingTitle || 'Untitled Meeting'
     };
     
+    // Update locally only
     setMeetings(meetings.map(m => m.id === updatedMeeting.id ? updatedMeeting : m));
     setSelectedMeeting(null);
     setMeetingTitle('');
@@ -149,37 +255,26 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
     return (
       <svg className={`w-3 h-3 inline-block mr-1 ${clockColor}`} 
         viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
+        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2"/>
         <path 
-          d="M12 12L12 7" 
+          d={`M12 12 L12 7`} 
           stroke="currentColor" 
           strokeWidth="2" 
           strokeLinecap="round"
-          transform={`rotate(${hourAngle}, 12, 12)`} 
-        />
-        <path 
-          d="M12 12L16 12" 
-          stroke="currentColor" 
-          strokeWidth="1.5" 
-          strokeLinecap="round"
-          transform={`rotate(${isPM ? 90 : 270}, 12, 12)`} 
+          transform={`rotate(${hourAngle}, 12, 12)`}
         />
       </svg>
     );
   };
   
-  // Handle mouse events for time selection and meeting creation
+  // Mouse down handler to start dragging
   const handleMouseDown = (hour: number) => {
-    if (isCreatingMeeting) {
-      // If we're already in meeting creation mode, ignore additional mouse downs
-      return;
-    }
-    
-    setIsDragging(true);
     setDragStart(hour);
     setSelectedTimeRange({ start: hour, end: hour });
+    setIsDragging(true);
   };
   
+  // Mouse move handler for dragging
   const handleMouseMove = (hour: number) => {
     if (isDragging && dragStart !== null) {
       const start = Math.min(dragStart, hour);
@@ -188,16 +283,18 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
     }
   };
   
+  // Mouse up handler to end dragging
   const handleMouseUp = () => {
-    if (isDragging && selectedTimeRange && selectedTimeRange.start !== selectedTimeRange.end) {
-      // Only show meeting form if a range was actually selected (not just a click)
-      setIsCreatingMeeting(true);
-      setNewMeetingDraft({
-        title: '',
+    if (isDragging && selectedTimeRange && dragStart !== null) {
+      // Create a draft meeting
+      const draft = {
         startHour: selectedTimeRange.start,
-        endHour: selectedTimeRange.end,
-        date: date
-      });
+        endHour: selectedTimeRange.end + 1, // End hour is exclusive
+        date
+      };
+      
+      setNewMeetingDraft(draft);
+      setIsCreatingMeeting(true);
       setShowMeetingForm(true);
     }
     setIsDragging(false);
@@ -210,17 +307,23 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
   
   // Create a new meeting from the draft
   const createMeeting = () => {
-    if (!newMeetingDraft) return;
+    if (!newMeetingDraft || !timezoneConfigId) return;
     
+    const color = getRandomMeetingColor();
+    
+    // Create a local meeting object (not yet persisted to database)
     const newMeeting: Meeting = {
-      id: `meeting-${Date.now()}`,
+      id: `local-${Date.now()}`, // Local ID until saved to database
       title: meetingTitle || 'Untitled Meeting',
       startHour: newMeetingDraft.startHour,
       endHour: newMeetingDraft.endHour,
       date: newMeetingDraft.date,
-      color: getRandomMeetingColor()
+      color,
+      timezoneConfigId,
+      isPersisted: false // Mark as not yet persisted
     };
     
+    // Update local state only
     setMeetings([...meetings, newMeeting]);
     setNewMeetingDraft(null);
     setMeetingTitle('');
@@ -240,9 +343,17 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
   
   // Delete a meeting
   const deleteMeeting = (id: string) => {
+    // Just remove from local state
     setMeetings(meetings.filter(meeting => meeting.id !== id));
+    
+    // Close modals if the deleted meeting was selected
+    if (selectedMeeting && selectedMeeting.id === id) {
+      setSelectedMeeting(null);
+      setShowMeetingDetails(false);
+      setShowMeetingForm(false);
+    }
   };
-  
+
   // Add mouse up event listener to document
   useEffect(() => {
     const handleGlobalMouseUp = () => {
@@ -269,7 +380,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
     
     return hour >= startHour && hour < endHour;
   };
-  
+
   // Convert an hour from one timezone to another
   const convertHour = (fromTimezone: string, toTimezone: string, hour: number): number => {
     // Use the selected date with the given hour in the source timezone
@@ -403,6 +514,26 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
   return (
     <div className="bg-card dark:bg-card-dark p-6 rounded-card shadow-card border border-border/30 dark:border-border-dark">
       <h2 className="text-xl font-display font-semibold tracking-tight text-text-primary dark:text-text-primary-dark mb-5">Time Zone Comparison</h2>
+      
+      {/* Status messages */}
+      {error && (
+        <div className="mb-4 p-2 bg-red-100 border border-red-400 text-red-700 rounded">
+          {error}
+        </div>
+      )}
+      
+      {isLoading && (
+        <div className="mb-4 p-2 bg-blue-100 border border-blue-400 text-blue-700 rounded">
+          Loading...
+        </div>
+      )}
+      
+      {/* Unsaved meetings indicator */}
+      {meetings.some(m => !m.isPersisted) && (
+        <div className="mb-4 p-2 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded flex items-center justify-between">
+          <span>You have unsaved meetings. Click "Update" or "Save as New" to persist them.</span>
+        </div>
+      )}
       
       {/* Date display */}
       <p className="text-sm text-text-secondary dark:text-text-secondary-dark mb-4">

@@ -158,3 +158,55 @@ export const dashboardApi = {
     return fetchWithAuth('/dashboard/stats');
   }
 };
+
+// Meetings API calls
+export interface MeetingData {
+  id?: string;
+  title: string;
+  startDateTime: string;
+  endDateTime: string;
+  color?: string;
+  timezoneConfig: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const meetingApi = {
+  // Get all meetings for the current user
+  getAllMeetings: () => {
+    return fetchWithAuth('/meetings');
+  },
+  
+  // Get meetings for a specific configuration
+  getMeetingsByConfig: (configId: string) => {
+    return fetchWithAuth(`/meetings/config/${configId}`);
+  },
+  
+  // Get a specific meeting by ID
+  getMeeting: (id: string) => {
+    return fetchWithAuth(`/meetings/${id}`);
+  },
+  
+  // Create a new meeting
+  createMeeting: (meeting: Omit<MeetingData, 'id' | 'createdAt' | 'updatedAt'>) => {
+    return fetchWithAuth('/meetings', {
+      method: 'POST',
+      body: JSON.stringify(meeting)
+    });
+  },
+  
+  // Update an existing meeting
+  updateMeeting: (id: string, meeting: Partial<MeetingData>) => {
+    return fetchWithAuth(`/meetings/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(meeting)
+    });
+  },
+  
+  // Delete a meeting
+  deleteMeeting: (id: string) => {
+    return fetchWithAuth(`/meetings/${id}`, {
+      method: 'DELETE'
+    });
+  }
+};
