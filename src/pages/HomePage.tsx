@@ -119,7 +119,7 @@ const HomePage: React.FC = () => {
       <section className="container mx-auto px-4 py-16 animate-fade-in dark:bg-background-dark">
         <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border/30 dark:border-border-dark/30">
           <h2 className="text-2xl font-display font-semibold mb-6 text-text-primary dark:text-text-primary-dark">Intuitive Time Zone Visualization</h2>
-          <div className="p-6 border border-border dark:border-border-dark rounded-card overflow-hidden bg-background dark:bg-background-dark animate-fade-in" style={{ animationDelay: '0.2s' }}>
+          <div className="p-6 border border-border dark:border-border-dark rounded-card bg-background dark:bg-background-dark animate-fade-in overflow-hidden" style={{ animationDelay: '0.2s' }}>
             <div className="relative">
               {/* Sample visualization with improved design */}
               <div className="space-y-4">
@@ -143,7 +143,7 @@ const HomePage: React.FC = () => {
                       <div className="font-medium text-text-primary dark:text-text-primary-dark">{city}</div>
                       <div className="text-xs text-text-secondary dark:text-text-secondary-dark">GMT{index === 0 ? '-8' : index === 1 ? '-5' : index === 2 ? '+0' : '+9'}</div>
                     </div>
-                    <div className="flex-1 h-10 bg-background dark:bg-background-dark rounded-md relative">
+                    <div className="flex-1 h-10 bg-background dark:bg-background-dark rounded-md relative overflow-hidden">
                       {/* Working hours */}
                       <div 
                         className="absolute h-full rounded-md bg-working-hours dark:bg-working-hours-dark"
@@ -157,7 +157,9 @@ const HomePage: React.FC = () => {
                       {/* Current time indicator */}
                       <div 
                         className="absolute h-full w-px bg-current-time dark:bg-current-time-dark z-10"
-                        style={{ left: `${(14 + (index * 3)) % 24 * 4.16}%` }}
+                        style={{ 
+                          left: `${Math.min((14 + (index * 3)) % 24 * 4.16, 99.8)}%` 
+                        }}
                       >
                         <div className="w-2 h-2 rounded-full bg-current-time dark:bg-current-time-dark -ml-1 mt-1"></div>
                       </div>
@@ -167,7 +169,9 @@ const HomePage: React.FC = () => {
                         <div
                           key={hour}
                           className="absolute h-full w-px bg-border/50 dark:bg-border-dark/50"
-                          style={{ left: `${hour * 4.16}%` }}
+                          style={{ 
+                            left: `${Math.min(hour * 4.16, 99.9)}%` 
+                          }}
                         ></div>
                       ))}
                     </div>
