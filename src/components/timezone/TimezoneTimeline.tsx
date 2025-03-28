@@ -5,6 +5,60 @@ import { useSettings } from '../../context/SettingsContext';
 import { meetingService } from '../../services/meetingService';
 import { useAuth } from '../../context/AuthContext';
 
+// Alert/modal for notifications
+interface AlertProps {
+  message: string;
+  type: 'warning' | 'error' | 'info';
+  onClose: () => void;
+}
+
+const Alert: React.FC<AlertProps> = ({ message, type, onClose }) => {
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg max-w-md w-full p-6 relative">
+        <button 
+          onClick={onClose}
+          className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+        <div className={`mb-4 ${
+          type === 'warning' ? 'text-amber-500' : 
+          type === 'error' ? 'text-red-500' : 
+          'text-blue-500'
+        }`}>
+          {type === 'warning' && (
+            <svg className="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+          )}
+          {type === 'error' && (
+            <svg className="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          )}
+          {type === 'info' && (
+            <svg className="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          )}
+        </div>
+        <p className="text-center text-text-primary dark:text-text-primary-dark mb-6">{message}</p>
+        <div className="flex justify-center">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 bg-primary dark:bg-primary-light text-white rounded-md hover:bg-primary/90 dark:hover:bg-primary-light/90"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 interface TimelineTimezoneData extends TimezoneData {
   workingHoursStart: string;
   workingHoursEnd: string;
@@ -79,6 +133,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
+  // Alert state
+  const [showAlert, setShowAlert] = useState(false);
+  const [alertMessage, setAlertMessage] = useState('');
+  const [alertType, setAlertType] = useState<'warning' | 'error' | 'info'>('warning');
+  
   // Meeting colors
   const meetingColors = [
     'bg-blue-500',
@@ -142,9 +201,12 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
               }
             }
             
+            // Generate a local ID if the meeting is missing one
+            const meetingId = meeting.id || `local-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            
             return {
-              id: meeting.id,
-              title: meeting.title,
+              id: meetingId,
+              title: meeting.title || 'Untitled Meeting',
               startHour: meeting.startDateTime.hour,
               endHour: meeting.endDateTime.hour,
               date: meeting.startDateTime,
@@ -196,11 +258,24 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
     
     const updatedMeeting = {
       ...selectedMeeting,
-      title: meetingTitle || 'Untitled Meeting'
+      title: meetingTitle || 'Untitled Meeting',
+      // Mark as needing to be saved when edited
+      isPersisted: selectedMeeting.id?.toString().startsWith('local-') ? false : selectedMeeting.isPersisted
     };
     
-    // Update locally only
-    setMeetings(meetings.map(m => m.id === updatedMeeting.id ? updatedMeeting : m));
+    console.log('Updating meeting locally:', updatedMeeting);
+    
+    // Update locally first
+    const updatedMeetings = meetings.map(m => m.id === updatedMeeting.id ? updatedMeeting : m);
+    setMeetings(updatedMeetings);
+    
+    // Notify parent component of the change
+    if (onMeetingsChange) {
+      onMeetingsChange(updatedMeetings);
+      console.log('Notified parent of meeting update');
+    }
+    
+    // Clear editing state
     setSelectedMeeting(null);
     setMeetingTitle('');
     setIsEditingMeeting(false);
@@ -209,7 +284,26 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   
   // View meeting details
   const viewMeetingDetails = (meeting: Meeting) => {
-    setSelectedMeeting(meeting);
+    // Ensure the meeting has a valid ID before proceeding
+    if (!meeting) {
+      console.error('Cannot view details: Meeting is undefined');
+      return;
+    }
+    
+    // If the meeting doesn't have an ID, generate one
+    if (!meeting.id) {
+      console.warn('Meeting missing ID, generating one:', meeting);
+      meeting.id = `local-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    }
+    
+    // Make a safe copy of the meeting to avoid reference issues
+    const meetingCopy = { 
+      ...meeting,
+      id: meeting.id // Ensure ID is copied
+    };
+    
+    console.log('Viewing meeting details:', meetingCopy);
+    setSelectedMeeting(meetingCopy);
     setShowMeetingDetails(true);
   };
   
@@ -286,6 +380,19 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   // Mouse up handler to end dragging
   const handleMouseUp = () => {
     if (isDragging && selectedTimeRange && dragStart !== null) {
+      // Check if timezone configuration has been saved
+      if (!timezoneConfigId) {
+        // Show alert to notify user they need to save the configuration first
+        setAlertMessage('Please save your timezone configuration before creating meetings. Click "Save as New" or select an existing configuration.');
+        setAlertType('warning');
+        setShowAlert(true);
+        
+        // Reset the dragging state
+        setSelectedTimeRange(null);
+        setIsDragging(false);
+        return;
+      }
+      
       // Create a draft meeting
       const draft = {
         startHour: selectedTimeRange.start,
@@ -342,15 +449,40 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   };
   
   // Delete a meeting
-  const deleteMeeting = (id: string) => {
-    // Just remove from local state
-    setMeetings(meetings.filter(meeting => meeting.id !== id));
+  const deleteMeeting = async (id: string) => {
+    // Make sure we have a valid ID
+    if (!id) {
+      console.error('Invalid meeting ID for deletion');
+      setError('Cannot delete meeting: Invalid ID');
+      return;
+    }
     
-    // Close modals if the deleted meeting was selected
-    if (selectedMeeting && selectedMeeting.id === id) {
-      setSelectedMeeting(null);
-      setShowMeetingDetails(false);
-      setShowMeetingForm(false);
+    try {
+      console.log('Deleting meeting with ID:', id);
+      
+      // First update UI immediately to give feedback
+      setMeetings(prevMeetings => prevMeetings.filter(meeting => meeting.id !== id));
+      
+      // If the meeting is persisted in the database (doesn't have a local ID), delete it there too
+      if (!id.startsWith('local-')) {
+        try {
+          await meetingService.deleteMeeting(id);
+          console.log('Meeting deleted from database:', id);
+        } catch (err) {
+          console.error('API error when deleting meeting:', err);
+          setError('Failed to delete meeting from the server. The meeting will be removed locally.');
+        }
+      } else {
+        console.log('Local meeting deleted (not from database):', id);
+      }
+      
+      // Notify parent component of the change
+      if (onMeetingsChange) {
+        onMeetingsChange(meetings.filter(meeting => meeting.id !== id));
+      }
+    } catch (err) {
+      console.error('Error in delete meeting function:', err);
+      setError('Failed to delete meeting. Please try again.');
     }
   };
 
@@ -532,6 +664,13 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
       {meetings.some(m => !m.isPersisted) && (
         <div className="mb-4 p-2 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded flex items-center justify-between">
           <span>You have unsaved meetings. Click "Update" or "Save as New" to persist them.</span>
+        </div>
+      )}
+      
+      {/* No configuration warning */}
+      {!timezoneConfigId && (
+        <div className="mb-4 p-2 bg-amber-100 border border-amber-400 text-amber-700 rounded">
+          <span>Save your configuration first to enable meeting creation.</span>
         </div>
       )}
       
@@ -1021,16 +1160,33 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
             <div className="flex justify-end space-x-2">
               <button
                 onClick={() => {
-                  deleteMeeting(selectedMeeting.id);
-                  setShowMeetingDetails(false);
-                  setSelectedMeeting(null);
+                  if (selectedMeeting && selectedMeeting.id) {
+                    const meetingId = selectedMeeting.id;
+                    
+                    // Close the modal first to avoid any state issues
+                    setShowMeetingDetails(false);
+                    setSelectedMeeting(null);
+                    
+                    // Then delete the meeting after the modal is closed
+                    setTimeout(() => {
+                      deleteMeeting(meetingId);
+                    }, 10);
+                  } else {
+                    console.error('Cannot delete: No meeting selected or invalid meeting ID');
+                    setShowMeetingDetails(false);
+                    setSelectedMeeting(null);
+                  }
                 }}
                 className="px-3 py-2 border border-error dark:border-error-dark text-error dark:text-error-dark rounded-md hover:bg-error/5 dark:hover:bg-error-dark/10 transition-colors"
               >
                 Delete
               </button>
               <button
-                onClick={() => startEditingMeeting(selectedMeeting)}
+                onClick={() => {
+                  if (selectedMeeting) {
+                    startEditingMeeting(selectedMeeting);
+                  }
+                }}
                 className="px-3 py-2 bg-primary dark:bg-primary-light text-white rounded-md hover:bg-primary/90 dark:hover:bg-primary-light/90 transition-colors"
               >
                 Edit
@@ -1038,6 +1194,15 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
             </div>
           </div>
         </div>
+      )}
+      
+      {/* Alert Modal */}
+      {showAlert && (
+        <Alert
+          message={alertMessage}
+          type={alertType}
+          onClose={() => setShowAlert(false)}
+        />
       )}
     </div>
   );

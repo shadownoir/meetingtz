@@ -367,33 +367,95 @@ const TimezoneManager: React.FC = () => {
         return colorMap[colorClass] || '#3B82F6'; // Default to blue if not found
       };
       
-      // Create all unsaved meetings
-      for (const meeting of unpersistMeetings) {
-        const startDateTime = meeting.date.set({ hour: meeting.startHour });
-        const endDateTime = meeting.date.set({ hour: meeting.endHour });
-        
-        await meetingService.createMeeting({
-          title: meeting.title,
-          startDateTime: startDateTime.toISO(),
-          endDateTime: endDateTime.toISO(),
-          color: tailwindToHex(meeting.color),
-          timezoneConfig: configId
-        });
+      // First, get all existing meetings for this configuration
+      // This will help us identify which meetings were deleted
+      let existingMeetings: any[] = [];
+      try {
+        existingMeetings = await meetingService.getMeetingsByConfig(configId);
+        console.log('Existing meetings in DB:', existingMeetings.length);
+      } catch (error) {
+        console.error('Error fetching existing meetings:', error);
       }
       
-      // Update meetings that already exist but might have changed
-      const persisledMeetings = currentMeetings.filter(meeting => meeting.isPersisted);
+      // Create a map of current meeting IDs for quick lookup
+      // Use a Map instead of a Set to store additional information about each meeting
+      const currentMeetingsMap = new Map();
       
-      for (const meeting of persisledMeetings) {
-        const startDateTime = meeting.date.set({ hour: meeting.startHour });
-        const endDateTime = meeting.date.set({ hour: meeting.endHour });
-        
-        await meetingService.updateMeeting(meeting.id, {
-          title: meeting.title,
-          startDateTime: startDateTime.toISO(),
-          endDateTime: endDateTime.toISO(),
-          color: tailwindToHex(meeting.color)
+      // Store information about each current meeting for better tracking
+      currentMeetings
+        .filter(m => m && m.id)
+        .forEach(m => {
+          const isLocalId = typeof m.id === 'string' && m.id.startsWith('local-');
+          currentMeetingsMap.set(m.id, {
+            meeting: m,
+            isLocalId,
+            title: m.title || 'Untitled Meeting'
+          });
         });
+      
+      // Delete meetings that exist in the database but are not in current state
+      // (These are the ones that have been deleted in the UI)
+      for (const existingMeeting of existingMeetings) {
+        // Handle the difference between _id (from MongoDB) and id (from our frontend)
+        const meetingId = existingMeeting.id || existingMeeting._id;
+        
+        // Make sure the meeting has a valid ID before trying to delete it
+        if (existingMeeting && meetingId) {
+          // Only delete if the meeting is truly not in our current state
+          if (!currentMeetingsMap.has(meetingId)) {
+            try {
+              console.log('Deleting meeting from database that was removed in UI:', meetingId);
+              await meetingService.deleteMeeting(meetingId);
+            } catch (error) {
+              console.error('Error deleting removed meeting:', meetingId, error);
+            }
+          } else {
+            console.log('Meeting still exists in UI, will update:', meetingId);
+          }
+        } else {
+          console.warn('Found meeting without valid ID in database:', existingMeeting);
+        }
+      }
+      
+      // Create all unsaved meetings
+      for (const meeting of currentMeetings) {
+        // Skip invalid meetings or those that can't be processed properly
+        if (!meeting || !meeting.title) {
+          console.warn('Skipping invalid meeting:', meeting);
+          continue;
+        }
+        
+        try {
+          const startDateTime = meeting.date.set({ hour: meeting.startHour });
+          const endDateTime = meeting.date.set({ hour: meeting.endHour });
+          
+          // Determine if this is a new meeting or an existing one
+          const isLocalMeeting = typeof meeting.id === 'string' && meeting.id.startsWith('local-');
+          const isExistingInDb = !isLocalMeeting && meeting.isPersisted;
+          
+          if (isLocalMeeting || !meeting.isPersisted) {
+            // This is a new local meeting or one that hasn't been persisted yet
+            console.log('Creating new meeting:', meeting.title);
+            await meetingService.createMeeting({
+              title: meeting.title,
+              startDateTime: startDateTime.toISO(),
+              endDateTime: endDateTime.toISO(),
+              color: tailwindToHex(meeting.color),
+              timezoneConfig: configId
+            });
+          } else if (isExistingInDb) {
+            // This is an existing meeting that needs to be updated
+            console.log('Updating existing meeting:', meeting.id, meeting.title);
+            await meetingService.updateMeeting(meeting.id, {
+              title: meeting.title,
+              startDateTime: startDateTime.toISO(),
+              endDateTime: endDateTime.toISO(),
+              color: tailwindToHex(meeting.color)
+            });
+          }
+        } catch (error) {
+          console.error('Error handling meeting:', meeting.id, error);
+        }
       }
       
       // Set success message
