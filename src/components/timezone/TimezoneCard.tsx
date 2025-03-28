@@ -10,12 +10,14 @@ interface TimezoneCardProps {
   };
   onRemove: (identifier: string) => void;
   onWorkingHoursChange: (identifier: string, start: string, end: string) => void;
+  timeFormat?: '12h' | '24h';
 }
 
 const TimezoneCard: React.FC<TimezoneCardProps> = ({ 
   timezone, 
   onRemove, 
-  onWorkingHoursChange 
+  onWorkingHoursChange,
+  timeFormat = '24h'
 }) => {
   const [currentTime, setCurrentTime] = useState<string>('');
   const [currentDate, setCurrentDate] = useState<string>('');
@@ -27,7 +29,8 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
   useEffect(() => {
     const updateTime = () => {
       const now = DateTime.now().setZone(timezone.identifier);
-      setCurrentTime(now.toFormat('HH:mm'));
+      // Format time based on user preference
+      setCurrentTime(timeFormat === '12h' ? now.toFormat('h:mm a') : now.toFormat('HH:mm'));
       setCurrentDate(now.toFormat('EEEE, MMM d'));
     };
     
@@ -36,7 +39,7 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
     const interval = setInterval(updateTime, 60000);
     
     return () => clearInterval(interval);
-  }, [timezone.identifier]);
+  }, [timezone.identifier, timeFormat]);
   
   const handleWorkingHoursSubmit = () => {
     onWorkingHoursChange(timezone.identifier, workingHoursStart, workingHoursEnd);

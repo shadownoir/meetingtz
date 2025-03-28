@@ -5,10 +5,12 @@ import TimezoneCard from './TimezoneCard';
 import TimezoneTimeline from './TimezoneTimeline';
 import DatePicker from './DatePicker';
 import { useAuth } from '../../context/AuthContext';
+import { useSettings } from '../../context/SettingsContext';
 import { timezoneApi, Timezone, TimezoneConfig } from '../../services/api';
 
 const TimezoneManager: React.FC = () => {
   const { user } = useAuth();
+  const { settings } = useSettings();
   const [selectedDate, setSelectedDate] = useState(DateTime.now());
   const [selectedTimezones, setSelectedTimezones] = useState<Timezone[]>([]);
   const [savedConfigs, setSavedConfigs] = useState<TimezoneConfig[]>([]);
@@ -16,6 +18,13 @@ const TimezoneManager: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [saveMessage, setSaveMessage] = useState<{text: string, type: 'success' | 'error'} | null>(null);
+  
+  // Get the time format from settings
+  const timeFormat = settings?.timeFormat || '24h';
+  
+  // Get default working hours from settings
+  const defaultWorkingHoursStart = settings?.defaultStartTime || '09:00';
+  const defaultWorkingHoursEnd = settings?.defaultEndTime || '17:00';
   
   // Colors for timezone cards
   const colorPalette = [
@@ -57,38 +66,45 @@ const TimezoneManager: React.FC = () => {
     fetchSavedConfigs();
   }, []);
   
+  // Add a new timezone to the selected list
   const handleAddTimezone = (timezone: Timezone) => {
-    // Check if already added
     if (selectedTimezones.some(tz => tz.identifier === timezone.identifier)) {
       setSaveMessage({
-        text: 'This timezone is already added',
+        text: 'This timezone is already in your list',
         type: 'error'
       });
       setTimeout(() => setSaveMessage(null), 3000);
       return;
     }
     
-    // Add default working hours and a color
-    const tzWithDefaults: Timezone = {
+    // Apply user's default working hours to new timezones
+    const newTimezone: Timezone = {
       ...timezone,
-      workingHoursStart: '09:00',
-      workingHoursEnd: '17:00',
+      workingHoursStart: defaultWorkingHoursStart, // Use default from settings
+      workingHoursEnd: defaultWorkingHoursEnd, // Use default from settings
       color: colorPalette[selectedTimezones.length % colorPalette.length]
     };
     
-    setSelectedTimezones([...selectedTimezones, tzWithDefaults]);
+    setSelectedTimezones([...selectedTimezones, newTimezone]);
   };
   
+  // Remove a timezone from the selected list
   const handleRemoveTimezone = (identifier: string) => {
     setSelectedTimezones(selectedTimezones.filter(tz => tz.identifier !== identifier));
   };
   
+  // Update working hours for a timezone
   const handleWorkingHoursChange = (identifier: string, start: string, end: string) => {
-    setSelectedTimezones(selectedTimezones.map(tz => 
-      tz.identifier === identifier 
-        ? { ...tz, workingHoursStart: start, workingHoursEnd: end } 
-        : tz
-    ));
+    setSelectedTimezones(selectedTimezones.map(tz => {
+      if (tz.identifier === identifier) {
+        return {
+          ...tz,
+          workingHoursStart: start,
+          workingHoursEnd: end
+        };
+      }
+      return tz;
+    }));
   };
   
   const handleSaveConfig = async () => {
@@ -214,15 +230,16 @@ const TimezoneManager: React.FC = () => {
         <div className="mb-6">
           <h3 className="text-xl font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Selected Timezones</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {selectedTimezones.map((timezone, index) => (
+            {selectedTimezones.map((tz, index) => (
               <TimezoneCard
-                key={timezone.identifier}
-                timezone={timezone}
-                onRemove={() => handleRemoveTimezone(timezone.identifier)}
-                onWorkingHoursChange={(start, end) => handleWorkingHoursChange(timezone.identifier, start, end)}
-                workingHoursStart={timezone.workingHoursStart}
-                workingHoursEnd={timezone.workingHoursEnd}
+                key={tz.identifier}
+                timezone={tz}
+                onRemove={() => handleRemoveTimezone(tz.identifier)}
+                onWorkingHoursChange={(start, end) => handleWorkingHoursChange(tz.identifier, start, end)}
+                workingHoursStart={tz.workingHoursStart}
+                workingHoursEnd={tz.workingHoursEnd}
                 color={colorPalette[index % colorPalette.length]}
+                timeFormat={timeFormat}
               />
             ))}
           </div>
