@@ -110,39 +110,69 @@ Elegant form design:
 - Segmented controls for option selection
 - Immediate visual feedback for changes
 
+## Animation System
+
+Our application employs a comprehensive animation system to enhance user experience and visual appeal:
+
+### Animation Types
+- **Fade-in**: Smooth opacity transitions for content appearance
+- **Fade-in-up**: Content fades in while moving upward for a subtle entrance
+- **Pulse**: Gentle scaling and opacity changes for attention-grabbing elements
+- **Hover Transforms**: Elements subtly rise or change on interaction
+
+### Animation Principles
+- **Purposeful**: Animations serve functional purposes, not just decoration
+- **Subtle**: Refinement over flashiness, maintaining professionalism
+- **Progressive**: Staggered timing creates a natural flow of information
+- **Performance**: Optimized for smooth rendering across devices
+
+### Implementation
+- CSS animations with custom keyframes in Tailwind configuration
+- Animation delays for choreographed sequences
+- Hardware-accelerated properties for optimal performance
+- Reduced motion considerations for accessibility
+
 ## Page Designs
+
+### Navigation Design
+- **Sticky Header**: Fixed position at top of viewport for persistent access
+- **Visual Distinction**: Logout button visually distinguished from other navigation items
+- **Responsive Layout**: Adaptive spacing and sizing across breakpoints
+- **Active States**: Clear indication of current page location
 
 ### Homepage Design
 Our homepage features a sophisticated and engaging design to instantly communicate the app's purpose:
 
 - **Hero Section**: 
-  - Full-width gradient overlay (primary to secondary) on an unsplash image background
-  - Large, impactful headline with the font-display typeface
-  - Concise value proposition statement in larger text
-  - Visually distinct CTA buttons with clear hierarchy
-  - Decorative elements with subtle blur effects to add depth
-  - Wave-shaped divider for a smooth visual transition
+  - Full-width edge-to-edge design with no gaps
+  - Dotted dark overlay with gradient to enhance text readability
+  - Animated entrance of headline, subheading, and call-to-action elements
+  - Subtle pulsing background elements for visual interest
+  - Hover animations on buttons with shadow elevation and transform effects
 
 - **Feature Cards**:
+  - Animated entrance with staggered timing for visual flow
   - Three-column grid on desktop, single column on mobile
+  - Hover transform effects with shadow depth increase
   - Consistent iconography with brand color backgrounds
-  - Hover effects with shadow depth increase for interactivity
-  - Border styling for defined boundaries and professional appearance
 
 - **Interactive Demo**:
+  - Animated entrance of visualization components
+  - Sequential reveal of timeline, data, and interface elements
   - Visual preview of the core timezone visualization functionality
-  - Styled timeline with sample data showing different time zones
-  - Semi-transparent overlay with call-to-action to try it yourself
+  - Subtle hover interactions for enhanced engagement
 
 - **Testimonials**:
+  - Staggered fade-in animations for each testimonial card
+  - Hover elevation effect with upward transform
   - Grid layout with user avatars (initial letters in brand colors)
   - Five-star rating system for visual trust signals
-  - Quotes from diverse global users in different roles and industries
 
 - **CTA Section**:
+  - Animated decorative elements with pulsing effects
+  - Fade-in-up animation for content elements
+  - Hover animations on buttons for interactive feedback
   - Gradient background with decorative geometric elements
-  - Concise headline and subhead to drive action
-  - High-contrast button that stands out against the background
 
 ### Contact Page Design
 A professional and helpful contact interface with comprehensive information:
