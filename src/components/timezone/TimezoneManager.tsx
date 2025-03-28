@@ -194,7 +194,7 @@ const TimezoneManager: React.FC = () => {
   
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-4">Timezone Manager</h2>
+      <h2 className="text-2xl font-bold mb-4 text-text-primary dark:text-text-primary-dark">Timezone Manager</h2>
       
       {/* Timezone Search */}
       <div className="mb-6">
@@ -212,7 +212,7 @@ const TimezoneManager: React.FC = () => {
       {/* Selected Timezones */}
       {selectedTimezones.length > 0 ? (
         <div className="mb-6">
-          <h3 className="text-xl font-semibold mb-3">Selected Timezones</h3>
+          <h3 className="text-xl font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Selected Timezones</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {selectedTimezones.map((timezone, index) => (
               <TimezoneCard
@@ -228,8 +228,8 @@ const TimezoneManager: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 mb-6 text-center">
-          <p className="text-gray-600">No timezones selected. Use the search box above to add timezones.</p>
+        <div className="bg-background/80 dark:bg-background-dark/30 border border-border dark:border-border-dark rounded-lg p-6 mb-6 text-center">
+          <p className="text-text-secondary dark:text-text-secondary-dark">No timezones selected. Use the search box above to add timezones.</p>
         </div>
       )}
       
@@ -247,22 +247,22 @@ const TimezoneManager: React.FC = () => {
       )}
       
       {/* Save Configuration */}
-      <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-        <h2 className="text-xl font-semibold mb-4">Save Configuration</h2>
+      <div className="bg-card dark:bg-card-dark p-6 rounded-lg shadow-md mb-6 border border-border/30 dark:border-border-dark">
+        <h2 className="text-xl font-semibold mb-4 text-text-primary dark:text-text-primary-dark">Save Configuration</h2>
         
         {saveMessage && (
           <div className={`mb-4 p-3 rounded ${
-            saveMessage.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+            saveMessage.type === 'success' ? 'bg-success/10 text-success dark:text-success-dark' : 'bg-error/10 text-error dark:text-error-dark'
           }`}>
             {saveMessage.text}
           </div>
         )}
         
         {!canSaveMore && !isPro && (
-          <div className="mb-4 p-3 bg-yellow-100 text-yellow-800 rounded">
+          <div className="mb-4 p-3 bg-warning/10 dark:bg-warning-dark/10 text-warning dark:text-warning-dark rounded border border-warning/20 dark:border-warning-dark/20">
             <p>You've reached the limit of 3 saved configurations on the Basic plan.</p>
             <p className="mt-1">Upgrade to Pro for unlimited configurations and more features.</p>
-            <button className="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded transition-colors">
+            <button className="mt-2 bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white px-3 py-1 rounded transition-colors">
               Upgrade to Pro
             </button>
           </div>
@@ -271,14 +271,14 @@ const TimezoneManager: React.FC = () => {
         <div className="flex space-x-2">
           <input 
             type="text"
-            className="flex-1 p-2 border border-gray-300 rounded-md"
+            className="flex-1 p-2 border border-border dark:border-border-dark rounded-md bg-background dark:bg-background-dark/70 text-text-primary dark:text-text-primary-dark focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light"
             placeholder="Configuration name"
             value={configName}
             onChange={(e) => setConfigName(e.target.value)}
             disabled={!canSaveMore || isSaving}
           />
           <button 
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition-colors disabled:bg-gray-400"
+            className="bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white px-4 py-2 rounded transition-colors disabled:bg-text-secondary/30 dark:disabled:bg-text-secondary-dark/30 disabled:text-text-secondary/50 dark:disabled:text-text-secondary-dark/50"
             onClick={handleSaveConfig}
             disabled={isSaving || !canSaveMore}
           >
@@ -288,35 +288,35 @@ const TimezoneManager: React.FC = () => {
         
         {/* Saved configurations list */}
         <div className="mt-6">
-          <h3 className="font-medium mb-3">Your Saved Configurations {savedConfigs.length > 0 && `(${savedConfigs.length}${!isPro ? '/3' : ''})`}</h3>
+          <h3 className="font-medium mb-3 text-text-primary dark:text-text-primary-dark">Your Saved Configurations {savedConfigs.length > 0 && `(${savedConfigs.length}${!isPro ? '/3' : ''})`}</h3>
           
           {isLoading ? (
             <div className="text-center py-4">
-              <p className="text-gray-500">Loading saved configurations...</p>
+              <p className="text-text-secondary dark:text-text-secondary-dark">Loading saved configurations...</p>
             </div>
           ) : savedConfigs.length > 0 ? (
             <ul className="space-y-2">
               {savedConfigs.map(config => (
-                <li key={config._id} className="flex justify-between items-center p-3 bg-gray-50 rounded border border-gray-200">
+                <li key={config._id} className="flex justify-between items-center p-3 bg-background/80 dark:bg-background-dark/30 rounded border border-border dark:border-border-dark">
                   <div>
-                    <span className="font-medium">{config.name}</span>
+                    <span className="font-medium text-text-primary dark:text-text-primary-dark">{config.name}</span>
                     {config.isDefault && (
-                      <span className="ml-2 bg-green-100 text-green-800 text-xs px-1.5 py-0.5 rounded">Default</span>
+                      <span className="ml-2 bg-success/10 dark:bg-success-dark/10 text-success dark:text-success-dark text-xs px-1.5 py-0.5 rounded">Default</span>
                     )}
-                    <div className="text-xs text-gray-500 mt-1">
+                    <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1">
                       {config.timezones.length} timezone{config.timezones.length !== 1 ? 's' : ''} • 
                       Last updated: {new Date(config.updatedAt || '').toLocaleDateString()}
                     </div>
                   </div>
                   <div className="flex items-center">
                     <button 
-                      className="text-blue-600 text-sm hover:underline mr-4"
+                      className="text-primary dark:text-primary-light text-sm hover:underline mr-4"
                       onClick={() => handleLoadConfig(config._id as string)}
                     >
                       Load
                     </button>
                     <button 
-                      className="text-red-600 text-sm hover:underline"
+                      className="text-error dark:text-error-dark text-sm hover:underline"
                       onClick={() => handleDeleteConfig(config._id as string)}
                     >
                       Delete
@@ -326,8 +326,8 @@ const TimezoneManager: React.FC = () => {
               ))}
             </ul>
           ) : (
-            <div className="text-center py-4 bg-gray-50 rounded border border-gray-200">
-              <p className="text-gray-500">No saved configurations yet</p>
+            <div className="text-center py-4 bg-background/80 dark:bg-background-dark/30 rounded border border-border dark:border-border-dark">
+              <p className="text-text-secondary dark:text-text-secondary-dark">No saved configurations yet</p>
             </div>
           )}
         </div>

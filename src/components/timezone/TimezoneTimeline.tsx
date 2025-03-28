@@ -1,6 +1,7 @@
 import React from 'react';
 import { DateTime } from 'luxon';
 import { TimezoneData } from '../../data/timezones';
+import { useSettings } from '../../context/SettingsContext';
 
 interface TimelineTimezoneData extends TimezoneData {
   workingHoursStart: string;
@@ -14,6 +15,8 @@ interface TimezoneTimelineProps {
 }
 
 const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) => {
+  const { isDarkMode } = useSettings();
+  
   // Generate hours array for the timeline
   const hours = Array.from({ length: 24 }, (_, i) => i);
   
@@ -102,20 +105,20 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
   const optimalMeetingTimes = calculateOptimalMeetingTimes();
   
   return (
-    <div className="bg-card p-6 rounded-card shadow-card">
-      <h2 className="text-xl font-display font-semibold tracking-tight text-text-primary mb-5">Time Zone Comparison</h2>
+    <div className="bg-card dark:bg-card-dark p-6 rounded-card shadow-card border border-border/30 dark:border-border-dark">
+      <h2 className="text-xl font-display font-semibold tracking-tight text-text-primary dark:text-text-primary-dark mb-5">Time Zone Comparison</h2>
       
       {/* Date display */}
-      <div className="flex justify-between items-center mb-6 bg-background rounded-md p-3">
-        <button className="p-2 text-text-secondary hover:text-primary hover:bg-primary/5 rounded-full transition-colors duration-150">
+      <div className="flex justify-between items-center mb-6 bg-background dark:bg-background-dark/50 rounded-md p-3 border border-border/20 dark:border-border-dark/20">
+        <button className="p-2 text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light hover:bg-primary/5 dark:hover:bg-primary/10 rounded-full transition-colors duration-150">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
           </svg>
         </button>
-        <div className="text-lg font-display font-medium text-text-primary">
+        <div className="text-lg font-display font-medium text-text-primary dark:text-text-primary-dark">
           {date.toFormat('EEEE, MMMM d, yyyy')}
         </div>
-        <button className="p-2 text-text-secondary hover:text-primary hover:bg-primary/5 rounded-full transition-colors duration-150">
+        <button className="p-2 text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light hover:bg-primary/5 dark:hover:bg-primary/10 rounded-full transition-colors duration-150">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
           </svg>
@@ -123,11 +126,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
       </div>
       
       {/* Hour labels */}
-      <div className="flex border-b border-border mb-4">
+      <div className="flex border-b border-border dark:border-border-dark mb-4">
         <div className="w-32"></div>
         <div className="flex-1 flex">
           {hours.map((hour) => (
-            <div key={hour} className="flex-1 text-center text-xs text-text-secondary font-medium">
+            <div key={hour} className="flex-1 text-center text-xs text-text-secondary dark:text-text-secondary-dark font-medium">
               {hour === 0 ? '12am' : hour === 12 ? '12pm' : hour > 12 ? `${hour - 12}pm` : `${hour}am`}
             </div>
           ))}
@@ -147,17 +150,17 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
         return (
           <div key={timezone.identifier} className="flex items-center mb-5 group">
             <div className="w-32 pr-4">
-              <div className="font-medium text-text-primary truncate group-hover:text-primary transition-colors duration-150">{timezone.city}</div>
-              <div className="text-xs text-text-secondary">{timezone.offset}</div>
+              <div className="font-medium text-text-primary dark:text-text-primary-dark truncate group-hover:text-primary dark:group-hover:text-primary-light transition-colors duration-150">{timezone.city}</div>
+              <div className="text-xs text-text-secondary dark:text-text-secondary-dark">{timezone.offset}</div>
             </div>
-            <div className="flex-1 h-12 bg-background rounded-md relative overflow-hidden">
+            <div className="flex-1 h-12 bg-background dark:bg-background-dark/50 rounded-md relative overflow-hidden border border-border/20 dark:border-border-dark/20">
               {/* Night time shading - showing 8pm to 6am as night time */}
               <div 
-                className="absolute h-full bg-night-hours/10" 
+                className="absolute h-full bg-night-hours/10 dark:bg-night-hours/30" 
                 style={{ left: '0%', width: '25%' }} // 0-6 hours (25%)
               ></div>
               <div 
-                className="absolute h-full bg-night-hours/10" 
+                className="absolute h-full bg-night-hours/10 dark:bg-night-hours/30" 
                 style={{ left: '83.33%', width: '16.67%' }} // 20-24 hours (16.67%)
               ></div>
               
@@ -167,7 +170,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
                 style={{
                   left: `${(startHour / 24) * 100}%`,
                   width: `${((endHour - startHour) / 24) * 100}%`,
-                  backgroundColor: timezone.color || '#DBEAFE',
+                  backgroundColor: timezone.color || (isDarkMode ? 'var(--working-hours-dark)' : 'var(--working-hours)'),
                   opacity: 0.8
                 }}
               ></div>
@@ -175,10 +178,10 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
               {/* Current time indicator */}
               {date.toFormat('yyyy-MM-dd') === now.toFormat('yyyy-MM-dd') && (
                 <div
-                  className="absolute h-full w-px bg-current-time z-10"
+                  className="absolute h-full w-px bg-current-time dark:bg-current-time z-10"
                   style={{ left: `${(currentHourInZone / 24) * 100}%` }}
                 >
-                  <div className="w-2.5 h-2.5 rounded-full bg-current-time -ml-1.25 mt-1"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-current-time dark:bg-current-time -ml-1.25 mt-1"></div>
                 </div>
               )}
               
@@ -186,7 +189,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
               {hours.map((hour) => (
                 <div
                   key={hour}
-                  className="absolute h-full w-px bg-border/50"
+                  className="absolute h-full w-px bg-border/50 dark:bg-border-dark/50"
                   style={{ left: `${(hour / 24) * 100}%` }}
                 ></div>
               ))}
@@ -198,33 +201,38 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
       {/* Optimal meeting time section */}
       {timezones.length > 1 && (
         <div className="mt-8">
-          <h3 className="text-lg font-medium mb-3 text-text-primary">Optimal Meeting Times</h3>
+          <h3 className="text-lg font-medium mb-3 text-text-primary dark:text-text-primary-dark">Optimal Meeting Times</h3>
           
           {optimalMeetingTimes.length > 0 ? (
-            <div className="bg-background p-5 rounded-card border border-border">
-              <ul className="space-y-3">
+            <div className="bg-background dark:bg-background-dark/50 rounded-md p-4 border border-border/20 dark:border-border-dark/20">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {optimalMeetingTimes.map((range, index) => (
-                  <li key={index} className="flex items-center group">
-                    <span className="mr-3 text-success bg-success/10 p-1.5 rounded-full group-hover:bg-success/20 transition-colors duration-150">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  <div 
+                    key={index} 
+                    className="bg-overlap/30 dark:bg-overlap/30 text-text-primary dark:text-text-primary-dark p-3 rounded border border-overlap/50 dark:border-overlap/50"
+                  >
+                    <div className="flex items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2 text-overlap dark:text-overlap" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                       </svg>
-                    </span>
-                    <span className="font-medium text-text-primary">
-                      {formatTime(range.start)} - {formatTime(range.end)}
-                    </span>
-                    <span className="ml-2 text-sm text-text-secondary bg-white px-2 py-0.5 rounded-full shadow-sm">
-                      {Math.round((range.end - range.start) * 60)} minutes
-                    </span>
-                  </li>
+                      <span className="font-medium">
+                        {formatTime(range.start)} - {formatTime(range.end)}
+                      </span>
+                    </div>
+                    <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1 ml-6">
+                      {Math.round((range.end - range.start) * 60)} min slot
+                    </div>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           ) : (
-            <div className="bg-warning/5 border border-warning/20 p-5 rounded-card text-center">
-              <p className="text-warning-600">
-                No overlapping working hours found. Consider adjusting working hours or selecting different timezones.
-              </p>
+            <div className="bg-background dark:bg-background-dark/50 rounded-md p-4 text-center text-text-secondary dark:text-text-secondary-dark border border-border/20 dark:border-border-dark/20">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mx-auto mb-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+              <p>No overlapping working hours found across all time zones.</p>
+              <p className="mt-1 text-xs">Consider adjusting working hours or selecting different time zones.</p>
             </div>
           )}
         </div>

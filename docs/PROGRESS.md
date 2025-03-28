@@ -37,12 +37,46 @@
   - [x] Added auto-loading of default configurations
   - [x] Implemented membership limits (3 saved configurations for Basic users)
   - [x] Enhanced UI with configuration details and status indicators
+- [x] Implemented a complete user settings system with persistent preferences that sync across devices:
+  - **Settings Types and Storage**:
+    - Created structured settings model with typed interfaces
+    - Implemented server-side persistence with database simulation
+    - Added synchronization between devices for logged-in users
+    - Ensured settings are saved even for anonymous users via localStorage
+  - **Settings Features**:
+    - Theme switching (light/dark mode) with Tailwind dark mode support
+    - Time format preference (12h/24h)
+    - Default working hours (start time and end time)
+    - Customizable weekend days selection
+    - Browser notifications toggle with permission handling
+  - **UI Implementation**:
+    - Created dedicated Settings page with responsive design
+    - Implemented intuitive toggles and controls for each setting
+    - Added real-time previews of setting changes
+    - Included loading states and success messages for form submission
+  - **User Experience**:
+    - Settings accessible from main navigation when logged in
+    - Changes apply immediately with visual feedback
+    - Comprehensive explanations for each setting option
+    - Automatic theme application based on user preference
+  - **Technical Implementation**:
+    - Added React context provider for global settings access
+    - Created API service layer for settings CRUD operations
+    - Updated Tailwind configuration with dark mode variants
+    - Integrated with authentication system for user-specific settings
+- [x] Implemented comprehensive dark/light mode theming system:
+  - Applied dark mode styling to all components throughout the application
+  - Added dark mode variants for all UI elements (cards, buttons, inputs, etc.)
+  - Enhanced timezone components with dark mode support
+  - Ensured proper contrast and readability in all UI states
+  - Updated dashboard interface with complete dark mode support
+  - Implemented proper color transitions between themes
+  - Added theme-specific color adjustments for data visualizations
 
 ## In Progress
 - [ ] Daylight Saving Time awareness improvements
 - [ ] Finalizing working hours customization
 - [ ] Day/night visualization for timezone timeline
-- [ ] Applying theme preferences throughout the application
 - [ ] Implementing shareable configuration links
 
 ## Upcoming Tasks
@@ -50,6 +84,5 @@
 - [ ] Implement shareable links
 - [ ] Create export options for visualizations (PDF, PNG, CSV)
 - [ ] Integrate daylight saving time awareness
-- [ ] Add dark/light mode toggle
 - [ ] Integrate Google Calendar for Pro users
 - [ ] Implement team sharing for Pro users

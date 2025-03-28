@@ -4,6 +4,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -13,21 +14,57 @@ export default {
         },
         secondary: "#0F766E", // Teal
         accent: "#4F46E5", // Indigo
-        background: "#F8FAFC", // Off-White
-        card: "#FFFFFF", // White
-        text: {
-          primary: "#0F172A", // Near Black
-          secondary: "#475569", // Slate
+        background: {
+          DEFAULT: "#F8FAFC", // Off-White
+          dark: "#0F172A", // Dark blue-gray for dark mode
         },
-        border: "#E2E8F0", // Light Gray
-        success: "#10B981", // Emerald
-        warning: "#F59E0B", // Amber
-        error: "#EF4444", // Red
+        card: {
+          DEFAULT: "#FFFFFF", // White
+          dark: "#1E293B", // Dark blue-gray for dark mode
+        },
+        text: {
+          primary: {
+            DEFAULT: "#0F172A", // Near Black
+            dark: "#F1F5F9", // Light gray for dark mode
+          },
+          secondary: {
+            DEFAULT: "#475569", // Slate
+            dark: "#94A3B8", // Light slate for dark mode
+          },
+        },
+        border: {
+          DEFAULT: "#E2E8F0", // Light Gray
+          dark: "#334155", // Dark border for dark mode
+        },
+        success: {
+          DEFAULT: "#10B981", // Emerald
+          dark: "#34C759", // Dark emerald for dark mode
+        },
+        warning: {
+          DEFAULT: "#F59E0B", // Amber
+          dark: "#F97316", // Dark amber for dark mode
+        },
+        error: {
+          DEFAULT: "#EF4444", // Red
+          dark: "#EF4444", // Red for dark mode
+        },
         // Timezone visualization colors
-        "working-hours": "#DBEAFE", // Light Blue
-        "overlap": "#A7F3D0", // Mint
-        "current-time": "#4F46E5", // Indigo
-        "night-hours": "#1E293B", // Dark Blue-Gray
+        "working-hours": {
+          DEFAULT: "#DBEAFE", // Light Blue
+          dark: "#4F46E5", // Indigo for dark mode
+        },
+        "overlap": {
+          DEFAULT: "#A7F3D0", // Mint
+          dark: "#8BC34A", // Dark mint for dark mode
+        },
+        "current-time": {
+          DEFAULT: "#4F46E5", // Indigo
+          dark: "#4F46E5", // Indigo for dark mode
+        },
+        "night-hours": {
+          DEFAULT: "#1E293B", // Dark Blue-Gray
+          dark: "#1E293B", // Dark blue-gray for dark mode
+        },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

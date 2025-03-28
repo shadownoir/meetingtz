@@ -1,41 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { userSettingsApi, UserSettings as UserSettingsType } from '../../services/api';
-
-const defaultSettings: UserSettingsType = {
-  theme: 'light',
-  defaultWorkingHoursStart: '09:00',
-  defaultWorkingHoursEnd: '17:00',
-  showWeekends: true,
-  timeFormat: '24h',
-  notifications: true
-};
+import { useSettings } from '../../context/SettingsContext';
+import { UserSettingsUpdate } from '../../types/settings';
 
 const UserSettings: React.FC = () => {
   const { user } = useAuth();
-  const [settings, setSettings] = useState<UserSettingsType>(defaultSettings);
+  const { settings, updateSettings, isLoading: settingsLoading } = useSettings();
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{text: string, type: 'success' | 'error'} | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  
+  // Initialize local form state based on global settings
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [timeFormat, setTimeFormat] = useState<'12h' | '24h'>('12h');
+  const [defaultStartTime, setDefaultStartTime] = useState('09:00');
+  const [defaultEndTime, setDefaultEndTime] = useState('17:00');
+  const [weekendDays, setWeekendDays] = useState<number[]>([0, 6]);
+  const [browserNotifications, setBrowserNotifications] = useState(true);
 
-  // Fetch user settings
+  // Update local state when settings change
   useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        setIsLoading(true);
-        const response = await userSettingsApi.getSettings();
-        if (response.settings) {
-          setSettings(response.settings);
-        }
-        setIsLoading(false);
-      } catch (error) {
-        console.error('Error fetching settings:', error);
-        setIsLoading(false);
-      }
-    };
+    if (settings) {
+      setTheme(settings.theme);
+      setTimeFormat(settings.timeFormat);
+      setDefaultStartTime(settings.defaultStartTime);
+      setDefaultEndTime(settings.defaultEndTime);
+      setWeekendDays(settings.weekendDays);
+      setBrowserNotifications(settings.browserNotifications);
+    }
+  }, [settings]);
 
-    fetchSettings();
-  }, []);
+  // Request notification permission if enabled
+  useEffect(() => {
+    if (browserNotifications && "Notification" in window) {
+      Notification.requestPermission();
+    }
+  }, [browserNotifications]);
 
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
@@ -44,15 +43,27 @@ const UserSettings: React.FC = () => {
     setSaveMessage(null);
 
     try {
-      await userSettingsApi.updateSettings(settings);
+      const updates: UserSettingsUpdate = {
+        theme,
+        timeFormat,
+        defaultStartTime,
+        defaultEndTime,
+        weekendDays,
+        browserNotifications
+      };
+      
+      await updateSettings(updates);
+      
       setSaveMessage({
         text: 'Settings saved successfully',
         type: 'success'
       });
+      
       setTimeout(() => setSaveMessage(null), 3000);
     } catch (error) {
+      console.error('Error updating settings:', error);
       setSaveMessage({
-        text: 'Error saving settings',
+        text: 'Failed to save settings',
         type: 'error'
       });
     } finally {
@@ -60,153 +71,212 @@ const UserSettings: React.FC = () => {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target as HTMLInputElement;
-    
-    setSettings(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value
-    }));
+  // Toggle a day in weekend days array
+  const toggleWeekendDay = (day: number) => {
+    if (weekendDays.includes(day)) {
+      setWeekendDays(weekendDays.filter(d => d !== day));
+    } else {
+      setWeekendDays([...weekendDays, day].sort());
+    }
   };
 
-  if (isLoading) {
+  // Display days of week
+  const daysOfWeek = [
+    { value: 0, label: 'Sunday' },
+    { value: 1, label: 'Monday' },
+    { value: 2, label: 'Tuesday' },
+    { value: 3, label: 'Wednesday' },
+    { value: 4, label: 'Thursday' },
+    { value: 5, label: 'Friday' },
+    { value: 6, label: 'Saturday' }
+  ];
+
+  if (settingsLoading) {
     return (
-      <div className="bg-white p-6 rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold mb-4">Settings</h2>
-        <p className="text-gray-500">Loading settings...</p>
+      <div className="animate-pulse">
+        <div className="h-8 bg-border dark:bg-border-dark rounded w-1/4 mb-4"></div>
+        <div className="h-24 bg-border dark:bg-border-dark rounded w-full mb-4"></div>
+        <div className="h-12 bg-border dark:bg-border-dark rounded w-1/3"></div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold mb-4">User Settings</h2>
+    <form onSubmit={handleSubmit} className="space-y-8 bg-card dark:bg-card-dark p-6 rounded-lg shadow-sm">
+      <h2 className="text-xl font-semibold text-text-primary dark:text-text-primary-dark mb-6">User Preferences</h2>
       
-      <form onSubmit={handleSubmit}>
-        <div className="space-y-6">
-          {/* Theme Preference */}
-          <div>
-            <h3 className="text-lg font-medium mb-2">Display Preferences</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Theme
-                </label>
-                <select
-                  name="theme"
-                  value={settings.theme}
-                  onChange={handleChange}
-                  className="w-full p-2 border border-gray-300 rounded-md"
-                >
-                  <option value="light">Light</option>
-                  <option value="dark">Dark</option>
-                  <option value="system">System Default</option>
-                </select>
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Time Format
-                </label>
-                <select
-                  name="timeFormat"
-                  value={settings.timeFormat}
-                  onChange={handleChange}
-                  className="w-full p-2 border border-gray-300 rounded-md"
-                >
-                  <option value="12h">12-hour (AM/PM)</option>
-                  <option value="24h">24-hour</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          
-          {/* Default Working Hours */}
-          <div>
-            <h3 className="text-lg font-medium mb-2">Default Working Hours</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Start Time
-                </label>
-                <input
-                  type="time"
-                  name="defaultWorkingHoursStart"
-                  value={settings.defaultWorkingHoursStart}
-                  onChange={handleChange}
-                  className="w-full p-2 border border-gray-300 rounded-md"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  End Time
-                </label>
-                <input
-                  type="time"
-                  name="defaultWorkingHoursEnd"
-                  value={settings.defaultWorkingHoursEnd}
-                  onChange={handleChange}
-                  className="w-full p-2 border border-gray-300 rounded-md"
-                />
-              </div>
-            </div>
-          </div>
-          
-          {/* Display Options */}
-          <div>
-            <h3 className="text-lg font-medium mb-2">Display Options</h3>
-            <div className="space-y-3">
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  id="showWeekends"
-                  name="showWeekends"
-                  checked={settings.showWeekends}
-                  onChange={handleChange}
-                  className="h-4 w-4 text-blue-600"
-                />
-                <label htmlFor="showWeekends" className="ml-2 text-sm text-gray-700">
-                  Show weekend days in calendar
-                </label>
-              </div>
-              
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  id="notifications"
-                  name="notifications"
-                  checked={settings.notifications}
-                  onChange={handleChange}
-                  className="h-4 w-4 text-blue-600"
-                />
-                <label htmlFor="notifications" className="ml-2 text-sm text-gray-700">
-                  Enable browser notifications
-                </label>
-              </div>
-            </div>
+      {/* Appearance */}
+      <div className="space-y-6">
+        <h3 className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Appearance</h3>
+        
+        {/* Theme Selection */}
+        <div>
+          <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
+            Theme
+          </label>
+          <div className="flex space-x-4">
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={`px-4 py-2 rounded-md flex items-center justify-center ${
+                theme === 'light'
+                  ? 'bg-primary text-white'
+                  : 'bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark border border-border dark:border-border-dark'
+              }`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              Light
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={`px-4 py-2 rounded-md flex items-center justify-center ${
+                theme === 'dark'
+                  ? 'bg-primary text-white'
+                  : 'bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark border border-border dark:border-border-dark'
+              }`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              Dark
+            </button>
           </div>
         </div>
+        
+        {/* Time Format */}
+        <div>
+          <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
+            Time Format
+          </label>
+          <div className="flex space-x-4">
+            <button
+              type="button"
+              onClick={() => setTimeFormat('12h')}
+              className={`px-4 py-2 rounded-md ${
+                timeFormat === '12h'
+                  ? 'bg-primary text-white'
+                  : 'bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark border border-border dark:border-border-dark'
+              }`}
+            >
+              12-hour (AM/PM)
+            </button>
+            <button
+              type="button"
+              onClick={() => setTimeFormat('24h')}
+              className={`px-4 py-2 rounded-md ${
+                timeFormat === '24h'
+                  ? 'bg-primary text-white'
+                  : 'bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark border border-border dark:border-border-dark'
+              }`}
+            >
+              24-hour
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Working Hours */}
+      <div className="space-y-6 pt-6 border-t border-border dark:border-border-dark">
+        <h3 className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Working Hours</h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Default Start Time */}
+          <div>
+            <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
+              Default Start Time
+            </label>
+            <input
+              type="time"
+              value={defaultStartTime}
+              onChange={(e) => setDefaultStartTime(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-border dark:border-border-dark bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark"
+            />
+          </div>
+          
+          {/* Default End Time */}
+          <div>
+            <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
+              Default End Time
+            </label>
+            <input
+              type="time"
+              value={defaultEndTime}
+              onChange={(e) => setDefaultEndTime(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-border dark:border-border-dark bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark"
+            />
+          </div>
+        </div>
+      </div>
+      
+      {/* Weekend Days */}
+      <div className="space-y-6 pt-6 border-t border-border dark:border-border-dark">
+        <h3 className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Weekend Days</h3>
+        
+        <div>
+          <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-3">
+            Select days to mark as weekend
+          </label>
+          <div className="flex flex-wrap gap-3">
+            {daysOfWeek.map((day) => (
+              <button
+                key={day.value}
+                type="button"
+                onClick={() => toggleWeekendDay(day.value)}
+                className={`px-3 py-1.5 rounded-md text-sm ${
+                  weekendDays.includes(day.value)
+                    ? 'bg-primary text-white'
+                    : 'bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark border border-border dark:border-border-dark'
+                }`}
+              >
+                {day.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      
+      {/* Notifications */}
+      <div className="space-y-6 pt-6 border-t border-border dark:border-border-dark">
+        <h3 className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Notifications</h3>
+        
+        <div className="flex items-center">
+          <label className="flex items-center cursor-pointer">
+            <div className="relative">
+              <input
+                type="checkbox"
+                checked={browserNotifications}
+                onChange={(e) => setBrowserNotifications(e.target.checked)}
+                className="sr-only"
+              />
+              <div className={`w-10 h-6 bg-border dark:bg-border-dark rounded-full shadow-inner ${browserNotifications ? 'bg-primary' : ''}`}>
+                <div className={`absolute top-0.5 left-0.5 bg-white w-5 h-5 rounded-full transition-transform transform ${browserNotifications ? 'translate-x-4' : ''}`}></div>
+              </div>
+            </div>
+            <span className="ml-3 text-text-primary dark:text-text-primary-dark">Enable browser notifications</span>
+          </label>
+        </div>
+      </div>
+      
+      {/* Form Submission */}
+      <div className="pt-6 border-t border-border dark:border-border-dark flex items-center justify-between">
+        <button
+          type="submit"
+          disabled={isSaving}
+          className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-light transition-colors duration-200 disabled:opacity-50"
+        >
+          {isSaving ? 'Saving...' : 'Save Settings'}
+        </button>
         
         {saveMessage && (
-          <div className={`mt-6 p-3 rounded ${
-            saveMessage.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-          }`}>
+          <p className={`text-sm ${saveMessage.type === 'success' ? 'text-success dark:text-success-dark' : 'text-error dark:text-error-dark'}`}>
             {saveMessage.text}
-          </div>
+          </p>
         )}
-        
-        <div className="mt-6 flex items-center justify-end">
-          <button
-            type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition-colors"
-            disabled={isSaving}
-          >
-            {isSaving ? 'Saving...' : 'Save Settings'}
-          </button>
-        </div>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 };
 

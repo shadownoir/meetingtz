@@ -32,6 +32,25 @@ We've implemented a refined corporate color scheme using Tailwind CSS custom col
   - **Current Time**: #4F46E5 (Indigo) - Current time marker
   - **Night Hours**: #1E293B (Dark Blue-Gray) - Night time periods
 
+#### Dark Mode Theme
+We've implemented a comprehensive dark mode theme with the following color scheme:
+
+- **Background Dark**: #0F172A - Main page background in dark mode
+- **Card Dark**: #1E293B - Card and component backgrounds in dark mode
+- **Text Primary Dark**: #F1F5F9 - Primary text in dark mode
+- **Text Secondary Dark**: #94A3B8 - Secondary text elements in dark mode
+- **Border Dark**: #334155 - Subtle borders and dividers in dark mode
+- **Success Dark**: #34C759 - Success indicators in dark mode
+- **Warning Dark**: #F97316 - Warning indicators in dark mode
+- **Error Dark**: #EF4444 - Error states in dark mode
+- **Timezone Visualization Dark**:
+  - **Working Hours Dark**: #4F46E5 - Working hours display in dark mode
+  - **Overlap Dark**: #8BC34A - Optimal meeting time indicators in dark mode
+  - **Current Time Dark**: (same as light mode) - Current time marker
+  - **Night Hours Dark**: (same as light mode) - Night time periods
+
+The dark mode system is implemented using Tailwind's dark mode class variant. All components respond to the user's theme preference, which can be toggled from the Settings page, and preferences are stored persistently.
+
 ### Typography
 We've chosen a sophisticated typographic system:
 
@@ -109,6 +128,49 @@ Elegant form design:
 - Toggle switches with animation
 - Segmented controls for option selection
 - Immediate visual feedback for changes
+
+## Theme System
+
+### Global Theme Management
+Our application features a comprehensive theme system that applies consistently across all components:
+
+- **Theme Persistence**: User theme preferences are saved and applied automatically across sessions
+- **Context-Based Management**: React Context API manages and distributes theme settings to all components
+- **CSS Variables**: Key colors and values are stored as CSS variables for consistency
+- **Tailwind Integration**: Seamless integration with Tailwind's dark mode variant system
+
+### Dark/Light Mode Implementation
+The application features a fully implemented dark mode alternative to the default light theme:
+
+- **Toggle Control**: Easily accessible toggle in the Settings page
+- **System Detection**: Option to follow system preferences automatically
+- **Smooth Transitions**: 300ms color transitions between themes for visual comfort
+- **Consistent Application**: Every component has dark mode equivalents with appropriate contrast
+- **Semantic Color Usage**: Colors are applied by semantic meaning, not arbitrary aesthetics
+
+### Component Theme Variations
+Components are designed to adapt elegantly between themes:
+
+- **Cards**: Shift from white to deep blue-gray backgrounds
+- **Text**: Automatically adjusts to maintain optimal contrast in each theme
+- **Interactive Elements**: Hover and active states adapt to maintain visual hierarchy
+- **Visualizations**: Data visualizations maintain clarity and legibility in both themes
+- **Icons**: Icon colors adjust to complement each theme
+
+### Theme Extension
+The theme system is built for extensibility:
+
+- **Additional Themes**: Architecture supports future theme additions beyond dark/light
+- **User Customization**: Framework supports future user-selected accent colors
+- **Consistent API**: All theme values are accessed through a unified API
+
+### Accessibility Considerations
+Themes are designed with accessibility in mind:
+
+- **WCAG Compliance**: All color combinations meet AA contrast standards
+- **Reduced Motion**: Theme transitions respect user motion preference settings
+- **Focus Visibility**: Focus states remain clearly visible in all themes
+- **Screen Reader Support**: Theme changes are announced appropriately to screen readers
 
 ## Animation System
 

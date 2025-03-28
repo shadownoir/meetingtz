@@ -1,8 +1,10 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useSettings } from '../context/SettingsContext'
 
 const Layout = () => {
   const { isAuthenticated, logout } = useAuth()
+  const { settings, isDarkMode } = useSettings()
   const navigate = useNavigate()
   
   const handleLogout = () => {
@@ -11,7 +13,7 @@ const Layout = () => {
   }
   
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background dark:bg-background-dark">
       <header className="bg-primary shadow-lg border-b border-primary-light/20 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3">
           <div className="flex justify-between items-center">
@@ -39,6 +41,9 @@ const Layout = () => {
                   <>
                     <li>
                       <Link to="/dashboard" className="text-white/90 hover:text-white transition-colors duration-150 py-2">Dashboard</Link>
+                    </li>
+                    <li>
+                      <Link to="/settings" className="text-white/90 hover:text-white transition-colors duration-150 py-2">Settings</Link>
                     </li>
                     <li>
                       <button 
@@ -71,11 +76,11 @@ const Layout = () => {
         </div>
       </header>
 
-      <main className="flex-grow container mx-auto px-4 py-8">
+      <main className="flex-grow">
         <Outlet />
       </main>
 
-      <footer className="bg-card border-t border-border">
+      <footer className="bg-card dark:bg-card-dark border-t border-border dark:border-border-dark">
         <div className="container mx-auto px-4 py-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div>
@@ -83,20 +88,20 @@ const Layout = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-primary" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                 </svg>
-                <span className="font-display text-text-primary text-lg">Meeting Time Zone Visualizer</span>
+                <span className="font-display text-text-primary dark:text-text-primary-dark text-lg">Meeting Time Zone Visualizer</span>
               </div>
-              <p className="text-text-secondary text-sm">&copy; {new Date().getFullYear()} All rights reserved</p>
+              <p className="text-text-secondary dark:text-text-secondary-dark text-sm">&copy; {new Date().getFullYear()} All rights reserved</p>
             </div>
             <div>
               <ul className="flex space-x-6">
                 <li>
-                  <Link to="/terms" className="text-text-secondary hover:text-primary transition-colors duration-150 text-sm">Terms</Link>
+                  <Link to="/terms" className="text-text-secondary dark:text-text-secondary-dark hover:text-primary transition-colors duration-150 text-sm">Terms</Link>
                 </li>
                 <li>
-                  <Link to="/privacy" className="text-text-secondary hover:text-primary transition-colors duration-150 text-sm">Privacy</Link>
+                  <Link to="/privacy" className="text-text-secondary dark:text-text-secondary-dark hover:text-primary transition-colors duration-150 text-sm">Privacy</Link>
                 </li>
                 <li>
-                  <Link to="/contact" className="text-text-secondary hover:text-primary transition-colors duration-150 text-sm">Support</Link>
+                  <Link to="/contact" className="text-text-secondary dark:text-text-secondary-dark hover:text-primary transition-colors duration-150 text-sm">Support</Link>
                 </li>
               </ul>
             </div>

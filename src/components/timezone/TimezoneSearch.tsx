@@ -101,20 +101,20 @@ const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
 
   return (
     <div className="mb-6" ref={wrapperRef}>
-      <label htmlFor="timezone-search" className="block text-sm font-medium text-text-primary mb-2">
+      <label htmlFor="timezone-search" className="block text-sm font-medium text-text-primary dark:text-text-primary-dark mb-2">
         Add Timezone
       </label>
       <div className="relative">
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-text-secondary" viewBox="0 0 20 20" fill="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-text-secondary dark:text-text-secondary-dark" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
             </svg>
           </div>
           <input
             id="timezone-search"
             type="text"
-            className="pl-10 w-full py-2.5 px-4 rounded-card border border-border focus:border-primary focus:ring-1 focus:ring-primary text-text-primary bg-background transition-all duration-150"
+            className="pl-10 w-full py-2.5 px-4 rounded-card border border-border dark:border-border-dark focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light text-text-primary dark:text-text-primary-dark bg-background dark:bg-background-dark/70 transition-all duration-150"
             placeholder="Search by city, country, or timezone..."
             value={query}
             onChange={(e) => {
@@ -126,44 +126,44 @@ const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
         </div>
         
         {isOpen && (
-          <div className="absolute z-10 mt-1.5 w-full bg-card rounded-card shadow-dropdown max-h-64 overflow-auto border border-border/30 transform transition-opacity duration-150 opacity-100">
+          <div className="absolute z-10 mt-1.5 w-full bg-card dark:bg-card-dark rounded-card shadow-dropdown max-h-64 overflow-auto border border-border/30 dark:border-border-dark/30 transform transition-opacity duration-150 opacity-100">
             {results.length > 0 ? (
               <ul className="py-1">
                 {results.map((timezone, index) => (
                   <li
                     key={index}
-                    className="px-4 py-2.5 hover:bg-background/80 cursor-pointer transition-colors duration-150"
+                    className="px-4 py-2.5 hover:bg-background/80 dark:hover:bg-background-dark/30 cursor-pointer transition-colors duration-150"
                     onClick={() => handleSelect(timezone)}
                   >
-                    <div className="font-medium text-text-primary">{timezone.city}, {timezone.country}</div>
-                    <div className="text-sm text-text-secondary flex justify-between items-center mt-1">
+                    <div className="font-medium text-text-primary dark:text-text-primary-dark">{timezone.city}, {timezone.country}</div>
+                    <div className="text-sm text-text-secondary dark:text-text-secondary-dark flex justify-between items-center mt-1">
                       <span>{timezone.name}</span>
-                      <span className="bg-background/80 px-2 py-0.5 rounded-full text-xs font-medium">{timezone.offset}</span>
+                      <span className="bg-background/80 dark:bg-background-dark/50 px-2 py-0.5 rounded-full text-xs font-medium">{timezone.offset}</span>
                     </div>
                   </li>
                 ))}
               </ul>
             ) : query ? (
-              <div className="px-4 py-3 text-sm text-text-secondary flex items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2 text-text-secondary/70" viewBox="0 0 20 20" fill="currentColor">
+              <div className="px-4 py-3 text-sm text-text-secondary dark:text-text-secondary-dark flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2 text-text-secondary/70 dark:text-text-secondary-dark/70" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
                 No timezones found
               </div>
             ) : (
               <div className="py-1">
-                <div className="px-4 py-2 text-xs font-medium text-text-secondary/80 uppercase tracking-wider bg-background/50">Popular Timezones</div>
+                <div className="px-4 py-2 text-xs font-medium text-text-secondary/80 dark:text-text-secondary-dark/80 uppercase tracking-wider bg-background/50 dark:bg-background-dark/30">Popular Timezones</div>
                 <ul>
                   {POPULAR_TIMEZONES_DATA.slice(0, 8).map((timezone, index) => (
                     <li
                       key={index}
-                      className="px-4 py-2.5 hover:bg-background/80 cursor-pointer transition-colors duration-150"
+                      className="px-4 py-2.5 hover:bg-background/80 dark:hover:bg-background-dark/30 cursor-pointer transition-colors duration-150"
                       onClick={() => handleSelect(timezone)}
                     >
-                      <div className="font-medium text-text-primary">{timezone.city}, {timezone.country}</div>
-                      <div className="text-sm text-text-secondary flex justify-between items-center mt-1">
+                      <div className="font-medium text-text-primary dark:text-text-primary-dark">{timezone.city}, {timezone.country}</div>
+                      <div className="text-sm text-text-secondary dark:text-text-secondary-dark flex justify-between items-center mt-1">
                         <span>{timezone.name}</span>
-                        <span className="bg-background/80 px-2 py-0.5 rounded-full text-xs font-medium">{timezone.offset}</span>
+                        <span className="bg-background/80 dark:bg-background-dark/50 px-2 py-0.5 rounded-full text-xs font-medium">{timezone.offset}</span>
                       </div>
                     </li>
                   ))}
@@ -175,8 +175,8 @@ const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
       </div>
       
       <div className="mt-5">
-        <div className="text-sm font-medium text-text-primary mb-2.5 flex items-center">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5 text-secondary" viewBox="0 0 20 20" fill="currentColor">
+        <div className="text-sm font-medium text-text-primary dark:text-text-primary-dark mb-2.5 flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5 text-secondary dark:text-primary-light" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
           </svg>
           Quick Add
@@ -185,12 +185,12 @@ const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
           {POPULAR_TIMEZONES_DATA.slice(0, 6).map((timezone, index) => (
             <button
               key={index}
-              className="px-3.5 py-1.5 bg-background hover:bg-background-light border border-border/50 hover:border-border rounded-card text-sm text-text-primary transition-all duration-150 hover:shadow-sm"
+              className="px-3.5 py-1.5 bg-background dark:bg-background-dark/50 hover:bg-background-light dark:hover:bg-background-dark border border-border/50 dark:border-border-dark/50 hover:border-border dark:hover:border-border-dark rounded-card text-sm text-text-primary dark:text-text-primary-dark transition-all duration-150 hover:shadow-sm"
               onClick={() => handleSelect(timezone)}
             >
               <span className="flex items-center">
                 <span className="mr-1.5">{timezone.city}</span>
-                <span className="text-xs text-text-secondary/80">{timezone.offset}</span>
+                <span className="text-xs text-text-secondary/80 dark:text-text-secondary-dark/80">{timezone.offset}</span>
               </span>
             </button>
           ))}

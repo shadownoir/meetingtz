@@ -45,26 +45,26 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
   
   // Get a color based on continent for consistent visual grouping
   const getRegionColor = (identifier: string) => {
-    if (identifier.startsWith('America')) return 'border-blue-500';
-    if (identifier.startsWith('Europe')) return 'border-emerald-500';
-    if (identifier.startsWith('Asia')) return 'border-amber-500';
-    if (identifier.startsWith('Africa')) return 'border-red-500';
-    if (identifier.startsWith('Australia') || identifier.startsWith('Pacific')) return 'border-purple-500';
-    return 'border-gray-500';
+    if (identifier.startsWith('America')) return 'border-blue-500 dark:border-blue-400';
+    if (identifier.startsWith('Europe')) return 'border-emerald-500 dark:border-emerald-400';
+    if (identifier.startsWith('Asia')) return 'border-amber-500 dark:border-amber-400';
+    if (identifier.startsWith('Africa')) return 'border-red-500 dark:border-red-400';
+    if (identifier.startsWith('Australia') || identifier.startsWith('Pacific')) return 'border-purple-500 dark:border-purple-400';
+    return 'border-gray-500 dark:border-gray-400';
   };
   
   const regionColor = getRegionColor(timezone.identifier);
   
   return (
-    <div className={`bg-card p-5 rounded-card shadow-card hover:shadow-card-hover transition-shadow duration-200 border-l-4 ${regionColor}`}>
+    <div className={`bg-card dark:bg-card-dark p-5 rounded-card shadow-card hover:shadow-card-hover transition-shadow duration-200 border-l-4 ${regionColor}`}>
       <div className="flex justify-between items-start mb-3">
         <div>
-          <h3 className="font-display text-text-primary text-lg font-semibold tracking-tight">{timezone.city}, {timezone.country}</h3>
-          <p className="text-text-secondary text-sm mt-0.5">{timezone.name} ({timezone.offset})</p>
+          <h3 className="font-display text-text-primary dark:text-text-primary-dark text-lg font-semibold tracking-tight">{timezone.city}, {timezone.country}</h3>
+          <p className="text-text-secondary dark:text-text-secondary-dark text-sm mt-0.5">{timezone.name} ({timezone.offset})</p>
         </div>
         <button 
           onClick={() => onRemove(timezone.identifier)}
-          className="text-text-secondary/70 hover:text-error transition-colors duration-150 rounded-full hover:bg-error/5 p-1"
+          className="text-text-secondary/70 dark:text-text-secondary-dark/70 hover:text-error dark:hover:text-error-dark transition-colors duration-150 rounded-full hover:bg-error/5 dark:hover:bg-error-dark/10 p-1"
           aria-label="Remove timezone"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -73,9 +73,9 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
         </button>
       </div>
       
-      <div className="flex items-center justify-between mb-4 bg-background rounded-md p-3">
-        <div className="font-mono text-3xl text-text-primary font-semibold">{currentTime}</div>
-        <div className="text-sm text-text-secondary bg-white px-2 py-1 rounded shadow-sm">
+      <div className="flex items-center justify-between mb-4 bg-background dark:bg-background-dark/50 rounded-md p-3 border border-border/20 dark:border-border-dark/20">
+        <div className="font-mono text-3xl text-text-primary dark:text-text-primary-dark font-semibold">{currentTime}</div>
+        <div className="text-sm text-text-secondary dark:text-text-secondary-dark bg-white dark:bg-background-dark px-2 py-1 rounded shadow-sm border border-border/20 dark:border-border-dark/20">
           {currentDate}
         </div>
       </div>
@@ -83,40 +83,40 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
       {!isEditing ? (
         <div className="flex justify-between items-center mt-4">
           <div className="text-sm flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 text-secondary" viewBox="0 0 20 20" fill="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 text-secondary dark:text-primary-light" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
             </svg>
-            <span className="text-text-secondary mr-1">Working hours:</span>
-            <span className="font-medium text-text-primary">{workingHoursStart} - {workingHoursEnd}</span>
+            <span className="text-text-secondary dark:text-text-secondary-dark mr-1">Working hours:</span>
+            <span className="font-medium text-text-primary dark:text-text-primary-dark">{workingHoursStart} - {workingHoursEnd}</span>
           </div>
           <button 
             onClick={() => setIsEditing(true)}
-            className="text-primary text-sm hover:bg-primary/5 transition-colors duration-150 px-2 py-1 rounded"
+            className="text-primary dark:text-primary-light text-sm hover:bg-primary/5 dark:hover:bg-primary/10 transition-colors duration-150 px-2 py-1 rounded"
           >
             Edit
           </button>
         </div>
       ) : (
-        <div className="mt-3 p-3 bg-background rounded-md">
-          <div className="text-sm font-medium text-text-primary mb-2">Working Hours</div>
+        <div className="mt-3 p-3 bg-background dark:bg-background-dark/50 rounded-md border border-border/20 dark:border-border-dark/20">
+          <div className="text-sm font-medium text-text-primary dark:text-text-primary-dark mb-2">Working Hours</div>
           <div className="flex space-x-2 mb-3">
             <div className="flex-1">
-              <label htmlFor={`start-${timezone.identifier}`} className="block text-xs text-text-secondary mb-1">Start time</label>
+              <label htmlFor={`start-${timezone.identifier}`} className="block text-xs text-text-secondary dark:text-text-secondary-dark mb-1">Start time</label>
               <input 
                 id={`start-${timezone.identifier}`}
                 type="time" 
-                className="w-full rounded border-border p-1.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary" 
+                className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark" 
                 value={workingHoursStart}
                 onChange={(e) => setWorkingHoursStart(e.target.value)}
               />
             </div>
-            <div className="flex items-center text-text-secondary">—</div>
+            <div className="flex items-center text-text-secondary dark:text-text-secondary-dark">—</div>
             <div className="flex-1">
-              <label htmlFor={`end-${timezone.identifier}`} className="block text-xs text-text-secondary mb-1">End time</label>
+              <label htmlFor={`end-${timezone.identifier}`} className="block text-xs text-text-secondary dark:text-text-secondary-dark mb-1">End time</label>
               <input 
                 id={`end-${timezone.identifier}`}
                 type="time" 
-                className="w-full rounded border-border p-1.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary" 
+                className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark" 
                 value={workingHoursEnd}
                 onChange={(e) => setWorkingHoursEnd(e.target.value)}
               />
@@ -125,13 +125,13 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
           <div className="flex justify-end space-x-2">
             <button 
               onClick={() => setIsEditing(false)}
-              className="text-sm px-3 py-1.5 text-text-secondary hover:bg-border rounded transition-colors duration-150"
+              className="text-sm px-3 py-1.5 text-text-secondary dark:text-text-secondary-dark hover:bg-border dark:hover:bg-border-dark/30 rounded transition-colors duration-150"
             >
               Cancel
             </button>
             <button 
               onClick={handleWorkingHoursSubmit}
-              className="text-sm px-3 py-1.5 bg-primary text-white rounded hover:bg-primary-light transition-colors duration-150"
+              className="text-sm px-3 py-1.5 bg-primary dark:bg-primary-light text-white rounded hover:bg-primary/90 dark:hover:bg-primary-light/90 transition-colors duration-150"
             >
               Save
             </button>
