@@ -60,8 +60,32 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
     // Determine if it's AM or PM for color
     const isPM = localHour >= 12;
     
+    // Check if this hour is within working hours when timezone is provided
+    let isWorkingHour = false;
+    let isWeekendHour = false;
+    
+    if (timezone) {
+      const tz = timezones.find(t => t.identifier === timezone);
+      if (tz) {
+        isWorkingHour = isWithinWorkingHours(tz, hour);
+        isWeekendHour = isWeekend(timezone, hour);
+      }
+    }
+    
+    // Determine clock color based on working hours and time of day
+    let clockColor = '';
+    if (isWorkingHour) {
+      if (isWeekendHour) {
+        clockColor = 'text-orange-500 dark:text-orange-400'; // Weekend working hours
+      } else {
+        clockColor = 'text-yellow-500 dark:text-yellow-400'; // Regular working hours
+      }
+    } else {
+      clockColor = isPM ? 'text-indigo-500 dark:text-indigo-400' : 'text-blue-500 dark:text-blue-400'; // Regular hours
+    }
+    
     return (
-      <svg className={`w-3 h-3 inline-block mr-1 ${isPM ? 'text-amber-500 dark:text-amber-400' : 'text-blue-500 dark:text-blue-400'}`} 
+      <svg className={`w-3 h-3 inline-block mr-1 ${clockColor}`} 
         viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
         <path 
@@ -141,6 +165,29 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
   const isWeekend = (timezone: string, hour: number): boolean => {
     const time = date.setZone(timezone).set({ hour });
     return weekendDays.includes(time.weekday % 7); // Convert ISO weekday (1-7) to JS weekday (0-6)
+  };
+  
+  // Calculate the total working hours for a timezone
+  const calculateWorkingHours = (timezone: TimelineTimezoneData): number => {
+    const startHour = parseInt(timezone.workingHoursStart.split(':')[0], 10);
+    const endHour = parseInt(timezone.workingHoursEnd.split(':')[0], 10);
+    
+    // Count the number of working hour cells that will be displayed
+    let workingHoursCount = 0;
+    
+    // Handle cases where working hours cross midnight
+    if (startHour > endHour) {
+      for (let hour = 0; hour < 24; hour++) {
+        if (hour >= startHour || hour < endHour) {
+          workingHoursCount++;
+        }
+      }
+    } else {
+      // Standard case (e.g., 9:00-17:00)
+      workingHoursCount = endHour - startHour;
+    }
+    
+    return workingHoursCount;
   };
   
   // Find overlapping working hours across all timezones
@@ -292,6 +339,12 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
                 <div className="text-xs text-text-secondary dark:text-text-secondary-dark truncate">
                   {timezone.offset}
                 </div>
+                <div className="mt-1 inline-flex items-center bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 text-xs px-1.5 py-0.5 rounded">
+                  <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  {calculateWorkingHours(timezone)}h
+                </div>
               </div>
               <div className="flex flex-1 relative">
                 {/* Working hours background */}
@@ -304,13 +357,9 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
                       <div 
                         key={`bg-${timezone.identifier}-${hourIndex}`}
                         className={`h-full flex-1 ${
-                          isWorkingHour 
-                            ? isWeekendHour 
-                              ? 'bg-orange-100/50 dark:bg-orange-900/20' 
-                              : `bg-${timezone.color || 'primary'}/10 dark:bg-${timezone.color || 'primary-light'}/10`
-                            : isWeekendHour 
-                              ? 'bg-gray-100/50 dark:bg-gray-800/20' 
-                              : ''
+                          isWeekendHour 
+                            ? 'bg-gray-100/50 dark:bg-gray-800/20' 
+                            : ''
                         }`}
                       ></div>
                     );
@@ -344,7 +393,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
                       onMouseMove={() => handleMouseMove(hourIndex)}
                     >
                       {!isHovered && (
-                        <div className="text-xs opacity-60">
+                        <div className="text-xs opacity-80">
                           {renderClockIcon(hourIndex, timezone.identifier)}
                         </div>
                       )}
@@ -383,6 +432,14 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
                   const percentage = (data.count / timezones.length) * 100;
                   const intensity = Math.max(0.1, percentage / 100);
                   
+                  // Count how many timezones have this hour as a working hour
+                  const workingHoursCount = timezones.reduce((count, tz) => {
+                    return count + (isWithinWorkingHours(tz, index) ? 1 : 0);
+                  }, 0);
+                  
+                  // Use a special color when all overlaps are during working hours
+                  const isAllWorkingHours = data.count > 0 && workingHoursCount === data.count;
+                  
                   return (
                     <div 
                       key={`overlap-${index}`}
@@ -398,7 +455,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) 
                       onMouseMove={() => handleMouseMove(index)}
                     >
                       <div 
-                        className="h-4 bg-primary dark:bg-primary-light rounded relative" 
+                        className={`h-4 ${isAllWorkingHours ? 'bg-yellow-500' : 'bg-primary'} dark:${isAllWorkingHours ? 'bg-yellow-400' : 'bg-primary-light'} rounded relative`} 
                         style={{ opacity: intensity }}
                       >
                         {data.count > 0 && (
