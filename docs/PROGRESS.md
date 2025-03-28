@@ -112,6 +112,11 @@
     - Added proper data transformations between frontend and backend models
     - Settings changes take effect immediately across the application
     - Full database persistence replacing previous localStorage implementation
+- [x] Improved dark mode support:
+  - Fixed Pro upgrade modal to properly support dark mode
+  - Updated modal background colors and text contrast for better readability
+  - Improved hover states and accessibility for dark mode elements
+  - Ensured consistent styling with established design system
 
 ## In Progress
 - [ ] Daylight Saving Time awareness improvements
