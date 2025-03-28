@@ -38,6 +38,7 @@ MeetingTimezoneVisualizer/
 │   │       ├── TimezoneSearch.tsx # Timezone search and selection
 │   │       ├── TimezoneCard.tsx  # Individual timezone display
 │   │       ├── TimezoneTimeline.tsx # Timeline visualization
+│   │       ├── DatePicker.tsx    # Date selection component
 │   │       └── TimezoneManager.tsx # Overall timezone management
 │   ├── context/                  # React context providers
 │   │   └── AuthContext.tsx       # Authentication state management

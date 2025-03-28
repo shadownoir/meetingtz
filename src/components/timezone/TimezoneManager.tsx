@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import TimezoneSearch from './TimezoneSearch';
 import TimezoneCard from './TimezoneCard';
 import TimezoneTimeline from './TimezoneTimeline';
+import DatePicker from './DatePicker';
 import { useAuth } from '../../context/AuthContext';
 import { timezoneApi, Timezone, TimezoneConfig } from '../../services/api';
 
@@ -77,11 +78,6 @@ const TimezoneManager: React.FC = () => {
         ? { ...tz, workingHoursStart: start, workingHoursEnd: end } 
         : tz
     ));
-  };
-  
-  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newDate = DateTime.fromISO(e.target.value);
-    setSelectedDate(newDate);
   };
   
   const handleSaveConfig = async () => {
@@ -177,114 +173,125 @@ const TimezoneManager: React.FC = () => {
   const canSaveMore = isPro || savedConfigs.length < 3;
   
   return (
-    <div className="space-y-6">
-      <div className="bg-white p-6 rounded-lg shadow-md">
-        <h2 className="text-xl font-semibold mb-4">Timezone Selection</h2>
-        
+    <div>
+      <h2 className="text-2xl font-bold mb-4">Timezone Manager</h2>
+      
+      {/* Timezone Search */}
+      <div className="mb-6">
         <TimezoneSearch onSelect={handleAddTimezone} />
-        
-        {saveMessage && (
-          <div className={`mt-4 p-3 rounded ${saveMessage.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-            {saveMessage.text}
-          </div>
-        )}
       </div>
       
-      {selectedTimezones.length > 0 && (
-        <>
+      {/* Date Selector */}
+      <div className="mb-6">
+        <DatePicker 
+          selectedDate={selectedDate} 
+          onDateChange={setSelectedDate} 
+        />
+      </div>
+      
+      {/* Selected Timezones */}
+      {selectedTimezones.length > 0 ? (
+        <div className="mb-6">
+          <h3 className="text-xl font-semibold mb-3">Selected Timezones</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {selectedTimezones.map(timezone => (
-              <TimezoneCard 
+            {selectedTimezones.map((timezone, index) => (
+              <TimezoneCard
                 key={timezone.identifier}
                 timezone={timezone}
-                onRemove={handleRemoveTimezone}
-                onWorkingHoursChange={handleWorkingHoursChange}
+                onRemove={() => handleRemoveTimezone(timezone.identifier)}
+                onWorkingHoursChange={(start, end) => handleWorkingHoursChange(timezone.identifier, start, end)}
+                workingHoursStart={timezone.workingHoursStart}
+                workingHoursEnd={timezone.workingHoursEnd}
+                color={colorPalette[index % colorPalette.length]}
               />
             ))}
           </div>
-          
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-semibold">Date Selection</h2>
-              <input 
-                type="date" 
-                className="input-field py-1"
-                value={selectedDate.toFormat('yyyy-MM-dd')}
-                onChange={handleDateChange}
-              />
-            </div>
-          </div>
-          
-          <TimezoneTimeline timezones={selectedTimezones} date={selectedDate} />
-          
-          {/* Save Configuration Section */}
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4">Save Configuration</h2>
-            
-            {!canSaveMore && !isPro && (
-              <div className="mb-4 p-3 bg-yellow-100 text-yellow-800 rounded">
-                You've reached the limit of 3 saved configurations on the Basic plan.
-                <button className="ml-2 text-primary font-medium hover:underline">
-                  Upgrade to Pro
-                </button>
-              </div>
-            )}
-            
-            <div className="flex space-x-2">
-              <input 
-                type="text"
-                className="input-field flex-1"
-                placeholder="Configuration name"
-                value={configName}
-                onChange={(e) => setConfigName(e.target.value)}
-                disabled={!canSaveMore}
-              />
-              <button 
-                className="btn btn-primary"
-                onClick={handleSaveConfig}
-                disabled={isSaving || !canSaveMore}
-              >
-                {isSaving ? 'Saving...' : 'Save Configuration'}
-              </button>
-            </div>
-            
-            {isLoading ? (
-              <div className="mt-4 text-center py-4">
-                <p className="text-gray-500">Loading saved configurations...</p>
-              </div>
-            ) : savedConfigs.length > 0 ? (
-              <div className="mt-4">
-                <h3 className="font-medium mb-2">Saved Configurations</h3>
-                <ul className="space-y-2">
-                  {savedConfigs.map(config => (
-                    <li key={config._id} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                      <span className="font-medium">{config.name}</span>
-                      <div>
-                        <button 
-                          className="text-primary text-sm hover:underline mr-3"
-                          onClick={() => handleLoadConfig(config._id as string)}
-                        >
-                          Load
-                        </button>
-                        <button 
-                          className="text-gray-500 text-sm hover:text-red-500"
-                          onClick={() => handleDeleteConfig(config._id as string)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <div className="mt-4 text-center py-4 bg-gray-50 rounded">
-                <p className="text-gray-500">No saved configurations yet</p>
-              </div>
-            )}
-          </div>
-        </>
+        </div>
+      ) : (
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 mb-6 text-center">
+          <p className="text-gray-600">No timezones selected. Use the search box above to add timezones.</p>
+        </div>
       )}
+      
+      {/* Timeline View */}
+      {selectedTimezones.length > 0 && (
+        <div className="mb-6">
+          <TimezoneTimeline 
+            timezones={selectedTimezones.map((tz, index) => ({
+              ...tz,
+              color: colorPalette[index % colorPalette.length]
+            }))} 
+            date={selectedDate}
+          />
+        </div>
+      )}
+      
+      {/* Save Configuration */}
+      <div className="bg-white p-6 rounded-lg shadow-md">
+        <h2 className="text-xl font-semibold mb-4">Save Configuration</h2>
+        
+        {!canSaveMore && !isPro && (
+          <div className="mb-4 p-3 bg-yellow-100 text-yellow-800 rounded">
+            You've reached the limit of 3 saved configurations on the Basic plan.
+            <button className="ml-2 text-primary font-medium hover:underline">
+              Upgrade to Pro
+            </button>
+          </div>
+        )}
+        
+        <div className="flex space-x-2">
+          <input 
+            type="text"
+            className="input-field flex-1"
+            placeholder="Configuration name"
+            value={configName}
+            onChange={(e) => setConfigName(e.target.value)}
+            disabled={!canSaveMore}
+          />
+          <button 
+            className="btn btn-primary"
+            onClick={handleSaveConfig}
+            disabled={isSaving || !canSaveMore}
+          >
+            {isSaving ? 'Saving...' : 'Save Configuration'}
+          </button>
+        </div>
+        
+        {isLoading ? (
+          <div className="mt-4 text-center py-4">
+            <p className="text-gray-500">Loading saved configurations...</p>
+          </div>
+        ) : savedConfigs.length > 0 ? (
+          <div className="mt-4">
+            <h3 className="font-medium mb-2">Saved Configurations</h3>
+            <ul className="space-y-2">
+              {savedConfigs.map(config => (
+                <li key={config._id} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                  <span className="font-medium">{config.name}</span>
+                  <div>
+                    <button 
+                      className="text-primary text-sm hover:underline mr-3"
+                      onClick={() => handleLoadConfig(config._id as string)}
+                    >
+                      Load
+                    </button>
+                    <button 
+                      className="text-gray-500 text-sm hover:text-red-500"
+                      onClick={() => handleDeleteConfig(config._id as string)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div className="mt-4 text-center py-4 bg-gray-50 rounded">
+            <p className="text-gray-500">No saved configurations yet</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
