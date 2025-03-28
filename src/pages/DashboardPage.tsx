@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import TimezoneManager from '../components/timezone/TimezoneManager';
 
 interface UserWithMembership {
   id: string;
@@ -144,7 +145,12 @@ const DashboardPage: React.FC = () => {
             <div className="mt-8">
               <h4 className="font-semibold mb-4">Quick Actions</h4>
               <div className="flex flex-wrap gap-4">
-                <button className="btn btn-primary">New Timezone Set</button>
+                <button 
+                  className="btn btn-primary"
+                  onClick={() => setActiveTab('timezones')}
+                >
+                  New Timezone Set
+                </button>
                 <button className="btn bg-gray-200 text-gray-800 hover:bg-gray-300">View Tutorial</button>
               </div>
             </div>
@@ -207,65 +213,82 @@ const DashboardPage: React.FC = () => {
         {activeTab === 'timezones' && (
           <div>
             <h3 className="text-xl font-semibold mb-4">My Time Zones</h3>
-            <div className="bg-gray-50 border border-dashed border-gray-300 rounded-lg h-64 flex items-center justify-center p-6">
-              <div className="text-center">
-                <p className="text-gray-500 mb-4">You don't have any saved time zone configurations yet.</p>
-                <button className="btn btn-primary">Create Your First Set</button>
-              </div>
-            </div>
+            <TimezoneManager />
           </div>
         )}
         
         {activeTab === 'settings' && (
           <div>
-            <h3 className="text-xl font-semibold mb-4">Account Settings</h3>
+            <h3 className="text-xl font-semibold mb-4">Settings</h3>
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-                <div className="form-group">
-                  <label className="form-label">Name</label>
-                  <input type="text" className="input-field" value={user?.fullName || ''} readOnly />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Email</label>
-                  <input type="email" className="input-field" value={user?.email || ''} readOnly />
+              <div>
+                <h4 className="font-medium mb-2">Profile Information</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Full Name</label>
+                    <input 
+                      type="text" 
+                      className="input-field" 
+                      value={user?.fullName}
+                      disabled
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Email Address</label>
+                    <input 
+                      type="email" 
+                      className="input-field" 
+                      value={user?.email}
+                      disabled
+                    />
+                  </div>
                 </div>
               </div>
               
-              <div className="form-group">
-                <label className="form-label">Default Working Hours</label>
-                <div className="grid grid-cols-2 gap-4">
-                  <input type="time" className="input-field" defaultValue="09:00" />
-                  <input type="time" className="input-field" defaultValue="17:00" />
+              <div>
+                <h4 className="font-medium mb-2">Preferences</h4>
+                <div className="space-y-3">
+                  <div className="flex items-center">
+                    <input type="checkbox" id="pref-1" className="mr-2" />
+                    <label htmlFor="pref-1">
+                      Use 24-hour format (military time)
+                    </label>
+                  </div>
+                  <div className="flex items-center">
+                    <input type="checkbox" id="pref-2" className="mr-2" />
+                    <label htmlFor="pref-2">
+                      Auto-detect my timezone
+                    </label>
+                  </div>
                 </div>
               </div>
               
-              <div className="form-group">
-                <label className="form-label">Theme Preference</label>
-                <select className="input-field">
-                  <option>Light Mode</option>
-                  <option>Dark Mode</option>
-                  <option>System Default</option>
-                </select>
-              </div>
-              
-              {/* Membership section in settings */}
-              <div className="border-t pt-6">
-                <h4 className="text-lg font-semibold mb-4">Membership</h4>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <p className="font-medium">Current Plan: {isPro ? 'Pro' : 'Basic'}</p>
-                      {isPro && <p className="text-sm text-gray-600">Expires: {formatDate(userWithMembership?.membershipExpiryDate)}</p>}
+              <div>
+                <h4 className="font-medium mb-2">Membership</h4>
+                <div className="p-4 bg-gray-50 rounded-lg">
+                  <div className="font-medium">
+                    Current Plan: {isPro ? 'Pro' : 'Basic'}
+                  </div>
+                  {isPro ? (
+                    <div className="mt-2">
+                      <p className="text-sm text-gray-600 mb-2">
+                        Your Pro plan is active until {formatDate(userWithMembership?.membershipExpiryDate)}.
+                      </p>
+                      <button className="text-primary text-sm hover:underline">Manage Subscription</button>
                     </div>
-                    {!isPro && (
+                  ) : (
+                    <div className="mt-2">
+                      <p className="text-sm text-gray-600 mb-2">
+                        Upgrade to Pro for unlimited configurations and premium features.
+                      </p>
                       <button 
                         onClick={() => setShowUpgradeModal(true)}
-                        className="btn btn-primary"
+                        className="btn btn-sm btn-primary"
                       >
-                        Upgrade
+                        Upgrade to Pro
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -275,78 +298,72 @@ const DashboardPage: React.FC = () => {
       
       {/* Upgrade Modal */}
       {showUpgradeModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full">
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-4">
-                <h3 className="text-xl font-bold">Upgrade to Pro</h3>
-                <button 
-                  onClick={() => setShowUpgradeModal(false)}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full">
+            <div className="flex justify-between items-start mb-4">
+              <h3 className="text-xl font-semibold">Upgrade to Pro</h3>
+              <button 
+                onClick={() => setShowUpgradeModal(false)}
+                className="text-gray-400 hover:text-gray-500"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="space-y-4">
+              <p>
+                Upgrade to Pro for just $5/month to unlock premium features:
+              </p>
+              <ul className="space-y-2">
+                <li className="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
-                </button>
-              </div>
-              
-              <div className="mb-6">
-                <div className="text-center mb-4">
-                  <span className="text-3xl font-bold">$5</span>
-                  <span className="text-gray-600">/month</span>
-                </div>
-                
-                <ul className="space-y-2">
-                  <li className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Google Calendar integration</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Unlimited saved configurations</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Export to PDF, PNG, and CSV formats</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Team sharing features</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Recurring meeting analysis</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Priority support</span>
-                  </li>
-                </ul>
-              </div>
-              
-              <div className="text-center">
-                <p className="text-sm text-gray-600 mb-4">
-                  Payment system coming soon. This is a preview of the Pro upgrade process.
-                </p>
-                <button 
-                  onClick={() => setShowUpgradeModal(false)}
-                  className="btn btn-primary w-full"
-                >
-                  Upgrade to Pro
-                </button>
-              </div>
+                  Unlimited saved configurations
+                </li>
+                <li className="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  Google Calendar integration
+                </li>
+                <li className="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  Export options (PDF, PNG, CSV)
+                </li>
+                <li className="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  Team sharing capabilities
+                </li>
+                <li className="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  Priority support
+                </li>
+              </ul>
+            </div>
+            <div className="mt-6 flex space-x-3">
+              <button 
+                onClick={() => setShowUpgradeModal(false)}
+                className="flex-1 text-center py-2 bg-gray-200 hover:bg-gray-300 rounded"
+              >
+                Not Now
+              </button>
+              <button 
+                className="flex-1 text-center py-2 bg-blue-500 hover:bg-blue-600 text-white rounded"
+                onClick={() => {
+                  // Implement upgrade logic here
+                  setShowUpgradeModal(false);
+                }}
+              >
+                Upgrade Now
+              </button>
             </div>
           </div>
         </div>

@@ -8,23 +8,37 @@ MeetingTimezoneVisualizer/
 │   ├── PROJECT.md                # Project specification and requirements
 │   ├── PROGRESS.md               # Progress tracking
 │   ├── STRUCTURE.md              # Project structure documentation (this file)
-│   └── DESIGN.md                 # Design guidelines and decisions
+│   ├── DESIGN.md                 # Design guidelines and decisions
+│   └── INSTALLATION.md           # Installation and setup instructions
 │
 ├── server/                       # Backend server
-│   ├── data/                     # In-memory data storage
-│   │   └── users.js              # User data store
+│   ├── config/                   # Server configuration
+│   │   └── db.js                 # MongoDB connection setup
+│   ├── data/                     # Legacy data storage (deprecated)
+│   │   └── users.js              # Legacy user data store
 │   ├── middleware/               # Express middleware
 │   │   └── auth.js               # Authentication middleware
+│   ├── models/                   # MongoDB data models
+│   │   ├── User.js               # User model schema
+│   │   └── TimezoneConfig.js     # Timezone configuration schema
 │   ├── routes/                   # API endpoints
 │   │   ├── auth.js               # Authentication routes (register, login)
-│   │   └── user.js               # User-related routes
+│   │   ├── user.js               # User-related routes
+│   │   └── timezone.js           # Timezone configuration routes
+│   ├── .env                      # Server environment variables
+│   ├── .env.example              # Example environment variables
 │   ├── index.js                  # Main server file
 │   └── package.json              # Server dependencies
 │
 ├── src/                          # Frontend source code
 │   ├── components/               # Reusable UI components
 │   │   ├── Layout.tsx            # Main application layout
-│   │   └── ProtectedRoute.tsx    # Route guard for authenticated routes
+│   │   ├── ProtectedRoute.tsx    # Route guard for authenticated routes
+│   │   └── timezone/             # Timezone-specific components
+│   │       ├── TimezoneSearch.tsx # Timezone search and selection
+│   │       ├── TimezoneCard.tsx  # Individual timezone display
+│   │       ├── TimezoneTimeline.tsx # Timeline visualization
+│   │       └── TimezoneManager.tsx # Overall timezone management
 │   ├── context/                  # React context providers
 │   │   └── AuthContext.tsx       # Authentication state management
 │   ├── pages/                    # Application pages
@@ -57,21 +71,24 @@ MeetingTimezoneVisualizer/
 - **Styling**: Tailwind CSS
 - **Build Tool**: Vite
 - **State Management**: React Context API
-- **Date/Time**: Luxon library
+- **Date/Time**: Luxon library for timezone handling
 
 ### Backend
 - **Framework**: Express.js (Node.js)
 - **Authentication**: JWT (JSON Web Tokens)
 - **Password Hashing**: bcryptjs
-- **Database**: In-memory data store (for demonstration)
+- **Database**: MongoDB with Mongoose ORM
+- **Environment**: dotenv for configuration management
 
 ## Main Application Flow
 
 1. User visits the homepage
 2. User can register a new account or log in to an existing account
 3. After authentication, user is redirected to the dashboard
-4. Protected routes are only accessible to authenticated users
-5. Authentication state is managed via Context API and persisted in localStorage
+4. Dashboard provides access to timezone management functionality
+5. Protected routes are only accessible to authenticated users
+6. Authentication state is managed via Context API and persisted in localStorage
+7. User data and timezone configurations are stored in MongoDB
 
 ## API Endpoints
 
@@ -81,10 +98,26 @@ MeetingTimezoneVisualizer/
 
 ### User
 - `GET /api/user/profile` - Get the authenticated user's profile information
+- `PUT /api/user/profile` - Update user profile information
+- `POST /api/user/upgrade-to-pro` - Upgrade user to Pro membership plan
 
-## Future Structure Additions
-- Timezone selection and management components
-- Visualization components
-- Date selection utilities
-- Working hours customization
-- Saved configurations
+### Timezone
+- `GET /api/timezone` - Get all timezone configurations for the authenticated user
+- `GET /api/timezone/:id` - Get a specific timezone configuration by ID
+- `POST /api/timezone` - Create a new timezone configuration
+- `PUT /api/timezone/:id` - Update an existing timezone configuration
+- `DELETE /api/timezone/:id` - Delete a timezone configuration
+
+## Membership Model
+
+The application implements a two-tier membership model:
+
+### Basic (Free)
+- Core timezone visualization features
+- Limited to 3 saved timezone configurations
+
+### Pro ($5/month)
+- All basic features
+- Unlimited saved configurations
+- Access to premium features (export, sharing, etc.)
+- Future integration with Google Calendar

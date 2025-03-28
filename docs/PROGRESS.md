@@ -13,22 +13,26 @@
 - [x] Set up protected routes to restrict access to authenticated users
 - [x] Implemented conditional navigation based on authentication status
 - [x] Added proper error handling for authentication flows
+- [x] Integrated MongoDB database for user persistence
+- [x] Implemented membership model (Basic vs Pro)
+  - [x] Created account upgrade UI
+  - [x] Added feature-gating based on membership level
+  - [x] Added Pro badge for premium users
+- [x] Implemented timezone selection components
+- [x] Created visual timeline for timezone comparison
 
 ## In Progress
-- [ ] Implementing timezone selection and management
-- [ ] Creating visualization components for timezone comparison
+- [ ] Creating optimal meeting time calculation
 - [ ] Adding date selection functionality
-- [ ] Developing working hours customization
+- [ ] Implementing timezone configuration saving to MongoDB
+- [ ] Finalizing working hours customization
+- [ ] Testing membership limits (3 saved configurations for Basic users)
 
 ## Upcoming Tasks
 - [ ] Develop overlap detection for optimal meeting times
-- [ ] Add saved configurations functionality
 - [ ] Implement shareable links
-- [ ] Create export options for visualizations
+- [ ] Create export options for visualizations (PDF, PNG, CSV)
 - [ ] Integrate daylight saving time awareness
 - [ ] Add dark/light mode toggle
-- [ ] Implement membership model (Basic vs Pro)
-  - [ ] Create account upgrade UI
-  - [ ] Add feature-gating based on membership level
-  - [ ] Add Pro badge for premium users
-- [ ] Prepare for future payment system integration
+- [ ] Integrate Google Calendar for Pro users
+- [ ] Implement team sharing for Pro users

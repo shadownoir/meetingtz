@@ -48,6 +48,60 @@ The Meeting Time Zone Visualizer is a web application designed to solve the prob
 - **Recurring Meeting Analysis**: View how a recurring meeting time performs across different time zones over time
 - **Daylight Saving Time Awareness**: Account for DST transitions in relevant time zones
 
+### 6. User Management & Authentication
+- **User Registration**: Email and password-based account creation
+- **Secure Authentication**: JWT token-based authentication system
+- **Protected Routes**: Certain features accessible only to logged-in users
+- **Password Security**: Bcrypt hashing for secure password storage
+- **Persistent Sessions**: Maintain user state across browser sessions
+
+### 7. Membership Plans
+- **Basic Plan (Free)**:
+  - Core timezone visualization features
+  - Up to 3 saved timezone configurations
+  - Standard support
+- **Pro Plan ($5/month)**:
+  - Unlimited saved configurations
+  - Google Calendar integration
+  - Export options (PDF, PNG, CSV)
+  - Team sharing capabilities
+  - Priority support
+  - Recurring meeting analysis
+
+## Technical Stack
+
+### Frontend
+- **Framework**: React with TypeScript
+- **Routing**: React Router for navigation
+- **Styling**: Tailwind CSS for responsive design
+- **State Management**: React Context API
+- **DateTime Handling**: Luxon for timezone calculations
+- **Authentication**: JWT token-based authentication
+
+### Backend
+- **Server**: Node.js with Express
+- **Database**: MongoDB with Mongoose ORM
+- **Authentication**: JWT for secure user sessions
+- **Password Security**: bcryptjs for password hashing
+- **API**: RESTful API design pattern
+
+### Data Models
+- **User Model**:
+  - Basic user information (name, email)
+  - Hashed password
+  - Membership plan details (plan type, start/expiry dates)
+  - Account creation timestamp
+  
+- **TimezoneConfig Model**:
+  - Configuration name
+  - User reference (owner)
+  - Array of timezone settings
+    - Timezone identifier
+    - City/location name
+    - Working hours settings
+  - Default flag
+  - Creation and update timestamps
+
 ## Membership Model
 
 The Meeting Time Zone Visualizer offers two membership tiers:

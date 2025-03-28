@@ -1,8 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { v4 as uuidv4 } from 'uuid';
-import { users, MEMBERSHIP_PLANS } from '../data/users.js';
+import User from '../models/User.js';
 
 const router = express.Router();
 
@@ -20,7 +19,7 @@ router.post('/register', async (req, res) => {
     }
 
     // Check if user already exists
-    const userExists = users.find(user => user.email === email);
+    const userExists = await User.findOne({ email });
     
     if (userExists) {
       console.log('User already exists:', email);
@@ -32,21 +31,18 @@ router.post('/register', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     // Create new user
-    const newUser = {
-      id: uuidv4(),
+    const newUser = new User({
       fullName,
       email,
       password: hashedPassword,
-      createdAt: new Date().toISOString(),
-      // Add membership plan info - default to basic plan
-      membershipPlan: MEMBERSHIP_PLANS.BASIC,
-      membershipStartDate: new Date().toISOString(),
+      membershipPlan: 'basic',
+      membershipStartDate: new Date(),
       membershipExpiryDate: null // Null for basic plan as it doesn't expire
-    };
+    });
 
-    // Add user to our "database"
-    users.push(newUser);
-    console.log('User registered successfully:', newUser.id);
+    // Save user to database
+    await newUser.save();
+    console.log('User registered successfully:', newUser._id);
 
     // Create and assign a token
     if (!process.env.JWT_SECRET) {
@@ -55,17 +51,25 @@ router.post('/register', async (req, res) => {
     }
     
     const token = jwt.sign(
-      { id: newUser.id, email: newUser.email }, 
+      { id: newUser._id, email: newUser.email }, 
       process.env.JWT_SECRET,
       { expiresIn: '1d' }
     );
 
     // Return user data without password and token
-    const { password: _, ...userWithoutPassword } = newUser;
+    const userResponse = {
+      id: newUser._id,
+      fullName: newUser.fullName,
+      email: newUser.email,
+      membershipPlan: newUser.membershipPlan,
+      membershipStartDate: newUser.membershipStartDate,
+      membershipExpiryDate: newUser.membershipExpiryDate,
+      createdAt: newUser.createdAt
+    };
     
     res.status(201).json({
       message: 'User registered successfully',
-      user: userWithoutPassword,
+      user: userResponse,
       token
     });
 
@@ -89,7 +93,7 @@ router.post('/login', async (req, res) => {
     }
 
     // Find user
-    const user = users.find(user => user.email === email);
+    const user = await User.findOne({ email });
     
     if (!user) {
       console.log('User not found:', email);
@@ -97,7 +101,7 @@ router.post('/login', async (req, res) => {
     }
 
     // Check password
-    const validPassword = await bcrypt.compare(password, user.password);
+    const validPassword = await user.comparePassword(password);
     
     if (!validPassword) {
       console.log('Invalid password for user:', email);
@@ -106,19 +110,27 @@ router.post('/login', async (req, res) => {
 
     // Create and assign a token
     const token = jwt.sign(
-      { id: user.id, email: user.email }, 
+      { id: user._id, email: user.email }, 
       process.env.JWT_SECRET,
       { expiresIn: '1d' }
     );
 
-    console.log('User logged in successfully:', user.id);
+    console.log('User logged in successfully:', user._id);
 
     // Return user data without password and token
-    const { password: _, ...userWithoutPassword } = user;
+    const userResponse = {
+      id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      membershipPlan: user.membershipPlan,
+      membershipStartDate: user.membershipStartDate,
+      membershipExpiryDate: user.membershipExpiryDate,
+      createdAt: user.createdAt
+    };
     
     res.status(200).json({
       message: 'Login successful',
-      user: userWithoutPassword,
+      user: userResponse,
       token
     });
 
