@@ -138,6 +138,9 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   const [alertMessage, setAlertMessage] = useState('');
   const [alertType, setAlertType] = useState<'warning' | 'error' | 'info'>('warning');
   
+  // Confirmation dialog for clearing all meetings
+  const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
+  
   // Meeting colors
   const meetingColors = [
     'bg-blue-500',
@@ -485,7 +488,24 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
       setError('Failed to delete meeting. Please try again.');
     }
   };
-
+  
+  // Clear all meetings with confirmation
+  const showClearAllMeetingsConfirmation = () => {
+    setShowClearAllConfirm(true);
+  };
+  
+  // Execute clear all meetings
+  const clearAllMeetings = () => {
+    console.log('Clearing all meetings');
+    setMeetings([]);
+    
+    if (onMeetingsChange) {
+      onMeetingsChange([]);
+    }
+    
+    setShowClearAllConfirm(false);
+  };
+  
   // Add mouse up event listener to document
   useEffect(() => {
     const handleGlobalMouseUp = () => {
@@ -644,8 +664,24 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   }
   
   return (
-    <div className="bg-card dark:bg-card-dark p-6 rounded-card shadow-card border border-border/30 dark:border-border-dark">
-      <h2 className="text-xl font-display font-semibold tracking-tight text-text-primary dark:text-text-primary-dark mb-5">Time Zone Comparison</h2>
+    <div className="bg-card dark:bg-card-dark p-4 rounded-lg border border-border dark:border-border-dark overflow-hidden mb-4">
+      <div className="mb-4 flex flex-wrap justify-between items-center">
+        <h3 className="text-lg font-medium text-text-primary dark:text-text-primary-dark">
+          Timezone Comparison
+        </h3>
+        
+        {meetings.length > 0 && (
+          <button
+            onClick={showClearAllMeetingsConfirmation}
+            className="px-3 py-1 bg-error/10 hover:bg-error/20 text-error dark:text-error-dark rounded-md border border-error/20 dark:border-error-dark/20 text-sm transition-colors flex items-center"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+            </svg>
+            Clear All Meetings
+          </button>
+        )}
+      </div>
       
       {/* Status messages */}
       {error && (
@@ -1203,6 +1239,34 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
           type={alertType}
           onClose={() => setShowAlert(false)}
         />
+      )}
+      
+      {/* Clear All Meetings Confirmation */}
+      {showClearAllConfirm && (
+        <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50">
+          <div className="bg-card dark:bg-card-dark p-6 rounded-lg shadow-lg max-w-md w-full border border-border dark:border-border-dark">
+            <h3 className="text-lg font-medium text-text-primary dark:text-text-primary-dark mb-2">
+              Clear All Meetings
+            </h3>
+            <p className="mb-6 text-text-secondary dark:text-text-secondary-dark">
+              Are you sure you want to clear all meetings? This action cannot be undone.
+            </p>
+            <div className="flex justify-end space-x-2">
+              <button
+                onClick={() => setShowClearAllConfirm(false)}
+                className="px-3 py-2 border border-border dark:border-border-dark rounded-md text-text-secondary dark:text-text-secondary-dark hover:bg-background dark:hover:bg-background-dark transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={clearAllMeetings}
+                className="px-3 py-2 bg-error dark:bg-error-dark text-white rounded-md hover:bg-error/90 dark:hover:bg-error-dark/90 transition-colors"
+              >
+                Clear All
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

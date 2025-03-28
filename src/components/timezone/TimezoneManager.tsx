@@ -36,6 +36,7 @@ const TimezoneManager: React.FC = () => {
   const [configToDelete, setConfigToDelete] = useState<string | null>(null);
   const [saveConfirmOpen, setSaveConfirmOpen] = useState(false);
   const [configToSave, setConfigToSave] = useState<string | null>(null);
+  const [clearAllConfirmOpen, setClearAllConfirmOpen] = useState(false);
   
   // Get the time format from settings
   const timeFormat = settings?.timeFormat || '24h';
@@ -441,7 +442,7 @@ const TimezoneManager: React.FC = () => {
               startDateTime: startDateTime.toISO(),
               endDateTime: endDateTime.toISO(),
               color: tailwindToHex(meeting.color),
-              timezoneConfig: configId
+              timezoneConfig: configId // Use the new configuration ID
             });
           } else if (isExistingInDb) {
             // This is an existing meeting that needs to be updated
@@ -479,6 +480,27 @@ const TimezoneManager: React.FC = () => {
     }
   };
   
+  // Handle clearing all timezones
+  const handleClearAllTimezones = () => {
+    setSelectedTimezones([]);
+    setSaveMessage({
+      text: 'All timezones cleared',
+      type: 'success'
+    });
+    setTimeout(() => setSaveMessage(null), 3000);
+  };
+
+  // Open confirmation dialog for clearing all timezones
+  const confirmClearAllTimezones = () => {
+    setClearAllConfirmOpen(true);
+  };
+
+  // Execute clear all timezones after confirmation
+  const executeClearAllTimezones = () => {
+    handleClearAllTimezones();
+    setClearAllConfirmOpen(false);
+  };
+
   const handleLoadConfig = async (configId: string) => {
     try {
       const response = await timezoneApi.getConfiguration(configId);
@@ -731,7 +753,18 @@ const TimezoneManager: React.FC = () => {
       {/* Selected Timezones */}
       {selectedTimezones.length > 0 ? (
         <div className="mb-6">
-          <h3 className="text-xl font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Selected Timezones</h3>
+          <div className="flex justify-between items-center mb-3">
+            <h3 className="text-xl font-semibold text-text-primary dark:text-text-primary-dark">Selected Timezones</h3>
+            <button 
+              onClick={confirmClearAllTimezones}
+              className="px-3 py-1 bg-error/10 hover:bg-error/20 text-error dark:text-error-dark rounded-md border border-error/20 dark:border-error-dark/20 text-sm transition-colors flex items-center"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+              Clear All
+            </button>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {selectedTimezones.map((tz, index) => {
               // Assign color to timezone object to match the interface
@@ -946,6 +979,18 @@ const TimezoneManager: React.FC = () => {
         confirmText="Yes, Save Changes"
         cancelText="Cancel"
         type="warning"
+      />
+      
+      {/* Clear All Timezones Confirmation Dialog */}
+      <ConfirmationDialog
+        isOpen={clearAllConfirmOpen}
+        onClose={() => setClearAllConfirmOpen(false)}
+        onConfirm={executeClearAllTimezones}
+        title="Clear All Timezones"
+        message="Are you sure you want to remove all timezones from your dashboard? This action cannot be undone and will not affect your saved configurations."
+        confirmText="Yes, Clear All"
+        cancelText="Cancel"
+        type="danger"
       />
     </div>
   );
