@@ -143,3 +143,18 @@ export const userSettingsApi = {
     });
   }
 };
+
+// Dashboard statistics API calls
+export interface DashboardStats {
+  savedTimezoneSetCount: number;
+  recentSessionsCount: number;
+  activeFavoritesCount: number;
+  lastActiveDate?: string;
+}
+
+export const dashboardApi = {
+  // Get dashboard statistics
+  getStats: () => {
+    return fetchWithAuth('/dashboard/stats');
+  }
+};

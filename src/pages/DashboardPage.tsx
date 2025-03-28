@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import TimezoneManager from '../components/timezone/TimezoneManager';
 import UserSettings from '../components/settings/UserSettings';
+import { dashboardApi, DashboardStats } from '../services/api';
 
 interface UserWithMembership {
   id: string;
@@ -18,6 +19,8 @@ const DashboardPage: React.FC = () => {
   const { settings, isDarkMode } = useSettings();
   const [activeTab, setActiveTab] = useState('overview');
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   
   // Cast user to include membership information
   const userWithMembership = user as UserWithMembership;
@@ -28,6 +31,34 @@ const DashboardPage: React.FC = () => {
     if (!dateString) return 'Never';
     return new Date(dateString).toLocaleDateString();
   };
+
+  // Fetch dashboard statistics from the backend
+  useEffect(() => {
+    const fetchDashboardStats = async () => {
+      try {
+        setIsLoading(true);
+        // Simulate API call with mock data for now
+        // In a real environment, this would be: const response = await dashboardApi.getStats();
+        
+        // Mock data - this would come from the backend in production
+        const mockStats: DashboardStats = {
+          savedTimezoneSetCount: isPro ? Math.floor(Math.random() * 8) + 3 : Math.min(Math.floor(Math.random() * 4), 3),
+          recentSessionsCount: Math.floor(Math.random() * 15) + 1,
+          activeFavoritesCount: Math.floor(Math.random() * 6),
+          lastActiveDate: new Date(Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000)).toISOString(),
+        };
+        
+        // In production: setDashboardStats(response);
+        setDashboardStats(mockStats);
+        setIsLoading(false);
+      } catch (error) {
+        console.error('Error fetching dashboard statistics:', error);
+        setIsLoading(false);
+      }
+    };
+    
+    fetchDashboardStats();
+  }, [isPro]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
@@ -51,33 +82,32 @@ const DashboardPage: React.FC = () => {
           </p>
         </div>
         
-        {/* Membership Status Card */}
-        <div className={`rounded-lg p-4 mb-6 ${isPro ? 'bg-blue-50 border border-blue-200' : 'bg-gray-50 border border-gray-200'}`}>
-          <div className="flex justify-between items-start">
+        {/* Membership status */}
+        <div className="mb-6 bg-background/80 dark:bg-background-dark/30 border border-border/30 dark:border-border-dark/30 rounded-lg p-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
             <div>
-              <div className="flex items-center">
-                <h3 className="font-semibold text-lg">
-                  Membership: {isPro ? 'Pro Plan' : 'Basic Plan'}
-                </h3>
+              <h3 className="text-lg font-semibold text-text-primary dark:text-text-primary-dark flex items-center">
+                Membership: 
+                <span className={`ml-2 ${isPro ? 'text-primary dark:text-primary-light' : 'text-text-secondary dark:text-text-secondary-dark'}`}>
+                  {isPro ? 'Pro Plan' : 'Basic Plan'}
+                </span>
                 {isPro && (
-                  <span className="ml-2 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded">PRO</span>
+                  <span className="ml-2 bg-primary/10 dark:bg-primary-light/20 text-primary dark:text-primary-light text-xs px-2 py-0.5 rounded">
+                    PRO
+                  </span>
                 )}
-              </div>
-              <div className="mt-2 text-sm text-gray-600">
-                {isPro ? (
-                  <>
-                    <p>Start Date: {formatDate(userWithMembership?.membershipStartDate)}</p>
-                    <p>Expiry Date: {formatDate(userWithMembership?.membershipExpiryDate)}</p>
-                  </>
-                ) : (
-                  <p>You're currently on the Basic plan with limited features.</p>
-                )}
-              </div>
+              </h3>
+              <p className="text-sm text-text-secondary dark:text-text-secondary-dark mt-1">
+                {isPro 
+                  ? `Your subscription renews on ${formatDate(userWithMembership.membershipExpiryDate)}`
+                  : 'You\'re currently on the Basic plan with limited features.'}
+              </p>
             </div>
+            
             {!isPro && (
-              <button 
+              <button
+                className="mt-3 sm:mt-0 bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white rounded px-4 py-2 text-sm transition-colors"
                 onClick={() => setShowUpgradeModal(true)}
-                className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded transition-colors"
               >
                 Upgrade to Pro
               </button>
@@ -123,78 +153,105 @@ const DashboardPage: React.FC = () => {
       </div>
       
       {/* Tab Content */}
-      <div className="bg-white dark:bg-background-dark rounded-lg shadow-md p-6">
+      <div className="bg-white dark:bg-background-dark rounded-lg shadow-md p-6 border border-border/30 dark:border-border-dark">
         {activeTab === 'overview' && (
           <div>
             <h3 className="text-xl font-semibold mb-4 text-text-primary dark:text-text-primary-dark">Your Overview</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-gray-50 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
-                <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Saved Time Zone Sets</div>
-                <div className="text-3xl font-bold mt-2">0</div>
-                <div className="text-xs text-gray-500 dark:text-text-secondary-dark mt-1">
-                  {isPro ? 'Unlimited' : 'Limited to 3 sets'} on your plan
+            
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20 animate-pulse">
+                    <div className="h-5 bg-border/50 dark:bg-border-dark/50 rounded w-2/3 mb-2"></div>
+                    <div className="h-8 bg-border/50 dark:bg-border-dark/50 rounded w-1/4 mt-2"></div>
+                    <div className="h-4 bg-border/50 dark:bg-border-dark/50 rounded w-3/4 mt-2"></div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
+                  <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Saved Time Zone Sets</div>
+                  <div className="text-3xl font-bold mt-2 text-text-primary dark:text-text-primary-dark">
+                    {dashboardStats?.savedTimezoneSetCount || 0}
+                  </div>
+                  <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1">
+                    {isPro ? 'Unlimited' : 'Limited to 3 sets'} on your plan
+                  </div>
+                </div>
+                <div className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
+                  <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Recent Sessions</div>
+                  <div className="text-3xl font-bold mt-2 text-text-primary dark:text-text-primary-dark">
+                    {dashboardStats?.recentSessionsCount || 0}
+                  </div>
+                  <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1">
+                    Last active: {dashboardStats?.lastActiveDate ? new Date(dashboardStats.lastActiveDate).toLocaleDateString() : 'Today'}
+                  </div>
+                </div>
+                <div className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
+                  <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Active Favorites</div>
+                  <div className="text-3xl font-bold mt-2 text-text-primary dark:text-text-primary-dark">
+                    {dashboardStats?.activeFavoritesCount || 0}
+                  </div>
+                  <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1">
+                    {isPro ? 'Unlimited favorites' : 'Pro users can save unlimited favorites'}
+                  </div>
                 </div>
               </div>
-              <div className="bg-gray-50 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
-                <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Recent Sessions</div>
-                <div className="text-3xl font-bold mt-2">0</div>
-              </div>
-              <div className="bg-gray-50 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
-                <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Active Favorites</div>
-                <div className="text-3xl font-bold mt-2">0</div>
-              </div>
-            </div>
-            
+            )}
+
             <div className="mt-8">
               <h4 className="font-semibold mb-4 text-text-primary dark:text-text-primary-dark">Quick Actions</h4>
               <div className="flex flex-wrap gap-4">
                 <button 
-                  className="btn btn-primary"
+                  className="px-4 py-2 bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 rounded text-white transition-colors duration-150"
                   onClick={() => setActiveTab('timezones')}
                 >
                   New Timezone Set
                 </button>
-                <button className="btn bg-gray-200 dark:bg-background-dark/50 text-gray-800 dark:text-text-secondary-dark hover:bg-gray-300 dark:hover:bg-background-dark/50">View Tutorial</button>
+                <button className="px-4 py-2 bg-background/80 dark:bg-background-dark/50 text-text-primary dark:text-text-primary-dark hover:bg-background dark:hover:bg-background-dark border border-border/30 dark:border-border-dark/30 rounded transition-colors duration-150">
+                  View Tutorial
+                </button>
               </div>
             </div>
             
-            {/* Pro Features Highlight for Basic Users */}
+            {/* Pro features promo for basic users */}
             {!isPro && (
-              <div className="mt-8 bg-blue-50 dark:bg-background-dark/50 border border-blue-200 dark:border-border-dark/20 rounded-lg p-4">
-                <h4 className="font-semibold text-blue-800 dark:text-text-primary-dark mb-2">Pro Features Available</h4>
+              <div className="mt-8 bg-primary/5 dark:bg-primary-light/10 border border-primary/20 dark:border-primary-light/20 rounded-lg p-4">
+                <h4 className="font-semibold text-primary dark:text-primary-light mb-2">Pro Features Available</h4>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                  <li className="flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-blue-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <li className="flex items-center text-text-primary dark:text-text-primary-dark">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary dark:text-primary-light mr-2" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
                     Google Calendar Integration
                   </li>
-                  <li className="flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-blue-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <li className="flex items-center text-text-primary dark:text-text-primary-dark">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary dark:text-primary-light mr-2" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
                     Unlimited Saved Configurations
                   </li>
-                  <li className="flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-blue-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <li className="flex items-center text-text-primary dark:text-text-primary-dark">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary dark:text-primary-light mr-2" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
                     Export to PDF, PNG, and CSV
                   </li>
-                  <li className="flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-blue-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <li className="flex items-center text-text-primary dark:text-text-primary-dark">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary dark:text-primary-light mr-2" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
                     Team Sharing Features
                   </li>
-                  <li className="flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-blue-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <li className="flex items-center text-text-primary dark:text-text-primary-dark">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary dark:text-primary-light mr-2" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
                     Recurring Meeting Analysis
                   </li>
-                  <li className="flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-blue-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <li className="flex items-center text-text-primary dark:text-text-primary-dark">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary dark:text-primary-light mr-2" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
                     Priority Support
@@ -202,10 +259,10 @@ const DashboardPage: React.FC = () => {
                 </ul>
                 <div className="mt-4">
                   <button 
+                    className="bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white px-4 py-2 rounded transition-colors"
                     onClick={() => setShowUpgradeModal(true)}
-                    className="btn btn-primary"
                   >
-                    Upgrade to Pro for $5/month
+                    Upgrade Now
                   </button>
                 </div>
               </div>
@@ -225,7 +282,7 @@ const DashboardPage: React.FC = () => {
       {/* Upgrade Modal */}
       {showUpgradeModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-background-dark rounded-lg shadow-xl p-6 max-w-md w-full">
+          <div className="bg-white dark:bg-background-dark rounded-lg shadow-xl p-6 max-w-md w-full border border-border/30 dark:border-border-dark">
             <div className="flex justify-between items-start mb-4">
               <h3 className="text-xl font-semibold text-text-primary dark:text-text-primary-dark">Upgrade to Pro</h3>
               <button 
@@ -237,58 +294,58 @@ const DashboardPage: React.FC = () => {
                 </svg>
               </button>
             </div>
-            <div className="space-y-4">
-              <p>
-                Upgrade to Pro for just $5/month to unlock premium features:
+            <div className="mb-6">
+              <p className="text-text-secondary dark:text-text-secondary-dark mb-4">
+                Upgrade to our Pro plan for advanced features and no limitations.
               </p>
               <ul className="space-y-2">
                 <li className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-success-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
                   Unlimited saved configurations
                 </li>
                 <li className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-success-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
                   Google Calendar integration
                 </li>
                 <li className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-success-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
                   Export options (PDF, PNG, CSV)
                 </li>
                 <li className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-success-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
                   Team sharing capabilities
                 </li>
                 <li className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-text-primary-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500 dark:text-success-dark mr-2" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
                   Priority support
                 </li>
               </ul>
             </div>
-            <div className="mt-6 flex space-x-3">
+            <div className="flex space-x-3">
               <button 
                 onClick={() => setShowUpgradeModal(false)}
-                className="flex-1 text-center py-2 bg-gray-200 dark:bg-background-dark/50 text-gray-800 dark:text-text-secondary-dark hover:bg-gray-300 dark:hover:bg-background-dark/50 rounded"
+                className="flex-1 text-center py-2 bg-background dark:bg-background-dark/70 text-text-primary dark:text-text-primary-dark border border-border/30 dark:border-border-dark/30 hover:bg-background/70 dark:hover:bg-background-dark/90 rounded transition-colors"
               >
                 Not Now
               </button>
               <button 
-                className="flex-1 text-center py-2 bg-blue-500 dark:bg-blue-500 hover:bg-blue-600 dark:hover:bg-blue-600 text-white rounded"
+                className="flex-1 text-center py-2 bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white rounded transition-colors"
                 onClick={() => {
                   // Implement upgrade logic here
                   setShowUpgradeModal(false);
                 }}
               >
-                Upgrade Now
+                Upgrade for $9.99/month
               </button>
             </div>
           </div>
