@@ -97,6 +97,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState<number | null>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
+  const [currentTime, setCurrentTime] = useState<DateTime>(DateTime.now());
   
   // Get the time format from settings
   const timeFormat = settings?.timeFormat || '24h';
@@ -627,6 +628,32 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   // The primary suggested meeting time (best of the suggested times)
   const bestMeetingTime = suggestedMeetingTimes.length > 0 ? suggestedMeetingTimes[0] : null;
   
+  // Update current time every minute
+  useEffect(() => {
+    // Set initial current time
+    setCurrentTime(DateTime.now());
+    
+    // Update current time every minute
+    const interval = setInterval(() => {
+      setCurrentTime(DateTime.now());
+    }, 60000); // Update every minute
+    
+    return () => clearInterval(interval);
+  }, []);
+  
+  // Calculate current time position for a timeline (as percentage)
+  const getCurrentTimePosition = (timezone: string): number => {
+    // Get the current time in the specified timezone
+    const timeInTimezone = currentTime.setZone(timezone);
+    
+    // Calculate the position based on hour and minutes
+    const hour = timeInTimezone.hour;
+    const minute = timeInTimezone.minute;
+    
+    // Position as percentage (hour + minute percentage)
+    return (hour + minute / 60) * (100 / 24);
+  };
+
   // If no timezones are provided, show a message
   if (timezones.length === 0) {
     return (
@@ -808,6 +835,18 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                   })}
                 </div>
                 
+                {/* Current time indicator */}
+                <div 
+                  className="absolute top-0 bottom-0 w-[2px] bg-rose-500 dark:bg-rose-400 z-30 pointer-events-none"
+                  style={{ 
+                    left: `${getCurrentTimePosition(timezone.identifier)}%`,
+                    boxShadow: '0 0 4px rgba(244, 63, 94, 0.6)'
+                  }}
+                >
+                  {/* Top indicator */}
+                  <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-rose-500 dark:bg-rose-400 rounded-full shadow-md"></div>
+                </div>
+                
                 {/* Meetings rendered on top of the background */}
                 <div className="absolute inset-0 flex flex-col">
                   {/* Group meetings by rows to handle overlapping */}
@@ -983,7 +1022,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                           <span className={`absolute inset-0 flex items-center justify-center text-xs font-medium ${
                             opacity > 0.6 ? 'text-white dark:text-white' : 'text-primary dark:text-primary-light'
                           }`}>
-                            {data.count}
+                            {data.count === timezones.length ? 'All' : data.count}
                           </span>
                         )}
                       </div>
@@ -1017,11 +1056,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                 .hour - 1; // -1 to make it inclusive again
               
               const startTime = timeFormat === '12h'
-                ? DateTime.fromObject({ hour: localStartHour }).toFormat('h:mm a')
+                ? localStartHour === 0 ? '12a' : localStartHour > 12 ? `${localStartHour - 12}p` : localStartHour === 12 ? '12p' : `${localStartHour}a`
                 : `${localStartHour.toString().padStart(2, '0')}:00`;
               
               const endTime = timeFormat === '12h'
-                ? DateTime.fromObject({ hour: localEndHour + 1 }).toFormat('h:mm a')
+                ? localEndHour === 0 ? '12a' : localEndHour > 12 ? `${localEndHour - 12}p` : localEndHour === 12 ? '12p' : `${localEndHour}a`
                 : `${(localEndHour + 1).toString().padStart(2, '0')}:00`;
               
               return (
@@ -1116,7 +1155,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
               <div className="text-sm text-text-secondary dark:text-text-secondary-dark mb-2">
                 Time Range
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {timezones.map(timezone => {
                   // Get the start and end hours based on whether we're editing or creating
                   const startHour = isEditingMeeting && selectedMeeting 
@@ -1139,11 +1178,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                     .hour;
                   
                   const startTime = timeFormat === '12h'
-                    ? DateTime.fromObject({ hour: localStartHour }).toFormat('h:mm a')
+                    ? localStartHour === 0 ? '12a' : localStartHour > 12 ? `${localStartHour - 12}p` : localStartHour === 12 ? '12p' : `${localStartHour}a`
                     : `${localStartHour.toString().padStart(2, '0')}:00`;
                   
                   const endTime = timeFormat === '12h'
-                    ? DateTime.fromObject({ hour: localEndHour + 1 }).toFormat('h:mm a')
+                    ? localEndHour === 0 ? '12a' : localEndHour > 12 ? `${localEndHour - 12}p` : localEndHour === 12 ? '12p' : `${localEndHour}a`
                     : `${(localEndHour + 1).toString().padStart(2, '0')}:00`;
                   
                   return (
@@ -1225,11 +1264,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                     .hour;
                   
                   const startTime = timeFormat === '12h'
-                    ? DateTime.fromObject({ hour: localStartHour }).toFormat('h:mm a')
+                    ? localStartHour === 0 ? '12a' : localStartHour > 12 ? `${localStartHour - 12}p` : localStartHour === 12 ? '12p' : `${localStartHour}a`
                     : `${localStartHour.toString().padStart(2, '0')}:00`;
                   
                   const endTime = timeFormat === '12h'
-                    ? DateTime.fromObject({ hour: localEndHour + 1 }).toFormat('h:mm a')
+                    ? localEndHour === 0 ? '12a' : localEndHour > 12 ? `${localEndHour - 12}p` : localEndHour === 12 ? '12p' : `${localEndHour}a`
                     : `${(localEndHour + 1).toString().padStart(2, '0')}:00`;
                   
                   return (
