@@ -125,20 +125,42 @@ const TimezoneManager: React.FC = () => {
   
   // Update working hours for a timezone
   const handleWorkingHoursChange = (identifier: string, start: string, end: string) => {
+    console.log(`TimezoneManager: Updating working hours for ${identifier}`);
+    console.log(`TimezoneManager: - Start time: ${start}`);
+    console.log(`TimezoneManager: - End time: ${end}`);
+    
     // Ensure time strings are properly formatted
     const formattedStart = formatTimeString(start);
     const formattedEnd = formatTimeString(end);
     
-    setSelectedTimezones(selectedTimezones.map(tz => {
+    console.log(`TimezoneManager: Formatted values - Start: ${formattedStart}, End: ${formattedEnd}`);
+    
+    // Create a new array with the updated timezone to ensure proper state update
+    const updatedTimezones = selectedTimezones.map(tz => {
       if (tz.identifier === identifier) {
-        return {
+        console.log(`TimezoneManager: Found timezone to update: ${tz.name} (${tz.identifier})`);
+        console.log(`TimezoneManager: Current working hours: ${tz.workingHoursStart}-${tz.workingHoursEnd}`);
+        console.log(`TimezoneManager: New working hours: ${formattedStart}-${formattedEnd}`);
+        
+        // Explicitly assign to make sure the right values go to the right fields
+        const updatedTimezone = {
           ...tz,
-          workingHoursStart: formattedStart,
-          workingHoursEnd: formattedEnd
+          workingHoursStart: formattedStart, // Start time
+          workingHoursEnd: formattedEnd      // End time
         };
+        
+        return updatedTimezone;
       }
       return tz;
-    }));
+    });
+    
+    // Update the state with the new array
+    setSelectedTimezones(updatedTimezones);
+    
+    // If a config is selected for update, mark it as modified
+    if (selectedConfigToUpdate) {
+      console.log(`TimezoneManager: Marking config ${selectedConfigToUpdate} as modified`);
+    }
   };
   
   const handleSaveConfig = async () => {
@@ -168,19 +190,36 @@ const TimezoneManager: React.FC = () => {
     }
     
     setIsSaving(true);
+    console.log(`Creating new configuration "${configName}" with ${selectedTimezones.length} timezones`);
     
     try {
       // Make default if it's the first one
       const isFirstConfig = savedConfigs.length === 0;
       
+      // Process timezones to ensure working hours are properly formatted
+      const processedTimezones = selectedTimezones.map(tz => {
+        // Log the data being saved for each timezone
+        console.log(`Saving timezone ${tz.name} (${tz.identifier}):`);
+        console.log(`- Current working hours - Start: ${tz.workingHoursStart}, End: ${tz.workingHoursEnd}`);
+        
+        // Format the values
+        const formattedStart = formatTimeString(tz.workingHoursStart);
+        const formattedEnd = formatTimeString(tz.workingHoursEnd);
+        
+        console.log(`- Formatted working hours - Start: ${formattedStart}, End: ${formattedEnd}`);
+        
+        // Create new object with explicit property assignments
+        return {
+          ...tz,
+          // Ensure working hours are properly formatted
+          workingHoursStart: formattedStart, // Start time 
+          workingHoursEnd: formattedEnd      // End time
+        };
+      });
+      
       const newConfig: Omit<TimezoneConfig, '_id' | 'user' | 'createdAt' | 'updatedAt'> = {
         name: configName,
-        timezones: selectedTimezones.map(tz => ({
-          ...tz,
-          // Ensure working hours are properly formatted before saving
-          workingHoursStart: formatTimeString(tz.workingHoursStart),
-          workingHoursEnd: formatTimeString(tz.workingHoursEnd)
-        })),
+        timezones: processedTimezones,
         isDefault: isFirstConfig
       };
       
@@ -216,6 +255,7 @@ const TimezoneManager: React.FC = () => {
     }
     
     setIsSaving(true);
+    console.log(`Updating configuration ${configId} with ${selectedTimezones.length} timezones`);
     
     try {
       const config = savedConfigs.find(c => c._id === configId);
@@ -223,20 +263,28 @@ const TimezoneManager: React.FC = () => {
         throw new Error('Configuration not found');
       }
       
-      const updatedConfig: Partial<TimezoneConfig> = {
-        timezones: selectedTimezones.map(tz => ({
+      // Create a deep copy of the timezones and ensure all working hours are properly formatted
+      const processedTimezones = selectedTimezones.map(tz => {
+        // Log the data being saved for each timezone
+        console.log(`Saving timezone ${tz.name}: Working hours ${tz.workingHoursStart}-${tz.workingHoursEnd}`);
+        
+        return {
           ...tz,
           // Ensure working hours are properly formatted before updating
           workingHoursStart: formatTimeString(tz.workingHoursStart),
           workingHoursEnd: formatTimeString(tz.workingHoursEnd)
-        }))
+        };
+      });
+      
+      const updatedConfig: Partial<TimezoneConfig> = {
+        timezones: processedTimezones
       };
       
       await timezoneApi.updateConfiguration(configId, updatedConfig);
       
-      // Update local state
+      // Update local state with the properly formatted data
       setSavedConfigs(savedConfigs.map(c => 
-        c._id === configId ? { ...c, timezones: selectedTimezones } : c
+        c._id === configId ? { ...c, timezones: processedTimezones } : c
       ));
       
       setIsSaving(false);
@@ -507,18 +555,23 @@ const TimezoneManager: React.FC = () => {
         <div className="mb-6">
           <h3 className="text-xl font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Selected Timezones</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {selectedTimezones.map((tz, index) => (
-              <TimezoneCard
-                key={tz.identifier}
-                timezone={tz}
-                onRemove={() => handleRemoveTimezone(tz.identifier)}
-                onWorkingHoursChange={(start, end) => handleWorkingHoursChange(tz.identifier, start, end)}
-                workingHoursStart={tz.workingHoursStart}
-                workingHoursEnd={tz.workingHoursEnd}
-                color={colorPalette[index % colorPalette.length]}
-                timeFormat={timeFormat}
-              />
-            ))}
+            {selectedTimezones.map((tz, index) => {
+              // Assign color to timezone object to match the interface
+              const tzWithColor = {
+                ...tz,
+                color: colorPalette[index % colorPalette.length]
+              };
+              
+              return (
+                <TimezoneCard
+                  key={tzWithColor.identifier}
+                  timezone={tzWithColor}
+                  onRemove={() => handleRemoveTimezone(tzWithColor.identifier)}
+                  onWorkingHoursChange={(start, end) => handleWorkingHoursChange(tzWithColor.identifier, start, end)}
+                  timeFormat={timeFormat}
+                />
+              );
+            })}
           </div>
         </div>
       ) : (

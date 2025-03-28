@@ -112,6 +112,16 @@
     - Added proper data transformations between frontend and backend models
     - Settings changes take effect immediately across the application
     - Full database persistence replacing previous localStorage implementation
+- [x] Fixed working hours formatting and persistence:
+  - Enhanced client-side validation to ensure proper time format
+  - Added server-side validation to prevent invalid data storage
+  - Fixed issue with incorrect time display in timezone cards
+- [x] Implemented timezone perspective switching:
+  - Added ability to view timeline from different timezone perspectives
+  - Created intuitive UI with "eye" icon to switch perspectives
+  - Added visual indicator for current perspective timezone
+  - Implemented responsive hour labels that adjust to the selected perspective
+  - Added reset button to return to default view
 - [x] Improved dark mode support:
   - Fixed Pro upgrade modal to properly support dark mode
   - Updated modal background colors and text contrast for better readability

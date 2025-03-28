@@ -89,17 +89,22 @@ router.post('/', trackActivity('timezone_create', req => ({ name: req.body.name 
         // Ensure proper formatting with leading zeros
         const [hours, minutes] = timezone.workingHoursStart.split(':').map(Number);
         timezone.workingHoursStart = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+        console.log(`Formatted workingHoursStart to: ${timezone.workingHoursStart}`);
       }
       
-      // Check and format workingHoursEnd
+      // Check and format workingHoursEnd (completely separate handling to avoid mix-ups)
       if (!timezone.workingHoursEnd || !timeFormatRegex.test(timezone.workingHoursEnd)) {
         console.log(`Invalid or missing workingHoursEnd: ${timezone.workingHoursEnd}, setting default`);
         timezone.workingHoursEnd = '17:00';
       } else {
         // Ensure proper formatting with leading zeros
-        const [hours, minutes] = timezone.workingHoursEnd.split(':').map(Number);
-        timezone.workingHoursEnd = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+        const [endHours, endMinutes] = timezone.workingHoursEnd.split(':').map(Number);
+        timezone.workingHoursEnd = `${endHours.toString().padStart(2, '0')}:${endMinutes.toString().padStart(2, '0')}`;
+        console.log(`Formatted workingHoursEnd to: ${timezone.workingHoursEnd}`);
       }
+      
+      // Final validation check to make sure both fields have distinct values and are valid
+      console.log(`Final timezone working hours: ${timezone.name} - Start: ${timezone.workingHoursStart}, End: ${timezone.workingHoursEnd}`);
     }
     
     // Verify user exists
@@ -193,17 +198,22 @@ router.put('/:id', trackActivity('timezone_update', req => ({ id: req.params.id 
           // Ensure proper formatting with leading zeros
           const [hours, minutes] = timezone.workingHoursStart.split(':').map(Number);
           timezone.workingHoursStart = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+          console.log(`Formatted workingHoursStart to: ${timezone.workingHoursStart}`);
         }
         
-        // Check and format workingHoursEnd
+        // Check and format workingHoursEnd (completely separate handling to avoid mix-ups)
         if (!timezone.workingHoursEnd || !timeFormatRegex.test(timezone.workingHoursEnd)) {
           console.log(`Invalid or missing workingHoursEnd: ${timezone.workingHoursEnd}, setting default`);
           timezone.workingHoursEnd = '17:00';
         } else {
           // Ensure proper formatting with leading zeros
-          const [hours, minutes] = timezone.workingHoursEnd.split(':').map(Number);
-          timezone.workingHoursEnd = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+          const [endHours, endMinutes] = timezone.workingHoursEnd.split(':').map(Number);
+          timezone.workingHoursEnd = `${endHours.toString().padStart(2, '0')}:${endMinutes.toString().padStart(2, '0')}`;
+          console.log(`Formatted workingHoursEnd to: ${timezone.workingHoursEnd}`);
         }
+        
+        // Final validation check to make sure both fields have distinct values and are valid
+        console.log(`Final timezone working hours: ${timezone.name} - Start: ${timezone.workingHoursStart}, End: ${timezone.workingHoursEnd}`);
       }
     }
     

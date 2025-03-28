@@ -188,12 +188,20 @@ const UserSettings: React.FC = () => {
             <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
               Default Start Time
             </label>
-            <input
-              type="time"
-              value={defaultStartTime}
-              onChange={(e) => setDefaultStartTime(e.target.value)}
-              className="w-full px-3 py-2 rounded-md border border-border dark:border-border-dark bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark"
-            />
+            <div className="relative">
+              <input
+                type="time"
+                value={defaultStartTime}
+                onChange={(e) => setDefaultStartTime(e.target.value)}
+                className="w-full px-3 py-2 rounded-md border border-border dark:border-border-dark bg-background dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light_dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8"
+              />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary dark:text-text-secondary-dark">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <circle cx="10" cy="10" r="7.5" />
+                  <path d="M10 5.5V10L12.5 12.5" />
+                </svg>
+              </div>
+            </div>
           </div>
           
           {/* Default End Time */}
@@ -201,12 +209,20 @@ const UserSettings: React.FC = () => {
             <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
               Default End Time
             </label>
-            <input
-              type="time"
-              value={defaultEndTime}
-              onChange={(e) => setDefaultEndTime(e.target.value)}
-              className="w-full px-3 py-2 rounded-md border border-border dark:border-border-dark bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark"
-            />
+            <div className="relative">
+              <input
+                type="time"
+                value={defaultEndTime}
+                onChange={(e) => setDefaultEndTime(e.target.value)}
+                className="w-full px-3 py-2 rounded-md border border-border dark:border-border-dark bg-background dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light_dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8"
+              />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary dark:text-text-secondary-dark">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <circle cx="10" cy="10" r="7.5" />
+                  <path d="M10 5.5V10L12.5 12.5" />
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
       </div>

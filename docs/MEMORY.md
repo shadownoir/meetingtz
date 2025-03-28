@@ -6,6 +6,7 @@
 - **STRUCTURE.md** - Folder and project structure with infrastructure properties in detail
 - **DESIGN.md** - All design-related specifications and guidelines for maintaining design consistency
 - **INSTALLATION.md** - Complete installation instructions for the website
+- **COMPONENTS.md** - Everything is component any new element you designed name it and place it in side this document to be aware what components you have. to not recreate them.
 
 ## Project Overview
 The Meeting Timezone Visualizer is a web application built with React, TypeScript, and Tailwind CSS on the frontend, with a Node.js/Express backend for authentication and data persistence.

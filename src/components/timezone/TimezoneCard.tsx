@@ -9,7 +9,7 @@ interface TimezoneCardProps {
     color?: string;
   };
   onRemove: (identifier: string) => void;
-  onWorkingHoursChange: (identifier: string, start: string, end: string) => void;
+  onWorkingHoursChange: (start: string, end: string) => void;
   timeFormat?: '12h' | '24h';
 }
 
@@ -43,13 +43,23 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
   
   // Update local state when props change
   useEffect(() => {
-    setWorkingHoursStart(timezone.workingHoursStart || '09:00');
-    setWorkingHoursEnd(timezone.workingHoursEnd || '17:00');
-  }, [timezone.workingHoursStart, timezone.workingHoursEnd]);
+    // Only update local state if not currently being edited by the user
+    if (!isEditing) {
+      setWorkingHoursStart(timezone.workingHoursStart || '09:00');
+      setWorkingHoursEnd(timezone.workingHoursEnd || '17:00');
+    }
+  }, [timezone.workingHoursStart, timezone.workingHoursEnd, isEditing]);
 
   // Validate time format (HH:MM)
   const isValidTimeFormat = (time: string): boolean => {
     return /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(time);
+  };
+  
+  // Format time with leading zeros
+  const formatTime = (time: string): string => {
+    if (!isValidTimeFormat(time)) return '09:00';
+    const [hours, minutes] = time.split(':').map(Number);
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
   };
   
   const handleWorkingHoursSubmit = () => {
@@ -62,17 +72,30 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
       return;
     }
     
-    // Ensure times are properly formatted with leading zeros if needed
-    const formatTime = (time: string): string => {
-      const [hours, minutes] = time.split(':').map(Number);
-      return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-    };
-    
     const formattedStart = formatTime(workingHoursStart);
     const formattedEnd = formatTime(workingHoursEnd);
     
-    // Only call parent handler if both times are valid
-    onWorkingHoursChange(timezone.identifier, formattedStart, formattedEnd);
+    // Only call parent handler if both times are valid and there are actual changes
+    if (formattedStart !== timezone.workingHoursStart || formattedEnd !== timezone.workingHoursEnd) {
+      // Log what we're submitting for debugging - make it very clear which is which
+      console.log(`TimezoneCard: Submitting working hours for ${timezone.identifier}:`);
+      console.log(`  Start time: ${formattedStart}`);
+      console.log(`  End time: ${formattedEnd}`);
+      
+      // Explicitly pass the correct arguments in the right order
+      onWorkingHoursChange(
+        formattedStart, // This is the start time
+        formattedEnd    // This is the end time
+      );
+    }
+    
+    setIsEditing(false);
+  };
+
+  const handleCancel = () => {
+    // Reset to original values on cancel
+    setWorkingHoursStart(timezone.workingHoursStart || '09:00');
+    setWorkingHoursEnd(timezone.workingHoursEnd || '17:00');
     setIsEditing(false);
   };
   
@@ -135,52 +158,68 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
           <div className="flex space-x-2 mb-3">
             <div className="flex-1">
               <label htmlFor={`start-${timezone.identifier}`} className="block text-xs text-text-secondary dark:text-text-secondary-dark mb-1">Start time</label>
-              <input 
-                id={`start-${timezone.identifier}`}
-                type="time" 
-                className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark" 
-                value={workingHoursStart}
-                onChange={(e) => {
-                  // Only update if valid or empty
-                  const newValue = e.target.value;
-                  if (newValue === '' || isValidTimeFormat(newValue)) {
-                    setWorkingHoursStart(newValue);
-                  }
-                }}
-                required
-              />
+              <div className="relative">
+                <input 
+                  id={`start-${timezone.identifier}`}
+                  type="time" 
+                  className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light_dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8" 
+                  value={workingHoursStart}
+                  onChange={(e) => {
+                    // Only update if valid or empty
+                    const newValue = e.target.value;
+                    if (newValue === '' || isValidTimeFormat(newValue)) {
+                      setWorkingHoursStart(newValue);
+                    }
+                  }}
+                  required
+                />
+                <div className="absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary dark:text-text-secondary-dark">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <circle cx="10" cy="10" r="7.5" />
+                    <path d="M10 5.5V10L12.5 12.5" />
+                  </svg>
+                </div>
+              </div>
             </div>
             <div className="flex items-center text-text-secondary dark:text-text-secondary-dark">—</div>
             <div className="flex-1">
               <label htmlFor={`end-${timezone.identifier}`} className="block text-xs text-text-secondary dark:text-text-secondary-dark mb-1">End time</label>
-              <input 
-                id={`end-${timezone.identifier}`}
-                type="time" 
-                className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark" 
-                value={workingHoursEnd}
-                onChange={(e) => {
-                  // Only update if valid or empty
-                  const newValue = e.target.value;
-                  if (newValue === '' || isValidTimeFormat(newValue)) {
-                    setWorkingHoursEnd(newValue);
-                  }
-                }}
-                required
-              />
+              <div className="relative">
+                <input 
+                  id={`end-${timezone.identifier}`}
+                  type="time" 
+                  className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light_dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8" 
+                  value={workingHoursEnd}
+                  onChange={(e) => {
+                    // Only update if valid or empty
+                    const newValue = e.target.value;
+                    if (newValue === '' || isValidTimeFormat(newValue)) {
+                      setWorkingHoursEnd(newValue);
+                    }
+                  }}
+                  required
+                />
+                <div className="absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary dark:text-text-secondary-dark">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <circle cx="10" cy="10" r="7.5" />
+                    <path d="M10 5.5V10L12.5 12.5" />
+                  </svg>
+                </div>
+              </div>
             </div>
           </div>
-          <div className="flex justify-end space-x-2">
-            <button 
-              onClick={() => setIsEditing(false)}
-              className="text-sm px-3 py-1.5 text-text-secondary dark:text-text-secondary-dark hover:bg-border dark:hover:bg-border-dark/30 rounded transition-colors duration-150"
-            >
-              Cancel
-            </button>
+          <div className="flex mt-3 space-x-2">
             <button 
               onClick={handleWorkingHoursSubmit}
-              className="text-sm px-3 py-1.5 bg-primary dark:bg-primary-light text-white rounded hover:bg-primary/90 dark:hover:bg-primary-light/90 transition-colors duration-150"
+              className="flex-1 bg-primary dark:bg-primary-light text-white dark:text-background-dark text-sm py-1.5 rounded hover:bg-primary-dark dark:hover:bg-primary-light/90 transition-colors"
             >
               Save
+            </button>
+            <button 
+              onClick={handleCancel}
+              className="flex-1 border border-border dark:border-border-dark text-text-secondary dark:text-text-secondary-dark text-sm py-1.5 rounded hover:bg-background dark:hover:bg-background-dark/50 transition-colors"
+            >
+              Cancel
             </button>
           </div>
         </div>
