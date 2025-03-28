@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import HomepageTimeline from '../components/homepage/HomepageTimeline'
 
 const HomePage: React.FC = () => {
   const { isAuthenticated } = useAuth()
@@ -21,49 +22,90 @@ const HomePage: React.FC = () => {
   
   return (
     <div className="space-y-16 dark:bg-background-dark">
-      {/* Hero section with background image */}
+      {/* Hero section with conceptual timeline visualization */}
       <section 
-        className="relative py-20 md:py-28 w-screen -ml-[calc(50vw-50%)] text-white overflow-hidden -mt-8 animate-fade-in dark:text-text-primary-dark"
-        style={{
-          background: 'rgba(0, 0, 0, 0.4)',
-          backgroundImage: `
-            radial-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 2px), 
-            url("https://images.unsplash.com/photo-1583508915901-b5f84c1dcde1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80")
-          `,
-          backgroundSize: '15px 15px, cover',
-          backgroundPosition: 'center',
-          backgroundBlendMode: 'normal, overlay',
-        }}
+        className="relative py-20 md:py-28 w-screen -ml-[calc(50vw-50%)] overflow-hidden -mt-8 animate-fade-in bg-gradient-to-b from-background to-card dark:from-background-dark dark:to-card-dark"
       >
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/70 to-secondary/70 mix-blend-multiply dark:from-primary-light/70 dark:to-secondary-light/70"></div>
-        
-        {/* Decorative elements */}
-        <div className="absolute top-0 left-0 w-full h-full">
-          <div className="absolute top-20 left-10 w-64 h-64 bg-accent opacity-10 rounded-full blur-3xl animate-pulse dark:bg-accent-light opacity-10"></div>
-          <div className="absolute bottom-10 right-10 w-80 h-80 bg-secondary opacity-10 rounded-full blur-3xl animate-pulse dark:bg-secondary-light opacity-10" style={{ animationDelay: '1s' }}></div>
+        {/* Conceptual timeline elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          {/* World clock concept with circles */}
+          <div className="absolute top-0 left-0 w-full h-full">
+            {/* Large clock circles */}
+            <div className="absolute left-0 top-0 w-[600px] h-[600px] rounded-full border-[30px] border-primary/10 dark:border-primary-light/10 animate-[spin_240s_linear_infinite]"></div>
+            <div className="absolute right-0 bottom-0 w-[500px] h-[500px] rounded-full border-[20px] border-secondary/10 dark:border-secondary-light/10 animate-[spin_180s_linear_infinite_reverse]"></div>
+            <div className="absolute right-[20%] top-[10%] w-[300px] h-[300px] rounded-full border-[15px] border-accent/10 dark:border-accent-light/10 animate-[spin_120s_linear_infinite]"></div>
+            
+            {/* Time zone indicators */}
+            <div className="absolute left-[10%] top-[30%] w-[2px] h-[200px] bg-primary/30 dark:bg-primary-light/30 animate-pulse"></div>
+            <div className="absolute left-[10%] top-[30%] w-[50px] h-[2px] bg-primary/40 dark:bg-primary-light/40 animate-[width-change_15s_ease-in-out_infinite]"></div>
+            <div className="absolute left-[10%] top-[40%] w-[80px] h-[2px] bg-primary/40 dark:bg-primary-light/40 animate-[width-change_12s_ease-in-out_infinite]" style={{ animationDelay: '3s' }}></div>
+            <div className="absolute left-[10%] top-[50%] w-[30px] h-[2px] bg-primary/40 dark:bg-primary-light/40 animate-[width-change_10s_ease-in-out_infinite]" style={{ animationDelay: '6s' }}></div>
+            
+            <div className="absolute right-[25%] top-[40%] w-[2px] h-[150px] bg-secondary/30 dark:bg-secondary-light/30 animate-pulse" style={{ animationDelay: '1s' }}></div>
+            <div className="absolute right-[25%] top-[40%] w-[60px] h-[2px] bg-secondary/40 dark:bg-secondary-light/40 animate-[width-change_14s_ease-in-out_infinite]"></div>
+            <div className="absolute right-[25%] top-[50%] w-[40px] h-[2px] bg-secondary/40 dark:bg-secondary-light/40 animate-[width-change_11s_ease-in-out_infinite]" style={{ animationDelay: '4s' }}></div>
+            <div className="absolute right-[25%] top-[60%] w-[70px] h-[2px] bg-secondary/40 dark:bg-secondary-light/40 animate-[width-change_13s_ease-in-out_infinite]" style={{ animationDelay: '7s' }}></div>
+            
+            {/* Horizontal timeline lines */}
+            <div className="absolute left-0 right-0 top-[75%] h-[1px] bg-gradient-to-r from-transparent via-primary/30 dark:via-primary-light/30 to-transparent animate-[shimmer_15s_infinite_linear]"></div>
+            <div className="absolute left-0 right-0 top-[70%] h-[1px] bg-gradient-to-r from-transparent via-secondary/20 dark:via-secondary-light/20 to-transparent animate-[shimmer_18s_infinite_linear_reverse]"></div>
+            <div className="absolute left-0 right-0 top-[80%] h-[1px] bg-gradient-to-r from-transparent via-accent/25 dark:via-accent-light/25 to-transparent animate-[shimmer_12s_infinite_linear]"></div>
+            
+            {/* Time markers */}
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div 
+                key={`marker-${i}`} 
+                className="absolute h-[10px] w-[2px] bg-primary/40 dark:bg-primary-light/40 animate-[height-pulse_4s_ease-in-out_infinite]"
+                style={{ 
+                  left: `${8 + (i * 7)}%`, 
+                  top: '75%',
+                  opacity: i % 3 === 0 ? 0.9 : 0.4,
+                  animationDelay: `${i * 0.3}s`
+                }}
+              ></div>
+            ))}
+            
+            {/* Meeting indicators */}
+            <div className="absolute left-[20%] top-[75%] w-[100px] h-[10px] -mt-[5px] bg-success/40 dark:bg-success-dark/40 rounded-full animate-[grow_8s_ease-in-out_infinite]"></div>
+            <div className="absolute left-[45%] top-[70%] w-[80px] h-[10px] -mt-[5px] bg-primary/40 dark:bg-primary-light/40 rounded-full animate-[grow_10s_ease-in-out_infinite]" style={{ animationDelay: '2s' }}></div>
+            <div className="absolute left-[60%] top-[80%] w-[120px] h-[10px] -mt-[5px] bg-secondary/40 dark:bg-secondary-light/40 rounded-full animate-[grow_12s_ease-in-out_infinite]" style={{ animationDelay: '4s' }}></div>
+            
+            {/* Floating time bubbles */}
+            <div className="absolute left-[15%] top-[20%] w-[40px] h-[40px] rounded-full border-2 border-primary/20 dark:border-primary-light/20 animate-float" style={{ animationDelay: '0s' }}></div>
+            <div className="absolute left-[70%] top-[15%] w-[30px] h-[30px] rounded-full border-2 border-secondary/20 dark:border-secondary-light/20 animate-float" style={{ animationDelay: '3s' }}></div>
+            <div className="absolute left-[40%] top-[25%] w-[25px] h-[25px] rounded-full border-2 border-accent/20 dark:border-accent-light/20 animate-float" style={{ animationDelay: '6s' }}></div>
+            
+            {/* Connecting dots grid */}
+            <div className="absolute inset-0 opacity-5 animate-[pulse_20s_ease-in-out_infinite]">
+              <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '30px 30px' }}></div>
+            </div>
+          </div>
         </div>
+        
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-background/80 to-background/30 dark:from-background-dark/80 dark:to-background-dark/30 backdrop-blur-[2px]"></div>
         
         {/* Hero content */}
         <div className="container mx-auto px-4 md:px-8 relative z-10">
           <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6 tracking-tight animate-fade-in dark:text-text-primary-dark">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6 tracking-tight animate-fade-in text-text-primary dark:text-text-primary-dark">
               Meeting Time Zone Visualizer
             </h1>
-            <p className="text-xl md:text-2xl text-white/90 max-w-2xl mx-auto mb-8 leading-relaxed animate-fade-in dark:text-text-secondary-dark" style={{ animationDelay: '0.3s' }}>
+            <p className="text-xl md:text-2xl text-text-secondary dark:text-text-secondary-dark max-w-2xl mx-auto mb-8 leading-relaxed animate-fade-in" style={{ animationDelay: '0.3s' }}>
               Effortlessly coordinate meetings across multiple time zones with our 
               simple, highly visual interface.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mt-10 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
               <button 
                 onClick={handleGetStarted}
-                className="px-8 py-3 bg-white text-primary dark:text-primary-light font-semibold rounded-card hover:bg-white/90 transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all"
+                className="px-8 py-3 bg-primary text-white dark:bg-primary-light dark:text-gray-900 font-semibold rounded-card hover:bg-primary/90 dark:hover:bg-primary-light/90 transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all"
               >
                 Get Started
               </button>
               {!isAuthenticated && (
                 <Link 
                   to="/login" 
-                  className="px-8 py-3 bg-transparent border-2 border-white/80 dark:border-white/20 text-white dark:text-white font-semibold rounded-card hover:bg-white/10 dark:hover:bg-white/5 transition-colors duration-200 hover:border-white dark:hover:border-white transform hover:-translate-y-1 transition-all"
+                  className="px-8 py-3 bg-transparent border-2 border-primary/50 dark:border-primary-light/50 text-primary dark:text-primary-light font-semibold rounded-card hover:bg-primary/10 dark:hover:bg-primary-light/10 transition-colors duration-200 hover:border-primary dark:hover:border-primary-light transform hover:-translate-y-1 transition-all"
                 >
                   Login
                 </Link>
@@ -115,96 +157,231 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Sample visualization - enhanced */}
+      {/* Pricing Section */}
       <section className="container mx-auto px-4 py-16 animate-fade-in dark:bg-background-dark">
-        <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border/30 dark:border-border-dark/30">
-          <h2 className="text-2xl font-display font-semibold mb-6 text-text-primary dark:text-text-primary-dark">Intuitive Time Zone Visualization</h2>
-          <div className="p-6 border border-border dark:border-border-dark rounded-card bg-background dark:bg-background-dark animate-fade-in overflow-hidden" style={{ animationDelay: '0.2s' }}>
-            <div className="relative">
-              {/* Sample visualization with improved design */}
-              <div className="space-y-4">
-                {/* Timeline header */}
-                <div className="flex">
-                  <div className="w-32"></div>
-                  <div className="flex-1 flex text-xs text-text-secondary dark:text-text-secondary-dark">
-                    {Array.from({ length: 12 }).map((_, i) => (
-                      <div key={`am-${i}`} className="flex-1 text-center">{i === 0 ? '12am' : `${i}am`}</div>
-                    ))}
-                    {Array.from({ length: 12 }).map((_, i) => (
-                      <div key={`pm-${i}`} className="flex-1 text-center">{i === 0 ? '12pm' : `${i}pm`}</div>
-                    ))}
-                  </div>
-                </div>
-                
-                {/* Sample timezones */}
-                {['San Francisco', 'New York', 'London', 'Tokyo'].map((city, index) => (
-                  <div key={city} className="flex items-center">
-                    <div className="w-32 pr-4">
-                      <div className="font-medium text-text-primary dark:text-text-primary-dark">{city}</div>
-                      <div className="text-xs text-text-secondary dark:text-text-secondary-dark">GMT{index === 0 ? '-8' : index === 1 ? '-5' : index === 2 ? '+0' : '+9'}</div>
-                    </div>
-                    <div className="flex-1 h-10 bg-background dark:bg-background-dark rounded-md relative overflow-hidden">
-                      {/* Working hours */}
-                      <div 
-                        className="absolute h-full rounded-md bg-working-hours dark:bg-working-hours-dark"
-                        style={{ 
-                          left: `${(9 + (index * 3)) % 24 * 4.16}%`, 
-                          width: '33.3%',
-                          opacity: 0.8
-                        }}
-                      ></div>
-                      
-                      {/* Current time indicator */}
-                      <div 
-                        className="absolute h-full w-px bg-current-time dark:bg-current-time-dark z-10"
-                        style={{ 
-                          left: `${Math.min((14 + (index * 3)) % 24 * 4.16, 99.8)}%` 
-                        }}
-                      >
-                        <div className="w-2 h-2 rounded-full bg-current-time dark:bg-current-time-dark -ml-1 mt-1"></div>
-                      </div>
-                      
-                      {/* Hour grid lines */}
-                      {Array.from({ length: 24 }).map((_, hour) => (
-                        <div
-                          key={hour}
-                          className="absolute h-full w-px bg-border/50 dark:bg-border-dark/50"
-                          style={{ 
-                            left: `${Math.min(hour * 4.16, 99.9)}%` 
-                          }}
-                        ></div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                
-                {/* Optimal meeting times */}
-                <div className="mt-4 p-4 bg-success/5 dark:bg-success-dark/10 border border-success/20 dark:border-success-dark/20 rounded-card animate-fade-in" style={{ animationDelay: '0.4s' }}>
-                  <h3 className="text-sm font-medium text-text-primary dark:text-text-primary-dark mb-2">Optimal Meeting Times</h3>
-                  <div className="flex items-center text-sm text-success dark:text-success-dark space-x-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>16:00 - 18:00 UTC (60 minutes overlap)</span>
-                  </div>
-                </div>
+        <h2 className="text-3xl font-display font-semibold mb-4 text-center text-text-primary dark:text-text-primary-dark">Simple, Transparent Pricing</h2>
+        <p className="text-text-secondary dark:text-text-secondary-dark text-center max-w-2xl mx-auto mb-12">Choose the plan that's right for you and start optimizing your global meeting coordination today.</p>
+        
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          {/* Basic Plan */}
+          <div className="bg-card dark:bg-card-dark rounded-card border border-border/30 dark:border-border-dark/30 shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden animate-fade-in" style={{ animationDelay: '0.1s' }}>
+            <div className="p-6 border-b border-border/30 dark:border-border-dark/30">
+              <h3 className="text-2xl font-display font-semibold text-text-primary dark:text-text-primary-dark">Basic</h3>
+              <div className="mt-4 flex items-baseline">
+                <span className="text-4xl font-display font-bold text-text-primary dark:text-text-primary-dark">$0</span>
+                <span className="ml-2 text-text-secondary dark:text-text-secondary-dark">/month</span>
               </div>
-              
-              {/* Overlay with "coming soon" message */}
-              <div className="absolute inset-0 bg-card/80 dark:bg-card-dark/80 backdrop-blur-sm flex items-center justify-center animate-fade-in" style={{ animationDelay: '0.6s' }}>
-                <div className="text-center">
-                  <p className="text-text-primary dark:text-text-primary-dark text-lg font-medium mb-2">Visualization Preview</p>
-                  <p className="text-text-secondary dark:text-text-secondary-dark text-sm">
-                    Interactive time zone visualization will be displayed here.<br />
-                    <span className="text-xs">Try it yourself after signing up!</span>
-                  </p>
-                </div>
+              <p className="mt-2 text-text-secondary dark:text-text-secondary-dark">Perfect for individual users and small teams</p>
+            </div>
+            <div className="p-6">
+              <ul className="space-y-4">
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-primary dark:text-text-primary-dark">Up to 5 timezones</span>
+                </li>
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-primary dark:text-text-primary-dark">Basic timezone visualization</span>
+                </li>
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-primary dark:text-text-primary-dark">Single saved configuration</span>
+                </li>
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-primary dark:text-text-primary-dark">Basic meeting scheduling</span>
+                </li>
+                <li className="flex items-start opacity-50">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-text-secondary dark:text-text-secondary-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-secondary dark:text-text-secondary-dark">Team collaboration features</span>
+                </li>
+              </ul>
+              <div className="mt-8">
+                <button
+                  onClick={handleGetStarted}
+                  className="w-full py-3 px-4 bg-primary/10 hover:bg-primary/20 dark:bg-primary-light/10 dark:hover:bg-primary-light/20 text-primary dark:text-primary-light font-medium rounded-md transition-colors duration-200 border border-primary/20 dark:border-primary-light/20"
+                >
+                  Get Started
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          {/* Pro Plan */}
+          <div className="bg-card dark:bg-card-dark rounded-card border-2 border-primary dark:border-primary-light shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden relative animate-fade-in" style={{ animationDelay: '0.3s' }}>
+            {/* Popular badge */}
+            <div className="absolute -top-1 -right-1 overflow-hidden w-28 h-28 z-10">
+              <div className="bg-primary dark:bg-primary-light text-white font-medium text-sm py-1 text-center transform rotate-45 absolute top-5 right-[-35px] w-[170px] shadow-md uppercase tracking-wider">
+                Popular
+              </div>
+            </div>
+            
+            <div className="p-6 border-b border-border/30 dark:border-border-dark/30">
+              <h3 className="text-2xl font-display font-semibold text-text-primary dark:text-text-primary-dark">Pro</h3>
+              <div className="mt-4 flex items-baseline">
+                <span className="text-4xl font-display font-bold text-primary dark:text-primary-light">$5</span>
+                <span className="ml-2 text-text-secondary dark:text-text-secondary-dark">/month</span>
+              </div>
+              <p className="mt-2 text-text-secondary dark:text-text-secondary-dark">Enhanced features for teams and power users</p>
+            </div>
+            <div className="p-6">
+              <ul className="space-y-4">
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-primary dark:text-text-primary-dark">Unlimited timezones</span>
+                </li>
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-primary dark:text-text-primary-dark">Advanced timezone visualization</span>
+                </li>
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-primary dark:text-text-primary-dark">Unlimited saved configurations</span>
+                </li>
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-primary dark:text-text-primary-dark">Advanced meeting scheduling</span>
+                </li>
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-text-primary dark:text-text-primary-dark">Team collaboration features</span>
+                </li>
+              </ul>
+              <div className="mt-8">
+                <button
+                  onClick={handleGetStarted}
+                  className="w-full py-3 px-4 bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90 text-white font-medium rounded-md transition-colors duration-200"
+                >
+                  Upgrade to Pro
+                </button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Sample visualization - enhanced */}
+      {!isAuthenticated && (
+        <section className="container mx-auto px-4 py-16 animate-fade-in dark:bg-background-dark">
+          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border/30 dark:border-border-dark/30">
+            <h2 className="text-2xl font-display font-semibold mb-6 text-text-primary dark:text-text-primary-dark">Interactive Time Zone Visualization</h2>
+            <div className="p-6 border border-border dark:border-border-dark rounded-card bg-background dark:bg-background-dark animate-fade-in overflow-hidden" style={{ animationDelay: '0.2s' }}>
+              <div className="relative">
+                {/* Interactive timezone timeline */}
+                <HomepageTimeline />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Animated Timeline for logged-in users */}
+      {isAuthenticated && (
+        <section className="container mx-auto px-4 py-16 animate-fade-in dark:bg-background-dark">
+          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border/30 dark:border-border-dark/30">
+            <h2 className="text-2xl font-display font-semibold mb-6 text-text-primary dark:text-text-primary-dark">Your Dashboard Timeline</h2>
+            <div className="p-6 border border-border dark:border-border-dark rounded-card bg-background dark:bg-background-dark animate-fade-in overflow-hidden" style={{ animationDelay: '0.2s' }}>
+              <div className="relative h-[300px]">
+                {/* Animated dashboard preview timeline */}
+                <div className="absolute inset-0 overflow-hidden">
+                  {/* Timeline grid background */}
+                  <div className="absolute inset-0" style={{ 
+                    backgroundImage: 'linear-gradient(to right, rgba(var(--border-rgb), 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--border-rgb), 0.1) 1px, transparent 1px)', 
+                    backgroundSize: '40px 40px' 
+                  }}></div>
+                  
+                  {/* Hours markers */}
+                  <div className="absolute top-0 left-0 w-full h-[40px] flex">
+                    {Array.from({ length: 12 }).map((_, i) => (
+                      <div key={`hour-${i}`} className="flex-1 border-r border-border/20 dark:border-border-dark/20 flex items-center justify-center">
+                        <span className="text-xs text-text-secondary/70 dark:text-text-secondary-dark/70">{(i * 2).toString().padStart(2, '0')}:00</span>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Timezones */}
+                  <div className="absolute top-[40px] left-0 w-full h-[calc(100%-40px)]">
+                    {/* Timezone 1 */}
+                    <div className="relative h-[50px] pl-[100px] border-b border-border/20 dark:border-border-dark/20">
+                      <div className="absolute left-0 top-0 h-full w-[100px] flex items-center px-3 text-sm text-text-primary dark:text-text-primary-dark font-medium">New York</div>
+                      {/* Working hours highlight */}
+                      <div className="absolute left-[100px] top-0 h-full w-[40%] bg-warning/10 dark:bg-warning-dark/10 border-x border-warning/30 dark:border-warning-dark/30"></div>
+                      {/* Meeting bubble */}
+                      <div className="absolute left-[30%] top-[10px] h-[30px] w-[14%] bg-primary/40 dark:bg-primary-light/40 rounded-full animate-[grow_8s_ease-in-out_infinite]"></div>
+                    </div>
+                    
+                    {/* Timezone 2 */}
+                    <div className="relative h-[50px] pl-[100px] border-b border-border/20 dark:border-border-dark/20">
+                      <div className="absolute left-0 top-0 h-full w-[100px] flex items-center px-3 text-sm text-text-primary dark:text-text-primary-dark font-medium">London</div>
+                      {/* Working hours highlight */}
+                      <div className="absolute left-[calc(100px+20%)] top-0 h-full w-[40%] bg-warning/10 dark:bg-warning-dark/10 border-x border-warning/30 dark:border-warning-dark/30"></div>
+                      {/* Meeting bubble */}
+                      <div className="absolute left-[45%] top-[10px] h-[30px] w-[10%] bg-secondary/40 dark:bg-secondary-light/40 rounded-full animate-[grow_10s_ease-in-out_infinite] animate-delay-2"></div>
+                    </div>
+                    
+                    {/* Timezone 3 */}
+                    <div className="relative h-[50px] pl-[100px] border-b border-border/20 dark:border-border-dark/20">
+                      <div className="absolute left-0 top-0 h-full w-[100px] flex items-center px-3 text-sm text-text-primary dark:text-text-primary-dark font-medium">Tokyo</div>
+                      {/* Working hours highlight */}
+                      <div className="absolute left-[calc(100px+60%)] top-0 h-full w-[40%] bg-warning/10 dark:bg-warning-dark/10 border-x border-warning/30 dark:border-warning-dark/30"></div>
+                      {/* Meeting bubble */}
+                      <div className="absolute left-[70%] top-[10px] h-[30px] w-[12%] bg-accent/40 dark:bg-accent-light/40 rounded-full animate-[grow_9s_ease-in-out_infinite] animate-delay-4"></div>
+                    </div>
+                    
+                    {/* Moving timeline indicator */}
+                    <div className="absolute top-0 h-full w-[2px] bg-primary dark:bg-primary-light animate-[shimmer_20s_linear_infinite]" style={{ left: 'calc(100px + 30%)' }}></div>
+                    
+                    {/* Overlap indicator */}
+                    <div className="absolute bottom-[-30px] left-[100px] h-[20px] w-full">
+                      <div className="absolute left-[40%] w-[10%] h-full bg-success/20 dark:bg-success-dark/20 border-x border-dashed border-success/40 dark:border-success-dark/40 rounded-sm"></div>
+                    </div>
+                  </div>
+                  
+                  {/* Floating elements */}
+                  <div className="absolute right-[10%] top-[20%] w-[30px] h-[30px] rounded-full border-2 border-primary/20 dark:border-primary-light/20 animate-float"></div>
+                  <div className="absolute left-[15%] bottom-[15%] w-[24px] h-[24px] rounded-full border-2 border-secondary/20 dark:border-secondary-light/20 animate-float" style={{ animationDelay: '2s' }}></div>
+                  <div className="absolute left-[70%] top-[30%] w-[20px] h-[20px] rounded-full border-2 border-accent/20 dark:border-accent-light/20 animate-float" style={{ animationDelay: '4s' }}></div>
+                </div>
+                
+                {/* Button overlay */}
+                <div className="absolute bottom-4 right-4">
+                  <Link to="/dashboard" className="flex items-center space-x-2 bg-primary dark:bg-primary-light text-white dark:text-gray-900 px-4 py-2 rounded-md shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all">
+                    <span>Open My Dashboard</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+              
+              <div className="mt-6 text-center text-text-secondary dark:text-text-secondary-dark">
+                <p>Continue working on your timeline in the dashboard. <Link to="/dashboard" className="text-primary dark:text-primary-light hover:underline">Access now →</Link></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+      
       {/* CTA section - enhanced */}
       <section className="container mx-auto px-4 py-16 mb-8 animate-fade-in dark:bg-background-dark">
         <div className="bg-gradient-to-r from-primary to-accent dark:from-primary-light dark:to-accent-light text-white p-12 rounded-card text-center relative overflow-hidden animate-fade-in hover:shadow-xl transition-shadow duration-300">

@@ -78,7 +78,7 @@ const RegisterPage: React.FC = () => {
   }
   
   return (
-    <div className="max-w-md mx-auto">
+    <div className="max-w-md mx-auto mt-[55px] mb-[60px]">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold">Create an Account</h1>
         <p className="text-gray-600 mt-2">Join us to start coordinating meetings across time zones</p>

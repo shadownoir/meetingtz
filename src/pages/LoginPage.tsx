@@ -49,7 +49,7 @@ const LoginPage: React.FC = () => {
   }
   
   return (
-    <div className="max-w-md mx-auto">
+    <div className="max-w-md mx-auto mt-[55px] mb-[60px]">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold">Welcome Back</h1>
         <p className="text-gray-600 mt-2">Sign in to your account to continue</p>

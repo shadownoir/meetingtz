@@ -384,7 +384,8 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
       const draft = {
         startHour: selectedTimeRange.start,
         endHour: selectedTimeRange.end + 1, // End hour is exclusive
-        date
+        date,
+        title: 'New Meeting' // Default title for draft
       };
       
       setNewMeetingDraft(draft);
@@ -657,7 +658,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   // If no timezones are provided, show a message
   if (timezones.length === 0) {
     return (
-      <div className="bg-card dark:bg-card-dark p-6 rounded-card shadow-card border border-border/30 dark:border-border-dark">
+      <div className="bg-gray-50 dark:bg-card-dark p-6 rounded-card shadow-card border border-border/30 dark:border-border-dark">
         <h2 className="text-xl font-display font-semibold tracking-tight text-text-primary dark:text-text-primary-dark mb-5">Time Zone Comparison</h2>
         
         <div className="flex flex-col items-center justify-center py-10 border-2 border-dashed border-border dark:border-border-dark rounded-md">
@@ -689,7 +690,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   }
   
   return (
-    <div className="bg-card dark:bg-card-dark p-4 rounded-lg border border-border dark:border-border-dark overflow-hidden mb-4">
+    <div className="bg-gray-50 dark:bg-card-dark p-4 rounded-lg border border-border dark:border-border-dark overflow-hidden mb-4">
       <div className="mb-4 flex flex-wrap justify-between items-center">
         <h3 className="text-lg font-medium text-text-primary dark:text-text-primary-dark">
           Timezone Comparison
@@ -763,7 +764,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
           {timezones.map((timezone, tzIndex) => (
             <div 
               key={`timezone-${timezone.identifier}`} 
-              className={`flex ${tzIndex % 2 === 0 ? 'bg-background/30 dark:bg-background-dark/30' : ''}`}
+              className={`flex ${tzIndex % 2 === 0 ? 'bg-gray-100 dark:bg-gray-800/50' : 'bg-gray-200 dark:bg-gray-700/50'}`}
             >
               <div className="w-[110px] p-2 border-r border-border dark:border-border-dark flex flex-col justify-center">
                 <div className="font-medium text-text-primary dark:text-text-primary-dark text-xs truncate">
