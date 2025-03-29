@@ -15,7 +15,7 @@ export const settingsService = {
   async getUserSettings(userId: string): Promise<UserSettings> {
     try {
       // Make a real API call to fetch user settings
-      const response = await axios.get(`${API_URL}/user/settings`, {
+      const response = await axios.get(`${API_URL}/user/settings/`, {
         headers: getAuthHeader()
       });
       
@@ -62,7 +62,7 @@ export const settingsService = {
       };
       
       // Make a real API call to update settings
-      const response = await axios.put(`${API_URL}/user/settings`, backendUpdates, {
+      const response = await axios.put(`${API_URL}/user/settings/`, backendUpdates, {
         headers: getAuthHeader()
       });
       
