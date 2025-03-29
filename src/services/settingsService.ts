@@ -7,8 +7,16 @@ const API_URL = 'http://localhost:5000/api';
 // Helper to include auth token in requests
 const getAuthHeader = () => {
   const token = localStorage.getItem('token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return token ? { Authorization: `Bearer ${token.trim()}` } : {};
 };
+
+// Custom error class for authentication errors
+export class AuthenticationError extends Error {
+  constructor(message = 'Authentication required') {
+    super(message);
+    this.name = 'AuthenticationError';
+  }
+}
 
 export const settingsService = {
   // Get settings for a user
@@ -36,7 +44,13 @@ export const settingsService = {
     } catch (error) {
       console.error('Error fetching user settings:', error);
       
-      // Fall back to default settings if API call fails
+      // Check if it's an authentication error (401)
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        // Throw a specific authentication error that can be caught by the UI
+        throw new AuthenticationError('User authentication required to fetch settings');
+      }
+      
+      // Fall back to default settings for other errors
       const now = new Date().toISOString();
       return {
         id: `settings_${userId}_${Date.now()}`,
@@ -82,13 +96,37 @@ export const settingsService = {
       };
     } catch (error) {
       console.error('Error updating user settings:', error);
+      
+      // Check if it's an authentication error (401)
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        throw new AuthenticationError('User authentication required to update settings');
+      }
+      
       throw new Error('Failed to update user settings');
     }
   },
   
   // In a real-world scenario, we would have an endpoint to sync settings
   async syncUserSettings(userId: string, token: string): Promise<UserSettings> {
-    // This now just calls getUserSettings since we're using the real API
-    return this.getUserSettings(userId);
+    try {
+      // This now just calls getUserSettings since we're using the real API
+      return this.getUserSettings(userId);
+    } catch (error) {
+      // Pass through authentication errors
+      if (error instanceof AuthenticationError) {
+        throw error;
+      }
+      
+      // Fall back to default settings for other errors
+      console.error('Error syncing user settings:', error);
+      const now = new Date().toISOString();
+      return {
+        id: `settings_${userId}_${Date.now()}`,
+        userId,
+        ...DEFAULT_SETTINGS,
+        createdAt: now,
+        updatedAt: now
+      };
+    }
   }
 };
