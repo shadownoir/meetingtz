@@ -162,7 +162,7 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
                 <input 
                   id={`start-${timezone.identifier}`}
                   type="time" 
-                  className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light_dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8" 
+                  className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light] dark:[color-scheme:dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8" 
                   value={workingHoursStart}
                   onChange={(e) => {
                     // Only update if valid or empty
@@ -188,7 +188,7 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
                 <input 
                   id={`end-${timezone.identifier}`}
                   type="time" 
-                  className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light_dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8" 
+                  className="w-full rounded border border-border dark:border-border-dark p-1.5 text-sm focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light bg-white dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light] dark:[color-scheme:dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8" 
                   value={workingHoursEnd}
                   onChange={(e) => {
                     // Only update if valid or empty

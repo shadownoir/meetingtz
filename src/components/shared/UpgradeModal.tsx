@@ -57,7 +57,7 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
             </li>
           </ul>
         </div>
-        <div className="bg-background-dark/40 dark:bg-background-dark/60 p-4 rounded-lg mb-4">
+        <div className="bg-background/40 dark:bg-background-dark/60 p-4 rounded-lg mb-4">
           <div className="flex justify-between items-center">
             <div>
               <div className="text-xl font-semibold text-text-primary dark:text-text-primary-dark">$4.99</div>
