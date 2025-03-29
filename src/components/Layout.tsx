@@ -130,6 +130,18 @@ const Layout = () => {
                             Settings
                           </div>
                         </Link>
+                        <Link 
+                          to="/profile"
+                          className="block px-4 py-2 text-sm text-text-primary dark:text-text-primary-dark hover:bg-background/50 dark:hover:bg-background-dark/50"
+                          onClick={() => setDropdownOpen(false)}
+                        >
+                          <div className="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                            </svg>
+                            My Profile
+                          </div>
+                        </Link>
                         <div className="border-t border-border/20 dark:border-border-dark/30 my-1"></div>
                         <button 
                           onClick={() => {

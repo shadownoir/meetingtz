@@ -15,6 +15,7 @@ interface AuthContextType {
   logout: () => void;
   isLoading: boolean;
   updateUserMembership: (membershipPlan: 'basic' | 'pro') => void;
+  updateUserProfile: (userData: Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -85,6 +86,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.setItem('user', JSON.stringify(updatedUser));
     }
   };
+  
+  // Add a method to update user profile information
+  const updateUserProfile = (userData: Partial<User>) => {
+    if (user) {
+      const updatedUser = {
+        ...user,
+        ...userData
+      };
+      setUser(updatedUser);
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+    }
+  };
 
   const value = {
     user,
@@ -93,7 +106,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     login,
     logout,
     isLoading,
-    updateUserMembership
+    updateUserMembership,
+    updateUserProfile
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

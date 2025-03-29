@@ -2,6 +2,27 @@
 
 ## Completed Tasks
 
+### 2025-03-29
+- [x] Created comprehensive user profile page:
+  - Implemented a dedicated user profile management interface
+  - Added account information section with name editing capability
+  - Integrated membership status display showing current plan (Basic/Pro)
+  - Added membership details with start and renewal dates for Pro users
+  - Implemented upgrade functionality with direct link to Pro upgrade modal
+  - Used consistent design patterns matching the application's style guide
+  - Added visual indicators for different membership tiers
+  - Ensured proper TypeScript typing with extended user profile interface
+  - Integrated with existing authentication context
+  - Added proper form validation and error handling
+  - Implemented optimistic UI updates with success notifications
+  - Ensured complete responsiveness across device sizes
+  - Added proper loading states for asynchronous operations
+- [x] Updated pricing table in the homepage:
+  - Modified "No advertisements" feature to be active for both Basic and Pro plans
+  - Implemented dynamic button behavior based on user membership status
+  - Added direct navigation to timezone page for Pro users
+  - Improved visual distinction between Basic and Pro plans
+
 ### 2025-03-28
 - [x] Implemented meeting persistence in the database:
   - Created MongoDB Meeting model with proper schema
