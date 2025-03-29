@@ -217,3 +217,22 @@ export const meetingApi = {
     });
   }
 };
+
+// Newsletter API calls
+export const newsletterApi = {
+  // Subscribe to newsletter
+  subscribe: (email: string) => {
+    return fetchWithAuth('/newsletter/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  },
+  
+  // Unsubscribe from newsletter
+  unsubscribe: (email: string) => {
+    return fetchWithAuth('/newsletter/unsubscribe', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  }
+};

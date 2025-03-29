@@ -1,6 +1,7 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useState, useRef, useEffect } from 'react'
+import { newsletterApi } from '../services/api';
 
 const Layout = () => {
   const { isAuthenticated, logout, user } = useAuth()
@@ -27,6 +28,47 @@ const Layout = () => {
     }
   }, [])
   
+  // Newsletter subscription state
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [isNewsletterLoading, setIsNewsletterLoading] = useState(false);
+  const [newsletterMessage, setNewsletterMessage] = useState('');
+  const [newsletterError, setNewsletterError] = useState(false);
+
+  // Handle newsletter submission
+  const handleNewsletterSubmit = async () => {
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!newsletterEmail || !emailRegex.test(newsletterEmail)) {
+      setNewsletterMessage('Please enter a valid email address');
+      setNewsletterError(true);
+      return;
+    }
+
+    setIsNewsletterLoading(true);
+    setNewsletterMessage('');
+    setNewsletterError(false);
+
+    try {
+      const response = await newsletterApi.subscribe(newsletterEmail);
+      
+      setNewsletterMessage(response.message || 'Successfully subscribed!');
+      setNewsletterError(false);
+      setNewsletterEmail(''); // Clear the input on success
+    } catch (error) {
+      console.error('Newsletter subscription error:', error);
+      let errorMessage = 'Failed to subscribe. Please try again.';
+      
+      if (error instanceof Error) {
+        errorMessage = error.message || errorMessage;
+      }
+      
+      setNewsletterMessage(errorMessage);
+      setNewsletterError(true);
+    } finally {
+      setIsNewsletterLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background dark:bg-background-dark">
       <header className="bg-white dark:bg-background-dark shadow-md border-b border-border/30 dark:border-border-dark/30 sticky top-0 z-50">
@@ -98,7 +140,7 @@ const Layout = () => {
                         >
                           <div className="flex items-center text-error dark:text-error-light">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                              <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1V7.414l-5-5H3zm6.293 11.293a1 1 0 001.414 1.414l4-4a1 1 0 000-1.414l-4-4a1 1 0 00-1.414 1.414L11.586 10l-2.293 2.293z" clipRule="evenodd" />
+                              <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1V7.414l-5-5H3zm6.293 11.293a1 1 0 101.414 1.414l4-4a1 1 0 000-1.414l-4-4a1 1 0 00-1.414 1.414L11.586 10l-2.293 2.293z" clipRule="evenodd" />
                             </svg>
                             Logout
                           </div>
@@ -143,8 +185,8 @@ const Layout = () => {
             </svg>
           </a>
           
-          {/* Social media icons */}
-          <div className="flex justify-end mb-8 space-x-4">
+          {/* Social media icons - hidden for now */}
+          {/* <div className="flex justify-end mb-8 space-x-4">
             <a href="#" className="text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light transition-colors">
               <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path fillRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clipRule="evenodd"></path>
@@ -165,7 +207,7 @@ const Layout = () => {
                 <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
               </svg>
             </a>
-          </div>
+          </div> */}
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Quick Links Column */}
@@ -205,16 +247,35 @@ const Layout = () => {
             
             {/* Newsletter Column */}
             <div>
-              <h3 className="text-text-primary dark:text-text-primary-dark font-medium mb-4 text-lg">Remain Updated</h3>
+              <h3 className="text-text-primary dark:text-text-primary-dark font-medium mb-4 text-lg">Join Newsletter</h3>
               <div className="mb-3">
                 <input 
                   type="email" 
                   placeholder="Your email address" 
                   className="w-full bg-background/80 dark:bg-background-dark/80 border border-border dark:border-border-dark rounded-sm p-2 text-text-primary dark:text-text-primary-dark text-sm focus:outline-none focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
                 />
               </div>
-              <button className="bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90 text-white dark:text-gray-800 py-2 px-4 rounded-sm text-sm transition-colors">
-                Sign up
+              {newsletterMessage && (
+                <div className={`mb-2 text-xs ${newsletterError ? 'text-error dark:text-error-light' : 'text-green-600 dark:text-green-400'}`}>
+                  {newsletterMessage}
+                </div>
+              )}
+              <button 
+                className={`bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90 text-white dark:text-gray-800 py-2 px-4 rounded-sm text-sm transition-colors flex items-center ${isNewsletterLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                onClick={handleNewsletterSubmit}
+                disabled={isNewsletterLoading}
+              >
+                {isNewsletterLoading ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white dark:text-gray-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Processing...
+                  </>
+                ) : 'Sign up'}
               </button>
             </div>
           </div>

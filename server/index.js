@@ -8,6 +8,7 @@ import timezoneRoutes from './routes/timezone.js';
 import settingsRoutes from './routes/settings.js';
 import dashboardRoutes from './routes/dashboard.js';
 import meetingRoutes from './routes/meetings.js';
+import newsletterRoutes from './routes/newsletter.js';
 import { verifyToken } from './middleware/auth.js';
 
 // Load environment variables - make sure this runs first
@@ -36,6 +37,7 @@ app.use('/api/timezone', verifyToken, timezoneRoutes);
 app.use('/api/user/settings', verifyToken, settingsRoutes);
 app.use('/api/dashboard', verifyToken, dashboardRoutes);
 app.use('/api/meetings', meetingRoutes);
+app.use('/api/newsletter', newsletterRoutes);
 
 // Basic route
 app.get('/', (req, res) => {

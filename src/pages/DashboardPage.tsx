@@ -110,8 +110,8 @@ const DashboardPage: React.FC = () => {
           <h3 className="text-xl font-semibold mb-4 text-text-primary dark:text-text-primary-dark">Dashboard Summary</h3>
           
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[1, 2, 3].map((i) => (
+            <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
+              {[1].map((i) => (
                 <div key={i} className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20 animate-pulse">
                   <div className="h-5 bg-border/50 dark:bg-border-dark/50 rounded w-2/3 mb-2"></div>
                   <div className="h-8 bg-border/50 dark:bg-border-dark/50 rounded w-1/4 mt-2"></div>
@@ -120,7 +120,7 @@ const DashboardPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
               <div className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
                 <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Saved Time Zone Sets</div>
                 <div className="text-3xl font-bold mt-2 text-text-primary dark:text-text-primary-dark">
@@ -130,65 +130,8 @@ const DashboardPage: React.FC = () => {
                   {isPro ? 'Unlimited' : 'Limited to 3 sets'} on your plan
                 </div>
               </div>
-              
-              <div className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
-                <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Active Meetings</div>
-                <div className="text-3xl font-bold mt-2 text-text-primary dark:text-text-primary-dark">
-                  {dashboardStats?.activeMeetingCount || 0}
-                </div>
-                <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1">
-                  Across all your time zone configurations
-                </div>
-              </div>
-              
-              <div className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20">
-                <div className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Days Used</div>
-                <div className="text-3xl font-bold mt-2 text-text-primary dark:text-text-primary-dark">
-                  {dashboardStats?.daysActive || 0}
-                </div>
-                <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1">
-                  Since account creation
-                </div>
-              </div>
             </div>
           )}
-          
-          {/* Recent Activity Section */}
-          <div className="mt-8">
-            <h3 className="text-xl font-semibold mb-4 text-text-primary dark:text-text-primary-dark">Recent Activity</h3>
-            
-            {isLoading ? (
-              <div className="bg-background/80 dark:bg-background-dark/50 rounded-lg border border-border/20 dark:border-border-dark/20 divide-y divide-border dark:divide-border-dark animate-pulse">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="p-4 flex justify-between items-center">
-                    <div className="flex flex-col space-y-2">
-                      <div className="h-5 bg-border/50 dark:bg-border-dark/50 rounded w-48"></div>
-                      <div className="h-4 bg-border/50 dark:bg-border-dark/50 rounded w-24"></div>
-                    </div>
-                    <div className="h-4 bg-border/50 dark:bg-border-dark/50 rounded w-20"></div>
-                  </div>
-                ))}
-              </div>
-            ) : dashboardStats?.recentActivity && dashboardStats.recentActivity.length > 0 ? (
-              <div className="bg-background/80 dark:bg-background-dark/50 rounded-lg border border-border/20 dark:border-border-dark/20 divide-y divide-border dark:divide-border-dark">
-                {dashboardStats.recentActivity.map((activity, index) => (
-                  <div key={index} className="p-4 flex justify-between items-center">
-                    <div>
-                      <div className="text-text-primary dark:text-text-primary-dark font-medium">{activity.description}</div>
-                      <div className="text-text-secondary dark:text-text-secondary-dark text-sm">{activity.type}</div>
-                    </div>
-                    <div className="text-text-secondary dark:text-text-secondary-dark text-sm">
-                      {new Date(activity.timestamp).toLocaleString()}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="bg-background/80 dark:bg-background-dark/50 p-4 rounded-lg border border-border/20 dark:border-border-dark/20 text-center">
-                <p className="text-text-secondary dark:text-text-secondary-dark">No recent activity to display</p>
-              </div>
-            )}
-          </div>
           
           {/* Quick Actions */}
           <div className="mt-8">
