@@ -10,6 +10,7 @@ import { timezoneApi, Timezone, TimezoneConfig } from '../../services/api';
 import { meetingService } from '../../services/meetingService';
 import EditConfigNameModal from './EditConfigNameModal';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
+import UpgradeModal from '../shared/UpgradeModal';
 
 const TimezoneManager: React.FC = () => {
   const { user } = useAuth();
@@ -37,6 +38,9 @@ const TimezoneManager: React.FC = () => {
   const [saveConfirmOpen, setSaveConfirmOpen] = useState(false);
   const [configToSave, setConfigToSave] = useState<string | null>(null);
   const [clearAllConfirmOpen, setClearAllConfirmOpen] = useState(false);
+  
+  // Add state for upgrade modal
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   
   // Get the time format from settings
   const timeFormat = settings?.timeFormat || '24h';
@@ -108,6 +112,19 @@ const TimezoneManager: React.FC = () => {
         type: 'error'
       });
       setTimeout(() => setSaveMessage(null), 3000);
+      return;
+    }
+    
+    // Basic plan users are limited to 5 timezones
+    // Since we can't directly access isPro, we check if the user has reached the limit
+    const isBasicPlan = user && !user.hasOwnProperty('isPro');
+    if (isBasicPlan && selectedTimezones.length >= 5) {
+      setSaveMessage({
+        text: 'Basic plan is limited to 5 timezones. Upgrade to Pro for unlimited timezones.',
+        type: 'error'
+      });
+      setTimeout(() => setSaveMessage(null), 3000);
+      setShowUpgradeModal(true);
       return;
     }
     
@@ -735,32 +752,52 @@ const TimezoneManager: React.FC = () => {
   
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-4 text-text-primary dark:text-text-primary-dark">Timezone Manager</h2>
-      
-      {/* Timezone Search */}
-      <div className="mb-6">
-        <TimezoneSearch onSelect={handleAddTimezone} />
-      </div>
-      
-      {/* Date Selector */}
-      <div className="mb-6">
-        <DatePicker 
-          selectedDate={selectedDate} 
-          onDateChange={setSelectedDate} 
-        />
+      {/* Top section with search and date selection */}
+      <div className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/5 dark:to-secondary/5 p-6 rounded-lg mb-6 border border-border/20 dark:border-border-dark/20">
+        <div className="flex flex-col lg:flex-row gap-6">
+          {/* Timezone Search Section */}
+          <div className="flex-1">
+            <TimezoneSearch onSelect={handleAddTimezone} />
+          </div>
+          
+          {/* Date Selection Section */}
+          <div className="lg:w-96">
+            <h3 className="text-base font-medium text-text-primary dark:text-text-primary-dark mb-2">Date Selection</h3>
+            
+            {selectedDate && (
+              <div className="flex items-center mb-3">
+                <span className="text-lg font-medium text-text-primary dark:text-text-primary-dark">
+                  {selectedDate.toFormat('MMMM d, yyyy')}
+                </span>
+                {selectedDate.weekday % 7 === 0 || selectedDate.weekday % 7 === 6 ? (
+                  <span className="text-sm text-orange-500 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/30 px-2 py-0.5 rounded ml-2">
+                    Weekend day
+                  </span>
+                ) : null}
+              </div>
+            )}
+            
+            <DatePicker 
+              selectedDate={selectedDate} 
+              onDateChange={setSelectedDate}
+              hideTitle={true}
+              noBorder={true}
+            />
+          </div>
+        </div>
       </div>
       
       {/* Selected Timezones */}
       {selectedTimezones.length > 0 ? (
-        <div className="mb-6">
-          <div className="flex justify-between items-center mb-3">
-            <h3 className="text-xl font-semibold text-text-primary dark:text-text-primary-dark">Selected Timezones</h3>
+        <div className="mb-6 bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/5 dark:to-secondary/5 p-6 rounded-lg border border-border/20 dark:border-border-dark/20">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-base font-medium text-text-primary dark:text-text-primary-dark">Selected Timezones</h3>
             <button 
               onClick={confirmClearAllTimezones}
               className="px-3 py-1 bg-error/10 hover:bg-error/20 text-error dark:text-error-dark rounded-md border border-error/20 dark:border-error-dark/20 text-sm transition-colors flex items-center"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
               </svg>
               Clear All
             </button>
@@ -806,142 +843,232 @@ const TimezoneManager: React.FC = () => {
         </div>
       )}
       
-      {/* Save Configuration */}
-      <div className="bg-card dark:bg-card-dark p-6 rounded-lg shadow-md mb-6 border border-border/30 dark:border-border-dark">
-        <h2 className="text-xl font-semibold mb-4 text-text-primary dark:text-text-primary-dark">Save Configuration</h2>
-        
-        {saveMessage && (
-          <div className={`mb-4 p-3 rounded ${
-            saveMessage.type === 'success' ? 'bg-success/10 text-success dark:text-success-dark' : 'bg-error/10 text-error dark:text-error-dark'
-          }`}>
-            {saveMessage.text}
-          </div>
-        )}
-        
-        {!canSaveMore && !isPro && (
-          <div className="mb-4 p-3 bg-warning/10 dark:bg-warning-dark/10 text-warning dark:text-warning-dark rounded border border-warning/20 dark:border-warning-dark/20">
-            <p>You've reached the limit of 3 saved configurations on the Basic plan.</p>
-            <p className="mt-1">Upgrade to Pro for unlimited configurations and more features.</p>
-            <button className="mt-2 bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white px-3 py-1 rounded transition-colors">
-              Upgrade to Pro
-            </button>
-          </div>
-        )}
-        
-        {/* Display button to update selected configuration if one is active */}
-        {selectedConfigToUpdate && (
-          <div className="mb-4 p-3 bg-primary/5 dark:bg-primary-light/10 border border-primary/20 dark:border-primary-light/20 rounded text-text-primary dark:text-text-primary-dark flex justify-between items-center">
-            <div>
-              <p>Currently editing: <span className="font-medium">{savedConfigs.find(c => c._id === selectedConfigToUpdate)?.name}</span></p>
-              <p className="text-sm text-text-secondary dark:text-text-secondary-dark mt-1">
-                You can save your changes to update this configuration
-              </p>
-            </div>
-            <button 
-              className="ml-4 px-4 py-2 bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white rounded transition-colors"
-              onClick={() => confirmSaveConfig(selectedConfigToUpdate)}
-              disabled={isSaving}
-            >
-              {isSaving ? 'Saving...' : 'Update'}
-            </button>
-          </div>
-        )}
-        
-        <div className="flex space-x-2">
-          <input 
-            type="text"
-            className="flex-1 p-2 border border-border dark:border-border-dark rounded-md bg-background dark:bg-background-dark/70 text-text-primary dark:text-text-primary-dark focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light"
-            placeholder="Configuration name"
-            value={configName}
-            onChange={(e) => setConfigName(e.target.value)}
-            disabled={!canSaveMore || isSaving}
-          />
-          <button 
-            className="bg-primary dark:bg-primary-light hover:bg-primary/90 dark:hover:bg-primary-light/90 text-white px-4 py-2 rounded transition-colors disabled:bg-text-secondary/30 dark:disabled:bg-text-secondary/30 disabled:text-text-secondary/50 dark:disabled:text-text-secondary-dark/50"
-            onClick={handleSaveConfig}
-            disabled={isSaving || !canSaveMore}
-          >
-            {isSaving ? 'Saving...' : 'Save As New'}
-          </button>
-        </div>
-        
-        {/* Saved configurations list */}
-        <div className="mt-6">
-          <h3 className="font-medium mb-3 text-text-primary dark:text-text-primary-dark">Your Saved Configurations {savedConfigs.length > 0 && `(${savedConfigs.length}${!isPro ? '/3' : ''})`}</h3>
-          
-          {isLoading ? (
-            <div className="text-center py-4">
-              <p className="text-text-secondary dark:text-text-secondary-dark">Loading saved configurations...</p>
-            </div>
-          ) : savedConfigs.length > 0 ? (
-            <ul className="space-y-2">
-              {savedConfigs.map(config => (
-                <li key={config._id} className="flex justify-between items-center p-3 bg-background/80 dark:bg-background-dark/30 rounded border border-border dark:border-border-dark">
-                  <div>
-                    <span className="font-medium text-text-primary dark:text-text-primary-dark">{config.name}</span>
-                    {config.isDefault && (
-                      <span className="ml-2 bg-success/10 dark:bg-success-dark/10 text-success dark:text-success-dark text-xs px-1.5 py-0.5 rounded">Default</span>
-                    )}
-                    <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1">
-                      {config.timezones.length} timezone{config.timezones.length !== 1 ? 's' : ''} • 
-                      Last updated: {new Date(config.updatedAt || '').toLocaleDateString()}
-                    </div>
-                  </div>
-                  <div className="flex items-center">
-                    <button 
-                      className={`p-1.5 rounded-full mr-2 ${
-                        config.isDefault ? 
-                        'text-yellow-500 dark:text-yellow-400' : 
-                        'text-text-secondary dark:text-text-secondary-dark hover:text-yellow-500 dark:hover:text-yellow-400'
-                      }`}
-                      onClick={() => handleSetDefaultConfig(config._id as string)}
-                      title={config.isDefault ? "Default configuration" : "Set as default"}
-                      aria-label={config.isDefault ? "Default configuration" : "Set as default"}
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill={config.isDefault ? "currentColor" : "none"} stroke="currentColor" strokeWidth={config.isDefault ? "0" : "1.5"}>
-                        <path fillRule="evenodd" d="M10 15.27L16.18 19l-1.64-7.03L20 7.24l-7.19-.61L10 0 7.19 6.63 0 7.24l5.46 4.73L3.82 19z" clipRule="evenodd" />
-                      </svg>
-                    </button>
-                    <button 
-                      className="p-1.5 rounded-full mr-2 text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light"
-                      onClick={() => handleEditConfigName(config)}
-                      title="Edit name"
-                      aria-label="Edit configuration name"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-                      </svg>
-                    </button>
-                    <button 
-                      className="p-1.5 rounded-full mr-2 text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light"
-                      onClick={() => handleLoadConfig(config._id as string)}
-                      title="Load configuration"
-                      aria-label="Load configuration"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                        <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-                      </svg>
-                    </button>
-                    <button 
-                      className="p-1.5 rounded-full text-text-secondary dark:text-text-secondary-dark hover:text-error dark:hover:text-error-dark"
-                      onClick={() => confirmDeleteConfig(config._id as string)}
-                      title="Delete configuration"
-                      aria-label="Delete configuration"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
-                      </svg>
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="text-center py-4 bg-background/80 dark:bg-background-dark/30 rounded border border-border dark:border-border-dark">
-              <p className="text-text-secondary dark:text-text-secondary-dark">No saved configurations yet</p>
+      {/* Save Config - Redesigned */}
+      <div className="bg-card dark:bg-card-dark rounded-lg shadow-sm border border-border/20 dark:border-border-dark/30 overflow-hidden mb-6">
+        <div className="flex justify-between items-center px-6 py-4 border-b border-border/10 dark:border-border-dark/20">
+          <h2 className="text-lg font-medium text-text-primary dark:text-text-primary-dark">Save Config</h2>
+          {saveMessage && (
+            <div className={`px-3 py-1.5 rounded text-sm flex items-center ${
+              saveMessage.type === 'success' ? 'bg-success/10 text-success dark:text-success-dark' : 'bg-error/10 text-error dark:text-error-dark'
+            }`}>
+              <span className="mr-1.5">
+                {saveMessage.type === 'success' ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 011.414 0L9 10.586 7.707 9.293a1 1 0 00-1.414-1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                )}
+              </span>
+              {saveMessage.text}
             </div>
           )}
+        </div>
+        
+        <div className="p-6">
+          {/* Pro Upgrade Notice */}
+          {!canSaveMore && !isPro && (
+            <div className="mb-5 bg-gradient-to-r from-warning/5 to-warning/10 dark:from-warning-dark/10 dark:to-warning-dark/5 rounded-lg overflow-hidden">
+              <div className="px-5 py-4 flex items-start border border-warning/20 dark:border-warning-dark/20 rounded-lg">
+                <div className="flex-shrink-0 mr-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-warning dark:text-warning-dark" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <p className="text-warning dark:text-warning-dark font-medium">You've reached the limit of 3 saved configurations on the Basic plan.</p>
+                  <p className="text-sm text-text-secondary dark:text-text-secondary-dark mt-1">Upgrade to Pro for unlimited configurations and more features.</p>
+                  <button 
+                    className="mt-3 bg-primary text-white hover:bg-primary-dark dark:bg-primary-light dark:hover:bg-primary-light/90 dark:text-background-dark px-4 py-1.5 rounded-md text-sm font-medium transition-colors duration-150"
+                    onClick={() => setShowUpgradeModal(true)}
+                  >
+                    Upgrade to Pro
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Currently Editing */}
+          {selectedConfigToUpdate && (
+            <div className="mb-5 bg-primary/5 dark:bg-primary-light/10 rounded-lg overflow-hidden">
+              <div className="px-5 py-4 flex justify-between items-center border border-primary/20 dark:border-primary-light/20 rounded-lg">
+                <div>
+                  <div className="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-primary dark:text-primary-light mr-2" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                    </svg>
+                    <span className="text-text-primary dark:text-text-primary-dark">
+                      Editing: <span className="font-medium">{savedConfigs.find(c => c._id === selectedConfigToUpdate)?.name}</span>
+                    </span>
+                  </div>
+                  <p className="text-sm text-text-secondary dark:text-text-secondary-dark mt-1 ml-7">
+                    Save changes to update this configuration
+                  </p>
+                </div>
+                <button 
+                  className="flex items-center px-4 py-1.5 bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90 text-white dark:text-background-dark rounded-md transition-colors text-sm font-medium"
+                  onClick={() => confirmSaveConfig(selectedConfigToUpdate)}
+                  disabled={isSaving}
+                >
+                  {isSaving ? (
+                    <>
+                      <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Saving
+                    </>
+                  ) : (
+                    <>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.707-9.293a1 1 0 011.414 0L9 10.586 7.707 9.293a1 1 0 00-1.414-1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      Update
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Save As New */}
+          <div className="flex space-x-2">
+            <div className="relative flex-1">
+              <input 
+                type="text"
+                className="w-full p-2.5 pl-10 border border-border dark:border-border-dark rounded-md bg-background dark:bg-background-dark/70 text-text-primary dark:text-text-primary-dark focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light transition-all"
+                placeholder="New configuration name"
+                value={configName}
+                onChange={(e) => setConfigName(e.target.value)}
+                disabled={!canSaveMore || isSaving}
+              />
+              <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary dark:text-text-secondary-dark">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M5 4a1 1 0 00-2 0v7.268a2 2 0 000 3.464V16a1 1 0 102 0v-1.268a2 2 0 000-3.464V4zM11 4a1 1 0 10-2 0v1.268a2 2 0 000 3.464V16a1 1 0 102 0V8.732a2 2 0 000-3.464V4zM16 3a1 1 0 011 1v7.268a2 2 0 010 3.464V16a1 1 0 11-2 0v-1.268a2 2 0 010-3.464V4a1 1 0 011-1z" />
+                </svg>
+              </span>
+            </div>
+            <button 
+              className="bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90 text-white dark:text-background-dark px-4 py-2.5 rounded-md transition-colors font-medium flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={handleSaveConfig}
+              disabled={isSaving || !canSaveMore || !configName.trim()}
+            >
+              {isSaving ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.707-9.293a1 1 0 011.414 0L9 10.586 7.707 9.293a1 1 0 00-1.414-1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  Save As New
+                </>
+              )}
+            </button>
+          </div>
+          
+          {/* Saved configurations list */}
+          <div className="mt-6 border-t border-border/10 dark:border-border-dark/20 pt-5">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-medium text-text-primary dark:text-text-primary-dark flex items-center">
+                Your Saved Configs 
+                {savedConfigs.length > 0 && (
+                  <span className="ml-2 bg-primary/10 dark:bg-primary-light/10 text-primary dark:text-primary-light text-xs px-2 py-0.5 rounded-full">
+                    {savedConfigs.length}{!isPro ? '/3' : ''}
+                  </span>
+                )}
+              </h3>
+            </div>
+            
+            {isLoading ? (
+              <div className="text-center py-6">
+                <p className="text-text-secondary dark:text-text-secondary-dark">Loading saved configurations...</p>
+              </div>
+            ) : savedConfigs.length > 0 ? (
+              <div className="grid gap-3">
+                {savedConfigs.map(config => (
+                  <div key={config._id} 
+                    className={`border ${selectedConfigToUpdate === config._id ? 'border-primary dark:border-primary-light' : 'border-border/20 dark:border-border-dark/30'} rounded-md p-3 relative transition-all hover:shadow-sm ${selectedConfigToUpdate === config._id ? 'bg-primary/5 dark:bg-primary-light/5' : 'bg-background/50 dark:bg-background-dark/20'}`}
+                  >
+                    <div className="flex justify-between">
+                      <div className="flex-1 mr-4">
+                        <div className="flex items-center">
+                          <span className="font-medium text-text-primary dark:text-text-primary-dark mr-2">{config.name}</span>
+                          {config.isDefault && (
+                            <span className="bg-yellow-100 dark:bg-yellow-800/40 text-yellow-600 dark:text-yellow-400 text-xs px-1.5 py-0.5 rounded">
+                              Default
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-text-secondary dark:text-text-secondary-dark mt-1 flex items-center">
+                          <span className="mr-2">{config.timezones.length} timezone{config.timezones.length !== 1 ? 's' : ''}</span>
+                          <span className="w-1 h-1 rounded-full bg-border dark:bg-border-dark inline-block mr-2"></span>
+                          <span>Updated {new Date(config.updatedAt || '').toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center space-x-1">
+                        <button 
+                          className={`p-1.5 rounded-full ${
+                            config.isDefault ? 
+                            'text-yellow-500 dark:text-yellow-400' : 
+                            'text-text-secondary dark:text-text-secondary-dark hover:text-yellow-500 dark:hover:text-yellow-400'
+                          }`}
+                          onClick={() => handleSetDefaultConfig(config._id as string)}
+                          title={config.isDefault ? "Default configuration" : "Set as default"}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill={config.isDefault ? "currentColor" : "none"} stroke="currentColor" strokeWidth={config.isDefault ? "0" : "1.5"}>
+                            <path fillRule="evenodd" d="M10 15.27L16.18 19l-1.64-7.03L20 7.24l-7.19-.61L10 0 7.19 6.63 0 7.24l5.46 4.73L3.82 19z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                        <button 
+                          className="p-1.5 rounded-full text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light"
+                          onClick={() => handleEditConfigName(config)}
+                          title="Edit name"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                          </svg>
+                        </button>
+                        <button 
+                          className="p-1.5 rounded-full text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light"
+                          onClick={() => handleLoadConfig(config._id as string)}
+                          title="Load configuration"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                            <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                        <button 
+                          className="p-1.5 rounded-full text-text-secondary dark:text-text-secondary-dark hover:text-error dark:hover:text-error-dark"
+                          onClick={() => confirmDeleteConfig(config._id as string)}
+                          title="Delete configuration"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-6 bg-background/50 dark:bg-background-dark/20 rounded-lg border border-border/20 dark:border-border-dark/30">
+                <p className="text-text-secondary dark:text-text-secondary-dark">You don't have any saved configurations yet</p>
+                <p className="text-sm text-text-tertiary dark:text-text-tertiary-dark mt-1">Save your current setup to access it later</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
       
@@ -992,6 +1119,9 @@ const TimezoneManager: React.FC = () => {
         cancelText="Cancel"
         type="danger"
       />
+      
+      {/* Upgrade Modal */}
+      <UpgradeModal isOpen={showUpgradeModal} onClose={() => setShowUpgradeModal(false)} />
     </div>
   );
 };

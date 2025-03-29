@@ -150,6 +150,13 @@ export interface DashboardStats {
   recentSessionsCount: number;
   activeFavoritesCount: number;
   lastActiveDate?: string;
+  activeMeetingCount: number;
+  daysActive: number;
+  recentActivity: Array<{
+    description: string;
+    type: string;
+    timestamp: string;
+  }>;
 }
 
 export const dashboardApi = {

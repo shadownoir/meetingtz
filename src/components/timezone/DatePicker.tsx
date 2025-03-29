@@ -5,9 +5,16 @@ import { useSettings } from '../../context/SettingsContext';
 interface DatePickerProps {
   selectedDate: DateTime;
   onDateChange: (date: DateTime) => void;
+  hideTitle?: boolean;
+  noBorder?: boolean;
 }
 
-const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) => {
+const DatePicker: React.FC<DatePickerProps> = ({ 
+  selectedDate, 
+  onDateChange,
+  hideTitle = false,
+  noBorder = false
+}) => {
   const { isWeekendDay } = useSettings();
   
   // Format date for input field
@@ -41,11 +48,16 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
   const dayNumber = selectedDate.weekday % 7; // Convert to 0-based (0 = Sunday, 6 = Saturday) to match settings format
   const isWeekend = isWeekendDay(dayNumber);
   
+  const containerClasses = `${noBorder ? '' : 'bg-card dark:bg-card-dark p-6 rounded-card shadow-card border border-border/30 dark:border-border-dark'}`;
+  
   return (
-    <div className="bg-card dark:bg-card-dark p-6 rounded-card shadow-card border border-border/30 dark:border-border-dark">
-      <h2 className="text-xl font-display font-semibold tracking-tight text-text-primary dark:text-text-primary-dark mb-5">Date Selection</h2>
+    <div className={containerClasses}>
+      {!hideTitle && (
+        <h2 className="text-xl font-display font-semibold tracking-tight text-text-primary dark:text-text-primary-dark mb-5">Date Selection</h2>
+      )}
       
       <div className="flex flex-col md:flex-row md:items-center mb-5 bg-background dark:bg-background-dark/50 rounded-md p-3 border border-border/20 dark:border-border-dark/20">
+        {!hideTitle && (
         <div className="flex-1 mb-4 md:mb-0">
           <p className="text-lg font-display font-medium text-text-primary dark:text-text-primary-dark">
             {selectedDate.toFormat('MMMM d, yyyy')}
@@ -54,8 +66,9 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
             </span>
           </p>
         </div>
+        )}
         
-        <div className="flex space-x-2 items-center">
+        <div className="flex justify-center w-full space-x-2 items-center">
           <button 
             onClick={handlePreviousDay}
             className="p-2 text-text-secondary dark:text-text-secondary-dark hover:text-primary dark:hover:text-primary-light hover:bg-primary/5 dark:hover:bg-primary/10 rounded-full transition-colors duration-150"
@@ -66,10 +79,10 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
             </svg>
           </button>
           
-          <div className="relative">
+          <div className="relative flex-grow max-w-[170px]">
             <input 
               type="date" 
-              className="py-1.5 px-3 border border-border dark:border-border-dark rounded focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light transition-all duration-150 bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark dark:[color-scheme:dark]"
+              className="w-full py-1.5 px-3 border border-border dark:border-border-dark rounded focus:border-primary dark:focus:border-primary-light focus:ring-1 focus:ring-primary dark:focus:ring-primary-light transition-all duration-150 bg-white dark:bg-background-dark text-text-primary dark:text-text-primary-dark dark:[color-scheme:dark]"
               value={formattedDate}
               onChange={handleDateChange}
               aria-label="Select date"
@@ -88,41 +101,34 @@ const DatePicker: React.FC<DatePickerProps> = ({ selectedDate, onDateChange }) =
         </div>
       </div>
       
-      <div className="flex justify-between items-center">
-        <div className="flex space-x-3">
+      <div className="flex justify-center items-center">
+        <div className="flex space-x-6">
           <button 
             onClick={handleToday}
-            className="text-sm text-primary dark:text-primary-light hover:bg-primary/5 dark:hover:bg-primary/10 px-2.5 py-1 rounded transition-colors duration-150 flex items-center"
+            className="flex items-center px-2 py-1 rounded transition-colors duration-150"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-            </svg>
-            Today
+            <span className="bg-primary text-white dark:bg-primary-light dark:text-background-dark px-1.5 py-1.5 rounded mr-2 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+              </svg>
+            </span>
+            <span className="text-sm text-primary dark:text-primary-light">Today</span>
           </button>
           
           <button 
             onClick={() => onDateChange(DateTime.now().plus({ days: 1 }))}
-            className="text-sm text-primary dark:text-primary-light hover:bg-primary/5 dark:hover:bg-primary/10 px-2.5 py-1 rounded transition-colors duration-150"
+            className="text-sm text-text-secondary dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-background-dark/80 px-2.5 py-1 rounded transition-colors duration-150"
           >
             Tomorrow
           </button>
           
           <button 
-            onClick={() => onDateChange(DateTime.now().plus({ days: 7 }))}
-            className="text-sm text-primary dark:text-primary-light hover:bg-primary/5 dark:hover:bg-primary/10 px-2.5 py-1 rounded transition-colors duration-150"
+            onClick={() => onDateChange(DateTime.now().plus({ weeks: 1 }))}
+            className="text-sm text-text-secondary dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-background-dark/80 px-2.5 py-1 rounded transition-colors duration-150"
           >
             Next Week
           </button>
         </div>
-        
-        {isWeekend && (
-          <div className="text-sm flex items-center text-warning dark:text-warning-dark bg-warning/5 dark:bg-warning-dark/10 px-3 py-1 rounded-full">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
-            Weekend day
-          </div>
-        )}
       </div>
     </div>
   );

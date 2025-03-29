@@ -182,18 +182,30 @@ const TimezoneSearch: React.FC<TimezoneSearchProps> = ({ onSelect }) => {
           Quick Add
         </div>
         <div className="flex flex-wrap gap-2">
-          {POPULAR_TIMEZONES_DATA.slice(0, 6).map((timezone, index) => (
-            <button
-              key={index}
-              className="px-3.5 py-1.5 bg-background dark:bg-background-dark/50 hover:bg-background-light dark:hover:bg-background-dark border border-border/50 dark:border-border-dark/50 hover:border-border dark:hover:border-border-dark rounded-card text-sm text-text-primary dark:text-text-primary-dark transition-all duration-150 hover:shadow-sm"
-              onClick={() => handleSelect(timezone)}
-            >
-              <span className="flex items-center">
-                <span className="mr-1.5">{timezone.city}</span>
-                <span className="text-xs text-text-secondary/80 dark:text-text-secondary-dark/80">{timezone.offset}</span>
-              </span>
-            </button>
-          ))}
+          {/* 2 from US, 2 from Europe, 2 from Asia */}
+          {[
+            'America/New_York',
+            'America/Los_Angeles',
+            'Europe/London',
+            'Europe/Berlin',
+            'Asia/Tokyo',
+            'Asia/Singapore'
+          ].map((identifier) => {
+            const timezone = POPULAR_TIMEZONES_DATA.find(tz => tz.identifier === identifier);
+            if (!timezone) return null;
+            return (
+              <button
+                key={identifier}
+                className="px-3.5 py-1.5 bg-background dark:bg-background-dark/50 hover:bg-background-light dark:hover:bg-background-dark border border-border/50 dark:border-border-dark/50 hover:border-border dark:hover:border-border-dark rounded-card text-sm text-text-primary dark:text-text-primary-dark transition-all duration-150 hover:shadow-sm"
+                onClick={() => handleSelect(timezone)}
+              >
+                <span className="flex items-center">
+                  <span className="mr-1.5">{timezone.city}</span>
+                  <span className="text-xs text-text-secondary/80 dark:text-text-secondary-dark/80">{timezone.offset}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

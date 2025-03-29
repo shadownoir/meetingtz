@@ -838,14 +838,18 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                 
                 {/* Current time indicator */}
                 <div 
-                  className="absolute top-0 bottom-0 w-[2px] bg-rose-500 dark:bg-rose-400 z-30 pointer-events-none"
+                  className="absolute top-0 bottom-0 w-[1px] bg-gradient-to-b from-blue-400 via-indigo-500 to-blue-400/70 z-30 pointer-events-none animate-pulse"
                   style={{ 
                     left: `${getCurrentTimePosition(timezone.identifier)}%`,
-                    boxShadow: '0 0 4px rgba(244, 63, 94, 0.6)'
+                    boxShadow: '0 0 4px rgba(79, 70, 229, 0.6)'
                   }}
                 >
                   {/* Top indicator */}
-                  <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-rose-500 dark:bg-rose-400 rounded-full shadow-md"></div>
+                  <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 flex flex-col items-center">
+                    <div className="w-2.5 h-2.5 bg-indigo-500 dark:bg-indigo-400 rounded-full shadow-md flex items-center justify-center">
+                      <div className="w-1 h-1 bg-white rounded-full"></div>
+                    </div>
+                  </div>
                 </div>
                 
                 {/* Meetings rendered on top of the background */}
@@ -957,11 +961,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                       {isHovered && (
                         <div className="text-xs font-mono text-text-primary dark:text-text-primary-dark font-medium">
                           {timeFormat === '12h' 
-                            ? localHour === 0 ? '12AM' : 
-                              localHour > 12 ? `${localHour - 12}PM` : 
-                              localHour === 12 ? '12PM' : 
-                              `${localHour}AM`
-                            : `${localHour.toString().padStart(2, '0')}:00`
+                            ? localHour === 0 ? '12' : 
+                              localHour > 12 ? `${localHour - 12}` : 
+                              localHour === 12 ? '12' : 
+                              `${localHour}`
+                            : `${localHour.toString().padStart(2, '0')}`
                           }
                         </div>
                       )}
@@ -1016,12 +1020,12 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                       onMouseMove={() => handleMouseMove(index)}
                     >
                       <div 
-                        className={`h-4 ${isAllWorkingHours ? 'bg-yellow-500' : 'bg-primary'} dark:${isAllWorkingHours ? 'bg-yellow-400' : 'bg-primary-light'} rounded relative`} 
-                        style={{ opacity }}
+                        className={`h-4 ${data.count === timezones.length ? 'bg-yellow-500 dark:bg-yellow-400' : isAllWorkingHours ? 'bg-primary/70 dark:bg-primary-light/70' : 'bg-primary dark:bg-primary-light'} rounded relative`} 
+                        style={{ opacity: data.count === timezones.length ? 1 : opacity }}
                       >
                         {data.count > 0 && (
                           <span className={`absolute inset-0 flex items-center justify-center text-xs font-medium ${
-                            opacity > 0.6 ? 'text-white dark:text-white' : 'text-primary dark:text-primary-light'
+                            data.count === timezones.length ? 'text-gray-900 dark:text-gray-900' : opacity > 0.6 ? 'text-white dark:text-white' : 'text-primary dark:text-primary-light'
                           }`}>
                             {data.count === timezones.length ? 'All' : data.count}
                           </span>

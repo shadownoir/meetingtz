@@ -99,13 +99,13 @@ const SettingsPage: React.FC = () => {
   
   if (isLoading) {
     return (
-      <div className="container mx-auto max-w-4xl px-4 py-8">
-        <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border dark:border-border-dark">
+      <div className="container mx-auto max-w-6xl px-4 py-8">
+        <div className="bg-card dark:bg-card-dark p-8 rounded-lg shadow-md border border-border/30 dark:border-border-dark/30">
           <div className="animate-pulse flex flex-col space-y-4">
-            <div className="h-8 bg-border dark:bg-border-dark rounded w-1/4"></div>
-            <div className="h-4 bg-border dark:bg-border-dark rounded w-full"></div>
-            <div className="h-4 bg-border dark:bg-border-dark rounded w-5/6"></div>
-            <div className="h-24 bg-border dark:bg-border-dark rounded w-full"></div>
+            <div className="h-8 bg-border/50 dark:bg-border-dark/50 rounded w-1/4"></div>
+            <div className="h-4 bg-border/50 dark:bg-border-dark/50 rounded w-full"></div>
+            <div className="h-4 bg-border/50 dark:bg-border-dark/50 rounded w-5/6"></div>
+            <div className="h-24 bg-border/50 dark:bg-border-dark/50 rounded w-full"></div>
           </div>
         </div>
       </div>
@@ -113,9 +113,9 @@ const SettingsPage: React.FC = () => {
   }
   
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-8">
+    <div className="container mx-auto max-w-6xl px-4 py-8">
       {/* Page header with background */}
-      <div className="bg-gradient-to-r from-primary to-secondary text-white p-12 rounded-card mb-12 relative overflow-hidden">
+      <div className="bg-gradient-to-r from-primary to-secondary text-white p-12 rounded-lg mb-8 relative overflow-hidden">
         {/* Decorative elements */}
         <div className="absolute top-10 left-10 w-32 h-32 bg-white opacity-10 rounded-full"></div>
         <div className="absolute bottom-10 right-10 w-48 h-48 bg-accent opacity-10 rounded-full"></div>
@@ -127,28 +127,45 @@ const SettingsPage: React.FC = () => {
         </div>
       </div>
       
-      {/* Form */}
-      <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border dark:border-border-dark">
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Theme Section */}
-          <div>
-            <h2 className="text-xl font-display font-semibold mb-6 text-text-primary dark:text-text-primary-dark">
-              Appearance
-            </h2>
-            <div className="space-y-6">
+      {/* Success message */}
+      {successMessage && (
+        <div className="fixed bottom-4 right-4 bg-success dark:bg-success-dark text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center space-x-2 animate-fade-in-up">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+          </svg>
+          <span>{successMessage}</span>
+        </div>
+      )}
+      
+      <form onSubmit={handleSubmit}>
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+          {/* Left column - Appearance settings */}
+          <div className="lg:col-span-2">
+            <div className="bg-card dark:bg-card-dark p-8 rounded-lg shadow-md border border-border/30 dark:border-border-dark/30 h-full">
+              <div className="flex items-center mb-8">
+                <div className="bg-primary/10 dark:bg-primary-light/10 p-3 rounded-lg mr-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary dark:text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-display font-semibold text-text-primary dark:text-text-primary-dark">
+                  Appearance
+                </h2>
+              </div>
+
               {/* Theme Toggle */}
-              <div>
-                <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
+              <div className="mb-10">
+                <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-4">
                   Theme
                 </label>
-                <div className="flex space-x-4">
+                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
                   <button
                     type="button"
                     onClick={() => setTheme('light')}
-                    className={`px-4 py-3 rounded-md flex items-center justify-center w-40 border ${
+                    className={`px-6 py-3 rounded-lg flex items-center justify-center border transition-all ${
                       theme === 'light'
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border dark:border-border-dark'
+                        ? 'bg-primary text-white border-primary shadow-md'
+                        : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border/50 dark:border-border-dark/50 hover:border-primary/50 dark:hover:border-primary-light/50'
                     }`}
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -159,10 +176,10 @@ const SettingsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setTheme('dark')}
-                    className={`px-4 py-3 rounded-md flex items-center justify-center w-40 border ${
+                    className={`px-6 py-3 rounded-lg flex items-center justify-center border transition-all ${
                       theme === 'dark'
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border dark:border-border-dark'
+                        ? 'bg-primary text-white border-primary shadow-md'
+                        : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border/50 dark:border-border-dark/50 hover:border-primary/50 dark:hover:border-primary-light/50'
                     }`}
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -172,193 +189,186 @@ const SettingsPage: React.FC = () => {
                   </button>
                 </div>
               </div>
-              
+
               {/* Time Format */}
-              <div>
-                <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
+              <div className="mb-10">
+                <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-4">
                   Time Format
                 </label>
-                <div className="flex space-x-4">
+                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
                   <button
                     type="button"
                     onClick={() => setTimeFormat('12h')}
-                    className={`px-4 py-3 rounded-md flex items-center justify-center w-40 border ${
+                    className={`px-6 py-3 rounded-lg min-w-[140px] flex items-center justify-center border transition-all ${
                       timeFormat === '12h'
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border dark:border-border-dark'
+                        ? 'bg-primary text-white border-primary shadow-md'
+                        : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border/50 dark:border-border-dark/50 hover:border-primary/50 dark:hover:border-primary-light/50'
                     }`}
                   >
-                    12-hour (AM/PM)
+                    <span className="font-medium">12-hour</span>
+                    <span className="text-sm ml-2 opacity-75">(AM/PM)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setTimeFormat('24h')}
-                    className={`px-4 py-3 rounded-md flex items-center justify-center w-40 border ${
+                    className={`px-6 py-3 rounded-lg min-w-[140px] flex items-center justify-center border transition-all ${
                       timeFormat === '24h'
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border dark:border-border-dark'
+                        ? 'bg-primary text-white border-primary shadow-md'
+                        : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border/50 dark:border-border-dark/50 hover:border-primary/50 dark:hover:border-primary-light/50'
                     }`}
                   >
-                    24-hour
+                    <span className="font-medium">24-hour</span>
                   </button>
                 </div>
               </div>
+
+              {/* Notifications toggle */}
+              <div className="mt-10">
+                <label className="flex items-center space-x-3 cursor-not-allowed opacity-70">
+                  <div className="relative">
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={browserNotifications}
+                      disabled
+                      onChange={() => {}}
+                    />
+                    <div className={`w-10 h-5 rounded-full transition bg-border dark:bg-border-dark`}></div>
+                    <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform transform`}></div>
+                  </div>
+                  <span className="text-text-primary dark:text-text-primary-dark font-medium">Enable browser notifications</span>
+                  <span className="text-[10px] inline-flex items-center justify-center px-1.5 py-0.5 bg-orange-500 text-white rounded-full whitespace-nowrap ml-1">Coming Soon</span>
+                </label>
+                <p className="mt-1 ml-13 text-text-secondary dark:text-text-secondary-dark text-sm">
+                  Get notified when important events occur (feature in development)
+                </p>
+              </div>
             </div>
           </div>
-          
-          {/* Working Hours Section */}
-          <div className="pt-6 border-t border-border dark:border-border-dark">
-            <h2 className="text-xl font-display font-semibold mb-6 text-text-primary dark:text-text-primary-dark">
-              Working Hours
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Default Start Time */}
-              <div>
-                <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
-                  Default Start Time
-                </label>
-                <div className="relative">
-                  <input
-                    type="time"
-                    value={defaultStartTime}
-                    onChange={(e) => setDefaultStartTime(e.target.value)}
-                    className="w-full px-4 py-3 rounded-md border border-border dark:border-border-dark bg-background dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light_dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8"
-                  />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary dark:text-text-secondary-dark">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <circle cx="10" cy="10" r="7.5" />
-                      <path d="M10 5.5V10L12.5 12.5" />
+
+          {/* Right column - Time & Schedule settings */}
+          <div className="lg:col-span-3">
+            <div className="bg-card dark:bg-card-dark p-8 rounded-lg shadow-md border border-border/30 dark:border-border-dark/30 h-full">
+              {/* Default Working Hours */}
+              <div className="mb-12">
+                <div className="flex items-center mb-8">
+                  <div className="bg-primary/10 dark:bg-primary-light/10 p-3 rounded-lg mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary dark:text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
-                  <div className="text-text-secondary dark:text-text-secondary-dark mt-2">
-                    Current value: {formatTime(defaultStartTime)}
+                  <h2 className="text-xl font-display font-semibold text-text-primary dark:text-text-primary-dark">
+                    Working Hours
+                  </h2>
+                </div>
+                
+                <p className="text-text-secondary dark:text-text-secondary-dark mb-6">
+                  Set your default working hours. These will be used as the default when adding new timezones.
+                </p>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div>
+                    <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
+                      Start Time
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="time"
+                        value={defaultStartTime}
+                        onChange={(e) => setDefaultStartTime(e.target.value)}
+                        className="w-full px-4 py-2 border border-border dark:border-border-dark rounded-lg bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-light focus:border-transparent"
+                      />
+                      <div className="absolute right-3 top-2.5 text-text-secondary dark:text-text-secondary-dark">
+                        {formatTime(defaultStartTime)}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
+                      End Time
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="time"
+                        value={defaultEndTime}
+                        onChange={(e) => setDefaultEndTime(e.target.value)}
+                        className="w-full px-4 py-2 border border-border dark:border-border-dark rounded-lg bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-light focus:border-transparent"
+                      />
+                      <div className="absolute right-3 top-2.5 text-text-secondary dark:text-text-secondary-dark">
+                        {formatTime(defaultEndTime)}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
               
-              {/* Default End Time */}
+              {/* Weekend Days Section */}
               <div>
-                <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-2">
-                  Default End Time
-                </label>
-                <div className="relative">
-                  <input
-                    type="time"
-                    value={defaultEndTime}
-                    onChange={(e) => setDefaultEndTime(e.target.value)}
-                    className="w-full px-4 py-3 rounded-md border border-border dark:border-border-dark bg-background dark:bg-card-dark text-text-primary dark:text-text-primary-dark [color-scheme:light_dark] appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:bottom-0 [&::-webkit-calendar-picker-indicator]:w-8"
-                  />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary dark:text-text-secondary-dark">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <circle cx="10" cy="10" r="7.5" />
-                      <path d="M10 5.5V10L12.5 12.5" />
+                <div className="flex items-center mb-8">
+                  <div className="bg-primary/10 dark:bg-primary-light/10 p-3 rounded-lg mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary dark:text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                   </div>
-                  <div className="text-text-secondary dark:text-text-secondary-dark mt-2">
-                    Current value: {formatTime(defaultEndTime)}
-                  </div>
+                  <h2 className="text-xl font-display font-semibold text-text-primary dark:text-text-primary-dark">
+                    Weekend Days
+                  </h2>
+                </div>
+                
+                <p className="text-text-secondary dark:text-text-secondary-dark mb-6">
+                  Select your weekend days. These will be highlighted in the timezone visualizer.
+                </p>
+                
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  {daysOfWeek.map((day) => (
+                    <button
+                      key={day.value}
+                      type="button"
+                      onClick={() => toggleWeekendDay(day.value)}
+                      className={`px-4 py-3 rounded-lg flex items-center justify-center border transition-all ${
+                        weekendDays.includes(day.value)
+                          ? 'bg-primary/10 dark:bg-primary-light/10 text-primary dark:text-primary-light border-primary/30 dark:border-primary-light/30'
+                          : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border/50 dark:border-border-dark/50 hover:border-primary/30 dark:hover:border-primary-light/30'
+                      }`}
+                    >
+                      {weekendDays.includes(day.value) && (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                      )}
+                      {day.label}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
           </div>
-          
-          {/* Weekend Days Section */}
-          <div className="pt-6 border-t border-border dark:border-border-dark">
-            <h2 className="text-xl font-display font-semibold mb-6 text-text-primary dark:text-text-primary-dark">
-              Weekend Days
-            </h2>
-            <div>
-              <label className="block text-text-primary dark:text-text-primary-dark font-medium mb-4">
-                Select days to mark as weekend
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                {daysOfWeek.map((day) => (
-                  <button
-                    key={day.value}
-                    type="button"
-                    onClick={() => toggleWeekendDay(day.value)}
-                    className={`px-4 py-3 rounded-md border ${
-                      weekendDays.includes(day.value)
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-card dark:bg-card-dark text-text-primary dark:text-text-primary-dark border-border dark:border-border-dark'
-                    }`}
-                  >
-                    {day.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-          
-          {/* Notifications Section */}
-          <div className="pt-6 border-t border-border dark:border-border-dark">
-            <h2 className="text-xl font-display font-semibold mb-6 text-text-primary dark:text-text-primary-dark">
-              Notifications
-            </h2>
-            <div>
-              <label className="flex items-center space-x-3 cursor-pointer">
-                <div className="relative">
-                  <input
-                    type="checkbox"
-                    checked={browserNotifications}
-                    onChange={(e) => setBrowserNotifications(e.target.checked)}
-                    className="sr-only"
-                  />
-                  <div className={`block w-14 h-8 rounded-full ${browserNotifications ? 'bg-primary' : 'bg-border dark:bg-border-dark'} transition-colors duration-200`}></div>
-                  <div className={`absolute left-1 top-1 w-6 h-6 rounded-full bg-white transition-transform duration-200 transform ${browserNotifications ? 'translate-x-6' : ''}`}></div>
-                </div>
-                <span className="text-text-primary dark:text-text-primary-dark font-medium">Enable browser notifications</span>
-              </label>
-              <p className="text-text-secondary dark:text-text-secondary-dark mt-2 ml-16">
-                Receive notifications for meeting reminders and important alerts.
-              </p>
-            </div>
-          </div>
-          
-          {/* Submit Button */}
-          <div className="pt-6 border-t border-border dark:border-border-dark">
-            <div className="flex items-center justify-between">
-              <button
-                type="submit"
-                disabled={isFormSubmitting}
-                className="px-8 py-3 bg-primary text-white font-semibold rounded-card hover:bg-primary-light transition-colors duration-200 shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {isFormSubmitting ? (
-                  <div className="flex items-center">
-                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Saving...
-                  </div>
-                ) : (
-                  'Save Settings'
-                )}
-              </button>
-              
-              {successMessage && (
-                <div className="text-success dark:text-success-dark flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  {successMessage}
-                </div>
-              )}
-            </div>
-          </div>
-        </form>
-      </div>
-      
-      {/* Additional Settings Info */}
-      <div className="mt-8 bg-background dark:bg-background-dark p-6 rounded-card border border-border dark:border-border-dark text-text-secondary dark:text-text-secondary-dark">
-        <h3 className="text-text-primary dark:text-text-primary-dark font-semibold mb-2">About Settings</h3>
-        <p className="mb-4">
-          Your settings are automatically synced across all your devices. When you're logged in, your preferences will follow you everywhere you use Meeting Timezone Visualizer.
-        </p>
-        <p>
-          These settings help personalize your experience and optimize the application for your workflow. You can change them at any time.
-        </p>
-      </div>
+        </div>
+        
+        {/* Save Button Footer */}
+        <div className="sticky bottom-0 z-10 bg-background/80 dark:bg-background-dark/80 backdrop-blur-sm mt-8 -mx-4 px-4 py-4 flex justify-end border-t border-border/30 dark:border-border-dark/30">
+          <button
+            type="submit"
+            disabled={isFormSubmitting}
+            className={`px-6 py-2.5 rounded-lg bg-primary dark:bg-primary-light text-white font-medium shadow-sm hover:bg-primary/90 dark:hover:bg-primary-light/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 dark:focus:ring-primary-light/50 ${
+              isFormSubmitting ? 'opacity-70 cursor-not-allowed' : ''
+            }`}
+          >
+            {isFormSubmitting ? (
+              <span className="flex items-center">
+                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Saving...
+              </span>
+            ) : (
+              'Save Settings'
+            )}
+          </button>
+        </div>
+      </form>
     </div>
   );
 };

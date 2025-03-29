@@ -112,7 +112,7 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
   const regionColor = getRegionColor(timezone.identifier);
   
   return (
-    <div className={`bg-card dark:bg-card-dark p-5 rounded-card shadow-card hover:shadow-card-hover transition-shadow duration-200 border-l-4 ${regionColor}`}>
+    <div className={`bg-card dark:bg-card-dark p-5 rounded-card border-l-4 ${regionColor} shadow-sm dark:shadow-none transition-all duration-200 hover:bg-card/95 dark:hover:bg-card-dark/90 hover:translate-y-[-2px]`}>
       <div className="flex justify-between items-start mb-3">
         <div>
           <h3 className="font-display text-text-primary dark:text-text-primary-dark text-lg font-semibold tracking-tight">{timezone.city}, {timezone.country}</h3>
@@ -131,7 +131,7 @@ const TimezoneCard: React.FC<TimezoneCardProps> = ({
       
       <div className="flex items-center justify-between mb-4 bg-background dark:bg-background-dark/50 rounded-md p-3 border border-border/20 dark:border-border-dark/20">
         <div className="font-mono text-3xl text-text-primary dark:text-text-primary-dark font-semibold">{currentTime}</div>
-        <div className="text-sm text-text-secondary dark:text-text-secondary-dark bg-white dark:bg-background-dark px-2 py-1 rounded shadow-sm border border-border/20 dark:border-border-dark/20">
+        <div className="text-sm text-text-secondary dark:text-text-secondary-dark bg-white dark:bg-background-dark px-2 py-1 rounded border border-border/20 dark:border-border-dark/20">
           {currentDate}
         </div>
       </div>

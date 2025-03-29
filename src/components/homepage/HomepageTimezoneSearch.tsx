@@ -167,23 +167,35 @@ const HomepageTimezoneSearch: React.FC<HomepageTimezoneSearchProps> = ({ onSelec
       <div className="mt-4">
         <div className="text-sm font-medium text-text-primary dark:text-text-primary-dark mb-2 flex items-center">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5 text-secondary dark:text-primary-light" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
           </svg>
           Quick Add
         </div>
         <div className="flex flex-wrap gap-2">
-          {POPULAR_TIMEZONES_DATA.slice(0, 6).map((timezone, index) => (
-            <button
-              key={index}
-              className="px-3 py-1.5 bg-background dark:bg-background-dark/50 hover:bg-background-light dark:hover:bg-background-dark border border-border/50 dark:border-border-dark/50 hover:border-border dark:hover:border-border-dark rounded-card text-sm text-text-primary dark:text-text-primary-dark transition-all duration-150 hover:shadow-sm"
-              onClick={() => handleSelect(timezone)}
-            >
-              <span className="flex items-center">
-                <span className="mr-1.5">{timezone.city}</span>
-                <span className="text-xs text-text-secondary/80 dark:text-text-secondary-dark/80">{timezone.offset}</span>
-              </span>
-            </button>
-          ))}
+          {/* 2 from US, 2 from Europe, 2 from Asia */}
+          {[
+            'America/New_York',
+            'America/Los_Angeles',
+            'Europe/London',
+            'Europe/Berlin',
+            'Asia/Tokyo',
+            'Asia/Singapore'
+          ].map((identifier) => {
+            const timezone = POPULAR_TIMEZONES_DATA.find(tz => tz.identifier === identifier);
+            if (!timezone) return null;
+            return (
+              <button
+                key={identifier}
+                className="px-3 py-1.5 bg-background dark:bg-background-dark/50 hover:bg-background-light dark:hover:bg-background-dark border border-border/50 dark:border-border-dark/50 hover:border-border dark:hover:border-border-dark rounded-card text-sm text-text-primary dark:text-text-primary-dark transition-all duration-150 hover:shadow-sm"
+                onClick={() => handleSelect(timezone)}
+              >
+                <span className="flex items-center">
+                  <span className="mr-1.5">{timezone.city}</span>
+                  <span className="text-xs text-text-secondary/80 dark:text-text-secondary-dark/80">{timezone.offset}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ interface User {
   id: string;
   fullName: string;
   email: string;
+  isPro: boolean;
 }
 
 interface AuthContextType {

@@ -164,7 +164,7 @@ const HomePage: React.FC = () => {
         
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {/* Basic Plan */}
-          <div className="bg-card dark:bg-card-dark rounded-card border border-border/30 dark:border-border-dark/30 shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden animate-fade-in" style={{ animationDelay: '0.1s' }}>
+          <div className="bg-card dark:bg-card-dark rounded-card border border-border/30 dark:border-border-dark/30 shadow-none dark:shadow-none transition-all duration-300 overflow-hidden animate-fade-in transform hover:-translate-y-1 hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)]" style={{ animationDelay: '0.1s' }}>
             <div className="p-6 border-b border-border/30 dark:border-border-dark/30">
               <h3 className="text-2xl font-display font-semibold text-text-primary dark:text-text-primary-dark">Basic</h3>
               <div className="mt-4 flex items-baseline">
@@ -185,25 +185,13 @@ const HomePage: React.FC = () => {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
-                  <span className="text-text-primary dark:text-text-primary-dark">Basic timezone visualization</span>
-                </li>
-                <li className="flex items-start">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  <span className="text-text-primary dark:text-text-primary-dark">Single saved configuration</span>
-                </li>
-                <li className="flex items-start">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  <span className="text-text-primary dark:text-text-primary-dark">Basic meeting scheduling</span>
+                  <span className="text-text-primary dark:text-text-primary-dark">Up to 3 configurations</span>
                 </li>
                 <li className="flex items-start opacity-50">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-text-secondary dark:text-text-secondary-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                   </svg>
-                  <span className="text-text-secondary dark:text-text-secondary-dark">Team collaboration features</span>
+                  <span className="text-text-secondary dark:text-text-secondary-dark">No advertisements</span>
                 </li>
               </ul>
               <div className="mt-8">
@@ -218,18 +206,18 @@ const HomePage: React.FC = () => {
           </div>
           
           {/* Pro Plan */}
-          <div className="bg-card dark:bg-card-dark rounded-card border-2 border-primary dark:border-primary-light shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden relative animate-fade-in" style={{ animationDelay: '0.3s' }}>
+          <div className="bg-card dark:bg-card-dark rounded-card border-2 border-primary dark:border-primary-light shadow-none dark:shadow-none transition-all duration-300 overflow-hidden relative animate-fade-in transform hover:-translate-y-2 hover:shadow-[0_15px_30px_-10px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_15px_30px_-10px_rgba(0,0,0,0.7)]" style={{ animationDelay: '0.3s' }}>
             {/* Popular badge */}
-            <div className="absolute -top-1 -right-1 overflow-hidden w-28 h-28 z-10">
-              <div className="bg-primary dark:bg-primary-light text-white font-medium text-sm py-1 text-center transform rotate-45 absolute top-5 right-[-35px] w-[170px] shadow-md uppercase tracking-wider">
-                Popular
+            <div className="absolute -top-1 -right-1 overflow-hidden w-32 h-32 z-10">
+              <div className="bg-primary dark:bg-primary-light text-white dark:text-background-dark font-medium text-sm py-1.5 text-center transform rotate-45 absolute top-7 right-[-38px] w-[160px] shadow-md uppercase tracking-wider font-bold">
+                UNLIMITED
               </div>
             </div>
             
             <div className="p-6 border-b border-border/30 dark:border-border-dark/30">
               <h3 className="text-2xl font-display font-semibold text-text-primary dark:text-text-primary-dark">Pro</h3>
               <div className="mt-4 flex items-baseline">
-                <span className="text-4xl font-display font-bold text-primary dark:text-primary-light">$5</span>
+                <span className="text-4xl font-display font-bold text-primary dark:text-primary-light">$4.99</span>
                 <span className="ml-2 text-text-secondary dark:text-text-secondary-dark">/month</span>
               </div>
               <p className="mt-2 text-text-secondary dark:text-text-secondary-dark">Enhanced features for teams and power users</p>
@@ -246,31 +234,19 @@ const HomePage: React.FC = () => {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
-                  <span className="text-text-primary dark:text-text-primary-dark">Advanced timezone visualization</span>
+                  <span className="text-text-primary dark:text-text-primary-dark">Unlimited configurations</span>
                 </li>
                 <li className="flex items-start">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
-                  <span className="text-text-primary dark:text-text-primary-dark">Unlimited saved configurations</span>
-                </li>
-                <li className="flex items-start">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  <span className="text-text-primary dark:text-text-primary-dark">Advanced meeting scheduling</span>
-                </li>
-                <li className="flex items-start">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  <span className="text-text-primary dark:text-text-primary-dark">Team collaboration features</span>
+                  <span className="text-text-primary dark:text-text-primary-dark">No advertisements</span>
                 </li>
               </ul>
               <div className="mt-8">
                 <button
                   onClick={handleGetStarted}
-                  className="w-full py-3 px-4 bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90 text-white font-medium rounded-md transition-colors duration-200"
+                  className="w-full py-3 px-4 bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90 text-white dark:text-background-dark font-medium rounded-md transition-all duration-200 transform hover:scale-[1.02]"
                 >
                   Upgrade to Pro
                 </button>
@@ -375,7 +351,7 @@ const HomePage: React.FC = () => {
               </div>
               
               <div className="mt-6 text-center text-text-secondary dark:text-text-secondary-dark">
-                <p>Continue working on your timeline in the dashboard. <Link to="/dashboard" className="text-primary dark:text-primary-light hover:underline">Access now →</Link></p>
+                <p>Continue working on your timeline in the dashboard. <Link to="/timezones" className="text-primary dark:text-primary-light hover:underline">Access now →</Link></p>
               </div>
             </div>
           </div>
@@ -392,7 +368,11 @@ const HomePage: React.FC = () => {
           {/* Content */}
           <div className="relative z-10 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
             <h2 className="text-2xl md:text-3xl font-display font-semibold mb-4">Ready to simplify your global meeting coordination?</h2>
-            <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">Sign up today and start optimizing your international meeting schedule. No credit card required.</p>
+            {isAuthenticated ? (
+              <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">Continue managing your timezone settings and find the perfect time for your next international meeting.</p>
+            ) : (
+              <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">Sign up today and start optimizing your international meeting schedule. No credit card required.</p>
+            )}
             <button
               onClick={handleGetStarted}
               className="px-8 py-3 bg-white text-primary dark:text-primary-light font-semibold rounded-card hover:bg-white/90 transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all"
