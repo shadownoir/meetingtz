@@ -116,8 +116,7 @@ const TimezoneManager: React.FC = () => {
     }
     
     // Basic plan users are limited to 5 timezones
-    // Since we can't directly access isPro, we check if the user has reached the limit
-    const isBasicPlan = user && !user.hasOwnProperty('isPro');
+    const isBasicPlan = user && user.membershipPlan === 'basic';
     if (isBasicPlan && selectedTimezones.length >= 5) {
       setSaveMessage({
         text: 'Basic plan is limited to 5 timezones. Upgrade to Pro for unlimited timezones.',
@@ -623,7 +622,7 @@ const TimezoneManager: React.FC = () => {
     try {
       // For basic users, there can only be one default configuration
       // For pro users, we could allow multiple default configurations
-      if (!isPro) {
+      if (user && user.membershipPlan === 'basic') {
         // Remove default status from all other configurations
         const updatedConfigs = savedConfigs.map(config => ({
           ...config,
@@ -654,7 +653,7 @@ const TimezoneManager: React.FC = () => {
       setTimeout(() => setSaveMessage(null), 3000);
       
       // If we're in a basic account, make sure no other configuration is set as default
-      if (!isPro) {
+      if (user && user.membershipPlan === 'basic') {
         const nonDefaultConfigs = savedConfigs.filter(config => 
           config._id !== configId && config.isDefault
         );
@@ -747,8 +746,7 @@ const TimezoneManager: React.FC = () => {
     }
   };
 
-  const isPro = user?.membershipPlan === 'pro';
-  const canSaveMore = isPro || savedConfigs.length < 3;
+  const canSaveMore = user ? (user.membershipPlan !== 'basic' || savedConfigs.length < 3) : false;
   
   return (
     <div>
@@ -858,7 +856,7 @@ const TimezoneManager: React.FC = () => {
                   </svg>
                 ) : (
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                    <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
                   </svg>
                 )}
               </span>
@@ -869,7 +867,7 @@ const TimezoneManager: React.FC = () => {
         
         <div className="p-6">
           {/* Pro Upgrade Notice */}
-          {!canSaveMore && !isPro && (
+          {!canSaveMore && user && user.membershipPlan === 'basic' && (
             <div className="mb-5 bg-gradient-to-r from-warning/5 to-warning/10 dark:from-warning-dark/10 dark:to-warning-dark/5 rounded-lg overflow-hidden">
               <div className="px-5 py-4 flex items-start border border-warning/20 dark:border-warning-dark/20 rounded-lg">
                 <div className="flex-shrink-0 mr-4">
@@ -982,7 +980,7 @@ const TimezoneManager: React.FC = () => {
                 Your Saved Configs 
                 {savedConfigs.length > 0 && (
                   <span className="ml-2 bg-primary/10 dark:bg-primary-light/10 text-primary dark:text-primary-light text-xs px-2 py-0.5 rounded-full">
-                    {savedConfigs.length}{!isPro ? '/3' : ''}
+                    {savedConfigs.length}{user && user.membershipPlan === 'basic' ? '/3' : ''}
                   </span>
                 )}
               </h3>
@@ -1054,7 +1052,7 @@ const TimezoneManager: React.FC = () => {
                           title="Delete configuration"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                            <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
                           </svg>
                         </button>
                       </div>

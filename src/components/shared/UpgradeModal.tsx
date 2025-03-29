@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { userApi } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -7,14 +9,40 @@ interface UpgradeModalProps {
 
 const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
   const [upgradeMessage, setUpgradeMessage] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const { user, updateUserMembership } = useAuth();
+  
+  // Check if user is already Pro to adjust button text
+  const isPro = user?.membershipPlan === 'pro';
   
   if (!isOpen) return null;
   
-  const handleUpgradeClick = () => {
-    setUpgradeMessage("Upgrade functionality coming soon! Currently not available.");
-    setTimeout(() => {
-      setUpgradeMessage(null);
-    }, 3000);
+  const handleUpgradeClick = async () => {
+    // If user is already Pro, just close the modal
+    if (isPro) {
+      onClose();
+      return;
+    }
+    
+    try {
+      setIsLoading(true);
+      const response = await userApi.upgradeToPro();
+      
+      // Update the user in the AuthContext with the new membership plan
+      if (response && response.user) {
+        updateUserMembership('pro');
+        
+        setUpgradeMessage("🎉 Successfully upgraded to Pro plan! Thank you for your purchase. As a token of our appreciation, enjoy unlimited configurations on us!");
+        setTimeout(() => {
+          onClose();
+        }, 3500);
+      }
+    } catch (error) {
+      console.error('Error upgrading to Pro:', error);
+      setUpgradeMessage("Failed to upgrade. Please try again later.");
+    } finally {
+      setIsLoading(false);
+    }
   };
   
   return (
@@ -70,7 +98,11 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
         </div>
         <div className="flex flex-col space-y-3">
           {upgradeMessage && (
-            <div className="bg-warning/10 dark:bg-warning-dark/10 border border-warning/30 dark:border-warning-dark/30 text-warning dark:text-warning-dark p-3 rounded-lg text-center mb-2">
+            <div className={`${
+              upgradeMessage.includes('Successfully') 
+                ? 'bg-success/10 dark:bg-success-dark/10 border border-success/30 dark:border-success-dark/30 text-success dark:text-success-dark' 
+                : 'bg-warning/10 dark:bg-warning-dark/10 border border-warning/30 dark:border-warning-dark/30 text-warning dark:text-warning-dark'
+            } p-3 rounded-lg text-center mb-2`}>
               {upgradeMessage}
             </div>
           )}
@@ -78,14 +110,27 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
             <button 
               onClick={onClose}
               className="flex-1 py-2 px-4 border border-border dark:border-border-dark rounded-lg text-text-primary dark:text-text-primary-dark bg-card hover:bg-background dark:bg-card-dark dark:hover:bg-background-dark/70 transition-colors"
+              disabled={isLoading}
             >
               Cancel
             </button>
             <button 
               onClick={handleUpgradeClick}
-              className="flex-1 py-2 px-4 bg-primary hover:bg-primary/90 text-white dark:bg-primary-light dark:hover:bg-primary-light/90 dark:text-background-dark rounded-lg transition-colors"
+              className={`flex-1 py-2 px-4 ${isPro 
+                ? 'bg-success hover:bg-success/90 dark:bg-success-dark dark:hover:bg-success-dark/90' 
+                : 'bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90'} 
+                ${isLoading ? 'opacity-70' : ''} text-white dark:text-background-dark rounded-lg transition-colors flex items-center justify-center`}
+              disabled={isLoading}
             >
-              Upgrade Now
+              {isLoading ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Processing...
+                </>
+              ) : isPro ? 'Already Pro' : 'Upgrade Now'}
             </button>
           </div>
         </div>

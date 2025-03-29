@@ -4,7 +4,7 @@ interface User {
   id: string;
   fullName: string;
   email: string;
-  isPro: boolean;
+  membershipPlan: 'basic' | 'pro';
 }
 
 interface AuthContextType {
@@ -14,6 +14,7 @@ interface AuthContextType {
   login: (userData: { user: User, token: string }) => void;
   logout: () => void;
   isLoading: boolean;
+  updateUserMembership: (membershipPlan: 'basic' | 'pro') => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -49,11 +50,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const login = (userData: { user: User, token: string }) => {
-    setUser(userData.user);
+    // Ensure the user has a valid membershipPlan
+    const userWithMembership = {
+      ...userData.user,
+      // Default to 'basic' if membershipPlan is not set
+      membershipPlan: userData.user.membershipPlan || 'basic'
+    };
+    
+    setUser(userWithMembership);
     setToken(userData.token);
     
     // Store in localStorage
-    localStorage.setItem('user', JSON.stringify(userData.user));
+    localStorage.setItem('user', JSON.stringify(userWithMembership));
     localStorage.setItem('token', userData.token);
   };
 
@@ -65,6 +73,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
   };
+  
+  // Add a method to update the user's membership plan
+  const updateUserMembership = (membershipPlan: 'basic' | 'pro') => {
+    if (user) {
+      const updatedUser = {
+        ...user,
+        membershipPlan
+      };
+      setUser(updatedUser);
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+    }
+  };
 
   const value = {
     user,
@@ -72,7 +92,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     isAuthenticated: !!user && !!token,
     login,
     logout,
-    isLoading
+    isLoading,
+    updateUserMembership
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

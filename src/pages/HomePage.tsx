@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import HomepageTimeline from '../components/homepage/HomepageTimeline'
 
 const HomePage: React.FC = () => {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, user } = useAuth()
   const navigate = useNavigate()
   
   // Scroll to top when the component mounts
@@ -20,13 +20,30 @@ const HomePage: React.FC = () => {
     }
   }
   
+  // Check if the user is on Pro plan
+  const isPro = user?.membershipPlan === 'pro';
+  
+  // Handle Pro button click based on membership status
+  const handleProButtonClick = () => {
+    if (!isAuthenticated) {
+      // Not logged in, go to login page
+      navigate('/login');
+    } else if (isPro) {
+      // Already Pro, go directly to timezone page
+      navigate('/timezones');
+    } else {
+      // Logged in but not Pro, go to dashboard where they can upgrade
+      navigate('/dashboard');
+    }
+  };
+  
   return (
     <div className="space-y-16 dark:bg-background-dark">
       {/* Hero section with conceptual timeline visualization */}
       <section 
         className="relative py-20 md:py-28 w-screen -ml-[calc(50vw-50%)] overflow-hidden -mt-8 animate-fade-in bg-gradient-to-b from-background to-card dark:from-background-dark dark:to-card-dark"
       >
-        {/* Conceptual timeline elements */}
+        {/* Existing hero section code... */}
         <div className="absolute inset-0 overflow-hidden">
           {/* World clock concept with circles */}
           <div className="absolute top-0 left-0 w-full h-full">
@@ -115,60 +132,18 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Features section with enhanced cards */}
-      <section className="container mx-auto px-4 py-8 animate-fade-in dark:bg-background-dark">
-        <h2 className="text-3xl font-display font-semibold mb-12 text-center text-text-primary dark:text-text-primary-dark">Key Features</h2>
-        <div className="grid md:grid-cols-3 gap-8">
-          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in transform hover:-translate-y-1" style={{ animationDelay: '0.1s' }}>
-            <div className="w-14 h-14 bg-primary/10 dark:bg-primary-light/10 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary dark:text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <h3 className="text-xl font-display font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Time Zone Selection</h3>
-            <p className="text-text-secondary dark:text-text-secondary-dark">
-              Search and add locations by city name or time zone identifier. Quickly access common business hubs with our intuitive interface.
-            </p>
-          </div>
-          
-          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in transform hover:-translate-y-1" style={{ animationDelay: '0.3s' }}>
-            <div className="w-14 h-14 bg-secondary/10 dark:bg-secondary-light/10 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-secondary dark:text-secondary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            </div>
-            <h3 className="text-xl font-display font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Visual Timeline</h3>
-            <p className="text-text-secondary dark:text-text-secondary-dark">
-              See a clear horizontal timeline showing 24 hours for each selected time zone with working hours highlighted and day/night visualization.
-            </p>
-          </div>
-          
-          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in transform hover:-translate-y-1" style={{ animationDelay: '0.5s' }}>
-            <div className="w-14 h-14 bg-accent/10 dark:bg-accent-light/10 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-accent dark:text-accent-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h3 className="text-xl font-display font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Optimal Meeting Times</h3>
-            <p className="text-text-secondary dark:text-text-secondary-dark">
-              Automatically find and suggest the best meeting times when everyone is within their working hours, maximizing team productivity.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section */}
+      {/* Pricing section - updated */}
       <section className="container mx-auto px-4 py-16 animate-fade-in dark:bg-background-dark">
-        <h2 className="text-3xl font-display font-semibold mb-4 text-center text-text-primary dark:text-text-primary-dark">Simple, Transparent Pricing</h2>
-        <p className="text-text-secondary dark:text-text-secondary-dark text-center max-w-2xl mx-auto mb-12">Choose the plan that's right for you and start optimizing your global meeting coordination today.</p>
+        <h2 className="text-3xl font-display font-semibold mb-6 text-center text-text-primary dark:text-text-primary-dark">Simple, Transparent Pricing</h2>
+        <p className="text-center text-text-secondary dark:text-text-secondary-dark mb-12 max-w-3xl mx-auto">Choose the plan that's right for you and start optimizing your global meeting coordination today.</p>
         
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {/* Basic Plan */}
-          <div className="bg-card dark:bg-card-dark rounded-card border border-border/30 dark:border-border-dark/30 shadow-none dark:shadow-none transition-all duration-300 overflow-hidden animate-fade-in transform hover:-translate-y-1 hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)]" style={{ animationDelay: '0.1s' }}>
+          <div className="bg-card dark:bg-card-dark rounded-card border border-border/50 dark:border-border-dark/50 shadow-none dark:shadow-none transition-all duration-300 overflow-hidden animate-fade-in transform hover:-translate-y-2 hover:shadow-[0_15px_30px_-10px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_15px_30px_-10px_rgba(0,0,0,0.7)]" style={{ animationDelay: '0.2s' }}>
             <div className="p-6 border-b border-border/30 dark:border-border-dark/30">
               <h3 className="text-2xl font-display font-semibold text-text-primary dark:text-text-primary-dark">Basic</h3>
               <div className="mt-4 flex items-baseline">
-                <span className="text-4xl font-display font-bold text-text-primary dark:text-text-primary-dark">$0</span>
+                <span className="text-4xl font-display font-bold text-primary dark:text-primary-light">$0</span>
                 <span className="ml-2 text-text-secondary dark:text-text-secondary-dark">/month</span>
               </div>
               <p className="mt-2 text-text-secondary dark:text-text-secondary-dark">Perfect for individual users and small teams</p>
@@ -187,17 +162,17 @@ const HomePage: React.FC = () => {
                   </svg>
                   <span className="text-text-primary dark:text-text-primary-dark">Up to 3 configurations</span>
                 </li>
-                <li className="flex items-start opacity-50">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-text-secondary dark:text-text-secondary-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                <li className="flex items-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-success dark:text-success-dark mt-0.5 mr-3 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
-                  <span className="text-text-secondary dark:text-text-secondary-dark">No advertisements</span>
+                  <span className="text-text-primary dark:text-text-primary-dark">No advertisements</span>
                 </li>
               </ul>
               <div className="mt-8">
                 <button
                   onClick={handleGetStarted}
-                  className="w-full py-3 px-4 bg-primary/10 hover:bg-primary/20 dark:bg-primary-light/10 dark:hover:bg-primary-light/20 text-primary dark:text-primary-light font-medium rounded-md transition-colors duration-200 border border-primary/20 dark:border-primary-light/20"
+                  className="w-full py-3 px-4 bg-transparent border border-primary dark:border-primary-light text-primary dark:text-primary-light hover:bg-primary/10 dark:hover:bg-primary-light/10 font-medium rounded-md transition-all duration-200 transform hover:scale-[1.02]"
                 >
                   Get Started
                 </button>
@@ -245,13 +220,56 @@ const HomePage: React.FC = () => {
               </ul>
               <div className="mt-8">
                 <button
-                  onClick={handleGetStarted}
+                  onClick={handleProButtonClick}
                   className="w-full py-3 px-4 bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90 text-white dark:text-background-dark font-medium rounded-md transition-all duration-200 transform hover:scale-[1.02]"
                 >
-                  Upgrade to Pro
+                  {isPro ? 'Go to Timezones' : isAuthenticated ? 'Upgrade to Pro' : 'Upgrade to Pro'}
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Rest of the component remains unchanged */}
+      {/* Features section with enhanced cards */}
+      <section className="container mx-auto px-4 py-8 animate-fade-in dark:bg-background-dark">
+        <h2 className="text-3xl font-display font-semibold mb-12 text-center text-text-primary dark:text-text-primary-dark">Key Features</h2>
+        <div className="grid md:grid-cols-3 gap-8">
+          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in transform hover:-translate-y-1" style={{ animationDelay: '0.1s' }}>
+            <div className="w-14 h-14 bg-primary/10 dark:bg-primary-light/10 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary dark:text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 className="text-xl font-display font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Time Zone Selection</h3>
+            <p className="text-text-secondary dark:text-text-secondary-dark">
+              Search and add locations by city name or time zone identifier. Quickly access common business hubs with our intuitive interface.
+            </p>
+          </div>
+          
+          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in transform hover:-translate-y-1" style={{ animationDelay: '0.3s' }}>
+            <div className="w-14 h-14 bg-secondary/10 dark:bg-secondary-light/10 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-secondary dark:text-secondary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h3 className="text-xl font-display font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Visual Timeline</h3>
+            <p className="text-text-secondary dark:text-text-secondary-dark">
+              See a clear horizontal timeline showing 24 hours for each selected time zone with working hours highlighted and day/night visualization.
+            </p>
+          </div>
+          
+          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in transform hover:-translate-y-1" style={{ animationDelay: '0.5s' }}>
+            <div className="w-14 h-14 bg-accent/10 dark:bg-accent-light/10 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-accent dark:text-accent-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 className="text-xl font-display font-semibold mb-3 text-text-primary dark:text-text-primary-dark">Optimal Meeting Times</h3>
+            <p className="text-text-secondary dark:text-text-secondary-dark">
+              Automatically find and suggest the best meeting times when everyone is within their working hours, maximizing team productivity.
+            </p>
           </div>
         </div>
       </section>
@@ -421,7 +439,7 @@ const HomePage: React.FC = () => {
               <div className="mt-4 flex text-accent dark:text-accent-light">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <svg key={star} xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
                   </svg>
                 ))}
               </div>
@@ -430,7 +448,7 @@ const HomePage: React.FC = () => {
         </div>
       </section>
     </div>
-  )
-}
+  );
+};
 
-export default HomePage
+export default HomePage;
