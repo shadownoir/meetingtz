@@ -274,7 +274,7 @@ const HomePage: React.FC = () => {
       {/* Animated Timeline for logged-in users */}
       {isAuthenticated && (
         <section className="container mx-auto px-4 py-16 animate-fade-in dark:bg-background-dark">
-          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border/30 dark:border-border-dark/30">
+          <div className="bg-card dark:bg-card-dark p-8 rounded-card border border-border/30 dark:border-border-dark/30">
             <h2 className="text-2xl font-display font-semibold mb-6 text-text-primary dark:text-text-primary-dark">Your Dashboard Timeline</h2>
             <div className="p-6 border border-border dark:border-border-dark rounded-card bg-background dark:bg-background-dark animate-fade-in overflow-hidden" style={{ animationDelay: '0.2s' }}>
               <div className="relative h-[300px]">
