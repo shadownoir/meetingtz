@@ -36,7 +36,7 @@ A powerful web application for visualizing and managing timezones across distrib
 
 1. Clone the repository
 ```bash
-git clone <repository-url>
+git clone https://github.com/shadownoir/meetingtz.git
 cd MeetingTimezoneVisualizer
 ```
 
