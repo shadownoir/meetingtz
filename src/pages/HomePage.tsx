@@ -119,8 +119,8 @@ const HomePage: React.FC = () => {
       <section className="container mx-auto px-4 py-8 animate-fade-in dark:bg-background-dark">
         <h2 className="text-3xl font-display font-semibold mb-12 text-center text-text-primary dark:text-text-primary-dark">Key Features</h2>
         <div className="grid md:grid-cols-3 gap-8">
-          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card hover:shadow-card-hover transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in" style={{ animationDelay: '0.1s' }}>
-            <div className="w-14 h-14 bg-primary/10 dark:bg-primary-light/10 rounded-full flex items-center justify-center mb-6">
+          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in transform hover:-translate-y-1" style={{ animationDelay: '0.1s' }}>
+            <div className="w-14 h-14 bg-primary/10 dark:bg-primary-light/10 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary dark:text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -131,8 +131,8 @@ const HomePage: React.FC = () => {
             </p>
           </div>
           
-          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card hover:shadow-card-hover transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in" style={{ animationDelay: '0.3s' }}>
-            <div className="w-14 h-14 bg-secondary/10 dark:bg-secondary-light/10 rounded-full flex items-center justify-center mb-6">
+          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in transform hover:-translate-y-1" style={{ animationDelay: '0.3s' }}>
+            <div className="w-14 h-14 bg-secondary/10 dark:bg-secondary-light/10 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-secondary dark:text-secondary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
@@ -143,8 +143,8 @@ const HomePage: React.FC = () => {
             </p>
           </div>
           
-          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card hover:shadow-card-hover transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in" style={{ animationDelay: '0.5s' }}>
-            <div className="w-14 h-14 bg-accent/10 dark:bg-accent-light/10 rounded-full flex items-center justify-center mb-6">
+          <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 border border-border/30 dark:border-border-dark/30 animate-fade-in transform hover:-translate-y-1" style={{ animationDelay: '0.5s' }}>
+            <div className="w-14 h-14 bg-accent/10 dark:bg-accent-light/10 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-accent dark:text-accent-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
@@ -407,9 +407,9 @@ const HomePage: React.FC = () => {
               text: "With teams in 6 countries, this tool has become essential for our daily operations. The optimal meeting time feature saves us hours of planning."
             }
           ].map((testimonial, index) => (
-            <div key={index} className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border/30 dark:border-border-dark/30 animate-fade-in hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1" style={{ animationDelay: `${0.2 * (index + 1)}s` }}>
+            <div key={index} className="bg-card dark:bg-card-dark p-8 rounded-card shadow-none dark:shadow-none hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] border border-border/30 dark:border-border-dark/30 animate-fade-in transition-all duration-300 transform hover:-translate-y-1" style={{ animationDelay: `${0.2 * (index + 1)}s` }}>
               <div className="flex items-center mb-4">
-                <div className="w-12 h-12 bg-secondary/20 dark:bg-secondary-light/20 rounded-full flex items-center justify-center text-secondary dark:text-secondary-light font-medium text-xl">
+                <div className="w-12 h-12 bg-secondary/20 dark:bg-secondary-light/20 rounded-full flex items-center justify-center text-secondary dark:text-secondary-light font-medium text-xl transition-transform duration-300 group-hover:scale-110">
                   {testimonial.name.charAt(0)}
                 </div>
                 <div className="ml-4">

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -6,7 +6,16 @@ interface UpgradeModalProps {
 }
 
 const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
+  const [upgradeMessage, setUpgradeMessage] = useState<string | null>(null);
+  
   if (!isOpen) return null;
+  
+  const handleUpgradeClick = () => {
+    setUpgradeMessage("Upgrade functionality coming soon! Currently not available.");
+    setTimeout(() => {
+      setUpgradeMessage(null);
+    }, 3000);
+  };
   
   return (
     <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50">
@@ -59,16 +68,26 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
             </div>
           </div>
         </div>
-        <div className="flex space-x-3">
-          <button 
-            onClick={onClose}
-            className="flex-1 py-2 px-4 border border-border dark:border-border-dark rounded-lg text-text-primary dark:text-text-primary-dark bg-card hover:bg-background dark:bg-card-dark dark:hover:bg-background-dark/70 transition-colors"
-          >
-            Cancel
-          </button>
-          <button className="flex-1 py-2 px-4 bg-primary hover:bg-primary/90 text-white dark:bg-primary-light dark:hover:bg-primary-light/90 dark:text-background-dark rounded-lg transition-colors">
-            Upgrade Now
-          </button>
+        <div className="flex flex-col space-y-3">
+          {upgradeMessage && (
+            <div className="bg-warning/10 dark:bg-warning-dark/10 border border-warning/30 dark:border-warning-dark/30 text-warning dark:text-warning-dark p-3 rounded-lg text-center mb-2">
+              {upgradeMessage}
+            </div>
+          )}
+          <div className="flex space-x-3">
+            <button 
+              onClick={onClose}
+              className="flex-1 py-2 px-4 border border-border dark:border-border-dark rounded-lg text-text-primary dark:text-text-primary-dark bg-card hover:bg-background dark:bg-card-dark dark:hover:bg-background-dark/70 transition-colors"
+            >
+              Cancel
+            </button>
+            <button 
+              onClick={handleUpgradeClick}
+              className="flex-1 py-2 px-4 bg-primary hover:bg-primary/90 text-white dark:bg-primary-light dark:hover:bg-primary-light/90 dark:text-background-dark rounded-lg transition-colors"
+            >
+              Upgrade Now
+            </button>
+          </div>
         </div>
       </div>
     </div>
