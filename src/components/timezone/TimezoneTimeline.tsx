@@ -169,7 +169,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                   '#F43F5E': 'bg-rose-500',
                   '#F59E0B': 'bg-amber-500',
                   '#06B6D4': 'bg-cyan-500',
-                  '#10B981': 'bg-emerald-500',
+                  '#059669': 'bg-emerald-500',
                   '#6366F1': 'bg-indigo-500',
                 };
                 
