@@ -23,8 +23,7 @@ const NewsletterSubscriberSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-// Create index for efficient email lookups
-NewsletterSubscriberSchema.index({ email: 1 });
+// Remove duplicate index definition here
 
 const NewsletterSubscriber = mongoose.model('NewsletterSubscriber', NewsletterSubscriberSchema);
 
