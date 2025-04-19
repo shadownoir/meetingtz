@@ -6,15 +6,13 @@ interface EditConfigNameModalProps {
   onClose: () => void;
   onSave: (newName: string) => void;
   currentName: string;
-  configId: string;
 }
 
 const EditConfigNameModal: React.FC<EditConfigNameModalProps> = ({
   isOpen,
   onClose,
   onSave,
-  currentName,
-  configId
+  currentName
 }) => {
   const [name, setName] = useState(currentName);
   const [isValid, setIsValid] = useState(true);

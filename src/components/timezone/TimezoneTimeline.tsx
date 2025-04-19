@@ -90,7 +90,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   timezoneConfigId,
   onMeetingsChange
 }) => {
-  const { isDarkMode, settings } = useSettings();
+  const { settings } = useSettings();
   const { user } = useAuth();
   const [hoveredHour, setHoveredHour] = useState<number | null>(null);
   const [selectedTimeRange, setSelectedTimeRange] = useState<{start: number, end: number} | null>(null);
@@ -103,11 +103,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   const timeFormat = settings?.timeFormat || '24h';
   
   // Get weekend days from settings
-  const weekendDays = settings?.weekendDays || [0, 6]; // Default to Saturday and Sunday
+  // Weekend days are defined in settings: settings?.weekendDays || [0, 6]
   
   // Meeting-related state
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [isCreatingMeeting, setIsCreatingMeeting] = useState(false);
+
   const [newMeetingDraft, setNewMeetingDraft] = useState<Omit<Meeting, 'id' | 'color'> | null>(null);
   const [showMeetingForm, setShowMeetingForm] = useState(false);
   const [meetingTitle, setMeetingTitle] = useState('');
@@ -152,7 +152,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
         
         if (isMounted) {
           // Transform API meetings to component format
-          const formattedMeetings = loadedMeetings.map(meeting => {
+          const formattedMeetings = loadedMeetings.map((meeting: any) => {
             // Convert hex color to Tailwind class (e.g., #3B82F6 to bg-blue-500)
             let colorClass = 'bg-blue-500'; // Default color
             
@@ -389,7 +389,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
       };
       
       setNewMeetingDraft(draft);
-      setIsCreatingMeeting(true);
+
       setShowMeetingForm(true);
     }
     setIsDragging(false);
@@ -422,7 +422,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
     setMeetings([...meetings, newMeeting]);
     setNewMeetingDraft(null);
     setMeetingTitle('');
-    setIsCreatingMeeting(false);
+
     setShowMeetingForm(false);
     setSelectedTimeRange(null);
   };
@@ -431,7 +431,7 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
   const cancelMeetingCreation = () => {
     setNewMeetingDraft(null);
     setMeetingTitle('');
-    setIsCreatingMeeting(false);
+
     setShowMeetingForm(false);
     setSelectedTimeRange(null);
   };
@@ -520,19 +520,11 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
     
     return localHour >= startHour && localHour < endHour;
   };
-
-  // Convert an hour from one timezone to another
-  const convertHour = (fromTimezone: string, toTimezone: string, hour: number): number => {
-    // Use the selected date with the given hour in the source timezone
-    const sourceTime = date.set({ hour }).setZone(fromTimezone);
-    // Convert to target timezone
-    const targetTime = sourceTime.setZone(toTimezone);
-    return targetTime.hour;
-  };
   
   // Check if a date is a weekend
   const isWeekend = (timezone: string, hour: number): boolean => {
     const time = date.setZone(timezone).set({ hour });
+    const weekendDays = settings?.weekendDays || [0, 6]; // Default to Saturday and Sunday
     return weekendDays.includes(time.weekday % 7); // Convert ISO weekday (1-7) to JS weekday (0-6)
   };
   
@@ -941,6 +933,8 @@ const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({
                         isSelected ? 'bg-primary/15 dark:bg-primary-light/15' : ''
                       } ${
                         isSuggestedMeetingTime ? 'bg-primary/15 dark:bg-primary-light/15' : ''
+                      } ${
+                        isWeekendHour ? 'bg-gray-100/50 dark:bg-gray-800/20' : ''
                       }`}
                       onMouseEnter={() => setHoveredHour(hourIndex)}
                       onMouseLeave={() => setHoveredHour(null)}

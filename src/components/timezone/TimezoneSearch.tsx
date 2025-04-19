@@ -1,15 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { DateTime } from 'luxon';
 import { TimezoneData, ALL_TIMEZONES, POPULAR_TIMEZONES_DATA } from '../../data/timezones';
 
-// Define the timezone data structure
-interface Timezone {
-  name: string;
-  city: string;
-  country: string;
-  offset: string;
-  identifier: string;
-}
+// Using TimezoneData from the imported module
 
 interface TimezoneSearchProps {
   onSelect: (timezone: TimezoneData) => void;

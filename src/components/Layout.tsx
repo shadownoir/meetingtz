@@ -301,7 +301,7 @@ const Layout = () => {
               <span className="text-text-secondary dark:text-text-secondary-dark text-sm">  {new Date().getFullYear()} Meeting Time Zone Visualizer. All rights reserved.</span>
             </div>
             <div className="text-text-secondary dark:text-text-secondary-dark text-sm">
-              Design by <a href="https://kiamora.com" target="_blank" rel="noopener noreferrer" className="text-primary dark:text-primary-light hover:underline">Kiamora</a>
+              Design by <a href="https://naabstore.com" target="_blank" rel="noopener noreferrer" className="text-primary dark:text-primary-light hover:underline">NaabStore</a>
             </div>
           </div>
         </div>

@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
 import { UserSettingsUpdate } from '../../types/settings';
 
 const UserSettings: React.FC = () => {
-  const { user } = useAuth();
+  
   const { settings, updateSettings, isLoading: settingsLoading } = useSettings();
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{text: string, type: 'success' | 'error'} | null>(null);

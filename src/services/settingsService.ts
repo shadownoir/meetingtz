@@ -87,7 +87,7 @@ export const settingsService = {
   },
   
   // In a real-world scenario, we would have an endpoint to sync settings
-  async syncUserSettings(userId: string, token: string): Promise<UserSettings> {
+  async syncUserSettings(userId: string): Promise<UserSettings> {
     // This now just calls getUserSettings since we're using the real API
     return this.getUserSettings(userId);
   }

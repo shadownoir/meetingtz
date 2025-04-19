@@ -1,4 +1,4 @@
-import { meetingApi, MeetingData } from './api';
+import { meetingApi } from './api';
 import { DateTime } from 'luxon';
 
 export interface Meeting {

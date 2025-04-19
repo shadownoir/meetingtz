@@ -1,7 +1,6 @@
 import React from 'react';
 import { DateTime } from 'luxon';
 import { TimezoneData } from '../../data/timezones';
-import { useSettings } from '../../context/SettingsContext';
 
 interface TimelineTimezoneData extends TimezoneData {
   workingHoursStart: string;
@@ -15,7 +14,7 @@ interface TimezoneTimelineProps {
 }
 
 const TimezoneTimeline: React.FC<TimezoneTimelineProps> = ({ timezones, date }) => {
-  const { isDarkMode } = useSettings();
+  // No settings needed for this placeholder component
   
   return (
     <div className="bg-card dark:bg-card-dark p-6 rounded-card shadow-card border border-border/30 dark:border-border-dark">

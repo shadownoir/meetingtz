@@ -7,6 +7,7 @@ import DatePicker from './DatePicker';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
 import { timezoneApi, Timezone, TimezoneConfig } from '../../services/api';
+import { TimezoneData } from '../../data/timezones';
 import { meetingService } from '../../services/meetingService';
 import EditConfigNameModal from './EditConfigNameModal';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
@@ -84,7 +85,7 @@ const TimezoneManager: React.FC = () => {
         setSavedConfigs(response.timezoneConfigs || []);
         
         // If there's a default configuration, load it automatically
-        const defaultConfig = response.timezoneConfigs?.find(config => config.isDefault);
+        const defaultConfig = response.timezoneConfigs?.find((config: TimezoneConfig) => config.isDefault);
         if (defaultConfig) {
           setSelectedTimezones(defaultConfig.timezones);
           setSelectedConfigToUpdate(defaultConfig._id as string);
@@ -105,7 +106,7 @@ const TimezoneManager: React.FC = () => {
   }, []);
   
   // Add a new timezone to the selected list
-  const handleAddTimezone = (timezone: Timezone) => {
+  const handleAddTimezone = (timezone: TimezoneData) => {
     if (selectedTimezones.some(tz => tz.identifier === timezone.identifier)) {
       setSaveMessage({
         text: 'This timezone is already in your list',
@@ -531,44 +532,6 @@ const TimezoneManager: React.FC = () => {
       console.error('Error loading configuration:', error);
       setSaveMessage({
         text: 'Failed to load configuration',
-        type: 'error'
-      });
-      setTimeout(() => setSaveMessage(null), 3000);
-    }
-  };
-  
-  const handleDeleteConfig = async (configId: string) => {
-    try {
-      // Check if this is the default configuration
-      const configToDelete = savedConfigs.find(config => config._id === configId);
-      const isDefault = configToDelete?.isDefault || false;
-      
-      await timezoneApi.deleteConfiguration(configId);
-      
-      // Update local state
-      const updatedConfigs = savedConfigs.filter(config => config._id !== configId);
-      setSavedConfigs([...updatedConfigs]);
-      
-      // Clear selected config to update if it was deleted
-      if (selectedConfigToUpdate === configId) {
-        setSelectedConfigToUpdate(null);
-      }
-      
-      // If we deleted the default configuration, promote another one to default
-      if (isDefault && updatedConfigs.length > 0) {
-        const newDefaultConfig = updatedConfigs[0];
-        await handleSetDefaultConfig(newDefaultConfig._id as string);
-      }
-      
-      setSaveMessage({
-        text: 'Configuration deleted successfully',
-        type: 'success'
-      });
-      setTimeout(() => setSaveMessage(null), 3000);
-    } catch (error) {
-      console.error('Error deleting configuration:', error);
-      setSaveMessage({
-        text: 'Failed to delete configuration',
         type: 'error'
       });
       setTimeout(() => setSaveMessage(null), 3000);
@@ -1079,7 +1042,6 @@ const TimezoneManager: React.FC = () => {
         }}
         onSave={handleSaveConfigName}
         currentName={configToEdit?.name || ''}
-        configId={configToEdit?._id as string}
       />
       
       {/* Delete Confirmation Dialog */}

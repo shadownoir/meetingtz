@@ -81,7 +81,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         try {
           setIsLoading(true);
           // Sync with server
-          const syncedSettings = await settingsService.syncUserSettings(user.id, token);
+          const syncedSettings = await settingsService.syncUserSettings(user.id);
           setSettings(syncedSettings);
           applyGlobalSettings(syncedSettings);
         } catch (error) {
