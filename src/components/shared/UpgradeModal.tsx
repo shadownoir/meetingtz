@@ -17,6 +17,7 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
   
   if (!isOpen) return null;
   
+  // Simulated checkout: MeetingTZ is free and no payment is processed.
   const handleUpgradeClick = async () => {
     // If user is already Pro, just close the modal
     if (isPro) {

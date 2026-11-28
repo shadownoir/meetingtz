@@ -1,261 +1,97 @@
-# Meeting Timezone Visualizer - Installation Guide
+# MeetingTZ - Installation Guide
 
-This guide will walk you through the process of setting up the Meeting Timezone Visualizer application on your local machine.
+This guide covers running MeetingTZ locally and building it for deployment. MeetingTZ is free and open source; the Pro plan and checkout screens are an intentional demonstration and no payment is processed.
 
 ## Prerequisites
 
-Before you begin, ensure you have the following installed:
+- [Node.js](https://nodejs.org/) 18 or newer (required by Vite 5) and npm
+- MongoDB: a local installation, Docker, or [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
 
-- [Node.js](https://nodejs.org/) (v16.0.0 or higher)
-- [npm](https://www.npmjs.com/) (v8.0.0 or higher)
-- [MongoDB](https://www.mongodb.com/try/download/community) (v5.0 or higher)
-
-## Setup Instructions
-
-### 1. Clone the Repository
+## 1. Clone and install
 
 ```bash
-git clone <repository-url>
-cd MeetingTimezoneVisualizer
+git clone https://github.com/shadownoir/meetingtz.git
+cd meetingtz
+
+npm install              # frontend (repository root)
+cd server && npm install # backend
+cd ..
 ```
 
-### 2. Install Dependencies
+## 2. Set up MongoDB
 
-#### Backend Dependencies
-```bash
-cd server
-npm install
-```
+### Local installation
+Install MongoDB Community Server from the [official website](https://www.mongodb.com/try/download/community). It will listen on `mongodb://localhost:27017`. The database `meeting-timezone-visualizer` is created automatically on first use.
 
-#### Frontend Dependencies
-```bash
-cd ..  # Return to root directory
-npm install
-```
-
-### 3. Set Up MongoDB
-
-#### Option 1: Local MongoDB Installation
-
-1. Download and install MongoDB Community Server from the [official website](https://www.mongodb.com/try/download/community)
-2. During installation, select "Install MongoDB as a Service" to ensure it runs automatically
-3. After installation, MongoDB will be available at `mongodb://localhost:27017`
-4. Create a database named `meeting-timezone-visualizer`
-
-#### Option 2: MongoDB Atlas (Cloud Service)
-
-1. Create a free account on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-2. Set up a free tier cluster
-3. Create a database user with read/write privileges
-4. Whitelist your IP address in the Network Access settings
-5. Get your connection string by clicking "Connect" > "Connect your application"
-6. Copy the connection string which will look like: 
-   ```
-   mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/<dbname>
-   ```
-7. Replace `<dbname>` with `meeting-timezone-visualizer`
-
-#### Option 3: Using Docker
-
-If you have Docker installed, you can run MongoDB in a container:
-
+### Docker
 ```bash
 docker run --name mongodb -d -p 27017:27017 mongo
 ```
 
-### 4. Configure Environment Variables
+### MongoDB Atlas
+1. Create a free cluster, a database user and allow your IP address under Network Access.
+2. Use "Connect" > "Drivers" to get the connection string, which looks like
+   `mongodb+srv://<username>:<password>@<cluster-host>/<dbname>`.
+3. Use that string as `MONGODB_URI`, with `meeting-timezone-visualizer` as the database name.
 
-Create a `.env` file in the server directory:
+## 3. Configure environment variables
+
+Only the server reads environment variables.
 
 ```bash
 cd server
 cp .env.example .env
 ```
 
-Edit the `.env` file with your configuration:
-```
-JWT_SECRET=your_secret_key_here
-JWT_EXPIRES_IN=7d
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/meeting-timezone-visualizer
-NODE_ENV=development
-CORS_ORIGIN=http://localhost:3000
-```
+| Variable | Required | Description |
+|---|---|---|
+| `JWT_SECRET` | yes | Secret used to sign login tokens. The server exits at startup if it is missing. Generate a long random value: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `MONGODB_URI` | yes | MongoDB connection string. |
+| `PORT` | no | API port, default `5000`. |
+| `NODE_ENV` | no | Only printed in the startup log. |
 
-Create a `.env` file in the root directory for the frontend:
-```bash
-cd ..  # Return to root directory
-cp .env.example .env
-```
+Use a different, private `JWT_SECRET` for each environment and never commit `server/.env`. The value in `.env.example` is only a placeholder.
 
-Edit the frontend `.env` file:
-```
-VITE_API_URL=http://localhost:5000/api
-```
+The frontend has no environment variables: it calls the relative path `/api`.
 
-If you're using MongoDB Atlas, replace the MONGODB_URI with your Atlas connection string.
-
-### 5. Initialize Database (Optional)
-
-To populate the database with sample data:
+## 4. Optional: demo data
 
 ```bash
 cd server
-npm run seed
+node scripts/db-migrate.cjs
 ```
 
-This will create:
-- Sample user accounts
-- Demo timezone configurations
-- Default settings
+Creates two demo accounts, `demo@example.com` (Basic) and `pro@example.com` (Pro), both using the publicly documented password `password123`, plus sample timezone configurations. **Use only on a local development database. Never run this against a shared or production database.** If the accounts already exist somewhere public, delete them.
 
-Sample login credentials:
-- Email: `demo@example.com`
-- Password: `password123`
+Other helper scripts live in `server/scripts/` (connection checks, settings and weekend-days migrations, dashboard activity seeding). Read a script before running it; some are older CommonJS scripts that may not run unmodified in this ESM package.
 
-### 6. Start the Application
+## 5. Start the application
 
-#### Start the Backend Server
 ```bash
-cd server
+# Terminal 1 - API (from server/)
+npm run dev      # nodemon, or: npm start
+
+# Terminal 2 - frontend (from the repository root)
 npm run dev
 ```
 
-The server will run on http://localhost:5000 with hot reloading enabled.
+Open the URL Vite prints (default http://localhost:5173). The Vite dev server proxies `/api` to `http://localhost:5000`. Register an account to try the app.
 
-#### Start the Frontend Development Server
-In a new terminal window:
+## Production build
+
 ```bash
-# From the root directory
-npm run dev
+npm run build    # type-checks and writes the frontend to dist/
 ```
 
-The application will be available at http://localhost:3000 with Vite's hot module replacement.
-
-## Verify Installation
-
-1. Open your browser and navigate to http://localhost:3000
-2. You should see the Meeting Timezone Visualizer landing page
-3. Register a new account to test the authentication flow
-4. After logging in, you should be able to access the dashboard and use the timezone features
-
-## Build for Production
-
-### Build the Frontend
-```bash
-# From the root directory
-npm run build
-```
-
-This creates a `dist` directory with optimized production assets.
-
-### Prepare the Backend
-```bash
-cd server
-npm run build
-```
-
-### Environment Configuration for Production
-Update the `.env` files for production:
-
-Server `.env`:
-```
-JWT_SECRET=your_secure_secret_key
-JWT_EXPIRES_IN=7d
-PORT=5000
-MONGODB_URI=your_production_mongodb_uri
-NODE_ENV=production
-CORS_ORIGIN=https://your-production-domain.com
-```
-
-Frontend `.env`:
-```
-VITE_API_URL=https://your-api-domain.com/api
-```
+- Run the backend with `npm start` in `server/`, with `JWT_SECRET`, `MONGODB_URI` and optionally `PORT` set in the process environment.
+- The Express server does not serve the frontend. Host `dist/` on a static web server and route `/api` to the backend, because the frontend uses the relative `/api` path.
+- Serve over HTTPS.
+- Before going public: use a strong unique `JWT_SECRET`, do not seed the demo accounts, and consider restricting CORS (currently open to all origins) and adding rate limiting.
 
 ## Troubleshooting
 
-### MongoDB Connection Issues
-
-If you encounter problems connecting to MongoDB:
-
-1. Verify MongoDB is running:
-   ```bash
-   # For local installations
-   mongod --version
-   
-   # For Docker installations
-   docker ps
-   ```
-
-2. Check the MongoDB connection string in your `.env` file
-
-3. If using MongoDB Atlas, ensure your IP address is whitelisted and credentials are correct
-
-4. Try connecting using MongoDB Compass to verify database access
-
-### JWT Token Issues
-
-If authentication isn't working:
-
-1. Check that the JWT_SECRET is set correctly in the server's `.env` file
-2. Verify that the token is being stored correctly in localStorage
-3. Check browser console for any errors related to token processing
-
-### API Connection Problems
-
-If the frontend can't connect to the backend:
-
-1. Ensure the backend server is running
-2. Check that CORS is configured correctly in the server
-3. Verify the VITE_API_URL in the frontend .env file is correct
-4. Check browser console for CORS or connection errors
-
-### Other Common Issues
-
-- If the server fails to start, check for port conflicts on 5000
-- If dependencies are missing, run `npm install` in both the root and server directories
-- For any server errors, check the console logs for detailed information
-- If timezone data isn't loading, verify MongoDB connection and seed data
-
-## Development Setup
-
-For active development:
-
-### Backend Development with Nodemon
-```bash
-cd server
-npm run dev
-```
-
-### Frontend Development with Vite
-```bash
-# From root directory
-npm run dev
-```
-
-### Linting
-```bash
-# Frontend linting
-npm run lint
-
-# Backend linting
-cd server
-npm run lint
-```
-
-## Need Help?
-
-If you encounter any issues during installation, please:
-
-1. Check the issues section in the GitHub repository
-2. Review the troubleshooting steps above
-3. Consult the MongoDB and Node.js documentation for specific errors
-4. Create an issue in the GitHub repository with detailed error information
-
-## Additional Resources
-
-- [React Documentation](https://reactjs.org/docs/getting-started.html)
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
-- [MongoDB Documentation](https://docs.mongodb.com/)
-- [Express.js Documentation](https://expressjs.com/)
+- **Server exits immediately:** check that `server/.env` exists and sets `JWT_SECRET` and `MONGODB_URI`.
+- **MongoDB connection error:** make sure MongoDB is running (`docker ps` for Docker) and the connection string is correct. For Atlas, check IP access and credentials.
+- **Frontend cannot reach the API:** make sure the backend is running on port 5000 (or update the proxy target in `vite.config.ts`), and check the browser console.
+- **Port already in use:** change `PORT` in `server/.env`, and the proxy target in `vite.config.ts` to match.
+- **Login problems:** log out and back in; tokens expire after one day.

@@ -52,3 +52,9 @@ yarn-error.log*
 
 # Local Netlify folder
 .netlify
+
+# Local backups and AI-assistant working files
+*.backup
+*.bak
+.claude/
+CLAUDE.md

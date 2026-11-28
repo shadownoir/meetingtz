@@ -68,6 +68,8 @@ router.put('/profile', async (req, res) => {
 });
 
 // Upgrade to Pro plan
+// NOTE: MeetingTZ is free. The Pro upgrade (and the checkout UI that calls this route)
+// is an intentional demonstration of a SaaS-style flow. No payment is required or processed.
 router.post('/upgrade-to-pro', async (req, res) => {
   try {
     const userId = req.user.id;

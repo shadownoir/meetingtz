@@ -402,6 +402,7 @@ const HomePage: React.FC = () => {
       </section>
       
       {/* Testimonials section - new */}
+      {/* DEMONSTRATION CONTENT: the testimonials below are fictional placeholders, not real customers. */}
       <section className="container mx-auto px-4 py-16 animate-fade-in dark:bg-background-dark">
         <h2 className="text-3xl font-display font-semibold mb-12 text-center text-text-primary dark:text-text-primary-dark">What Our Users Say</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">

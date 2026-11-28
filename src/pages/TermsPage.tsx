@@ -24,6 +24,13 @@ const TermsPage: React.FC = () => {
         
         <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border/30 dark:border-border-dark/30 mb-8">
           <div className="prose max-w-none dark:prose-invert text-text-secondary dark:text-text-secondary-dark">
+            <div className="bg-background dark:bg-background-dark p-4 rounded-card border border-border dark:border-border-dark text-sm text-text-secondary dark:text-text-secondary-dark mb-6">
+              <p className="font-medium text-text-primary dark:text-text-primary-dark mb-1">Demonstration notice</p>
+              <p>
+                MeetingTZ is a free, open-source demonstration project. The Pro plan, its price and the checkout are simulated: no payment is required or processed. Features mentioned below that are not available in the application (for example Google Calendar integration, export and team sharing) are not implemented, and the clauses about paid subscriptions, billing and refunds are illustrative sample text. The source code is separately released under the MIT License (see the LICENSE file in the project repository), which governs your use, copying, modification and redistribution of the source code. The restrictions in section 2 apply to the hosted Service and its content, not to the source code.
+              </p>
+            </div>
+
             <p className="text-text-primary dark:text-text-primary-dark">
               By accessing or using the Meeting Timezone Visualizer ("the Service"), you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing the Service.
             </p>

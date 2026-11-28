@@ -24,6 +24,13 @@ const PrivacyPage: React.FC = () => {
         
         <div className="bg-card dark:bg-card-dark p-8 rounded-card shadow-card border border-border/30 dark:border-border-dark/30 mb-8">
           <div className="prose max-w-none dark:prose-invert text-text-secondary dark:text-text-secondary-dark">
+            <div className="bg-background dark:bg-background-dark p-4 rounded-card border border-border dark:border-border-dark text-sm text-text-secondary dark:text-text-secondary-dark mb-6">
+              <p className="font-medium text-text-primary dark:text-text-primary-dark mb-1">Demonstration notice</p>
+              <p>
+                MeetingTZ is a free, open-source demonstration project. The Pro plan and checkout are simulated, and no payment information is collected or processed. Statements below about payment processors apply only if a deployment adds real payments.
+              </p>
+            </div>
+
             <p className="text-text-primary dark:text-text-primary-dark">
               At Meeting Timezone Visualizer, we respect your privacy and are committed to protecting your personal data. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our service.
             </p>

@@ -78,9 +78,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Add a method to update the user's membership plan
   const updateUserMembership = (membershipPlan: 'basic' | 'pro') => {
     if (user) {
+      // Mirror the server: a Pro membership (simulated) is valid for 30 days
+      const proExpiry = new Date();
+      proExpiry.setDate(proExpiry.getDate() + 30);
       const updatedUser = {
         ...user,
-        membershipPlan
+        membershipPlan,
+        membershipExpiryDate: membershipPlan === 'pro' ? proExpiry.toISOString() : null
       };
       setUser(updatedUser);
       localStorage.setItem('user', JSON.stringify(updatedUser));

@@ -47,6 +47,14 @@ router.post('/subscribe', async (req, res) => {
   } catch (error) {
     console.error('Newsletter subscription error:', error.message);
     
+    // Invalid input (e.g. malformed email) is a client error, not a server error
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Please provide a valid email address' 
+      });
+    }
+
     // Handle duplicate key error separately
     if (error.code === 11000) {
       return res.status(400).json({ 

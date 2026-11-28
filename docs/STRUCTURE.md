@@ -16,8 +16,6 @@ MeetingTimezoneVisualizer/
 ├── server/                       # Backend server
 │   ├── config/                   # Server configuration
 │   │   └── db.js                 # MongoDB connection setup
-│   ├── data/                     # Legacy data storage (deprecated)
-│   │   └── users.js              # Legacy user data store
 │   ├── middleware/               # Express middleware
 │   │   ├── auth.js               # Authentication middleware
 │   │   └── activity.js           # User activity tracking middleware
@@ -44,8 +42,6 @@ MeetingTimezoneVisualizer/
 │   │   ├── shared/               # Shared components
 │   │   │   ├── ConfirmationDialog.tsx # Reusable confirmation dialog
 │   │   │   └── Modal.tsx         # Reusable modal component
-│   │   ├── settings/             # Settings components
-│   │   │   └── SettingsForm.tsx  # Settings form component
 │   │   └── timezone/             # Timezone-specific components
 │   │       ├── TimezoneSearch.tsx # Timezone search and selection
 │   │       ├── TimezoneCard.tsx  # Individual timezone display

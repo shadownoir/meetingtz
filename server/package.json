@@ -1,6 +1,7 @@
 {
   "name": "meeting-timezone-visualizer-server",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "Backend server for Meeting Timezone Visualizer",
   "main": "index.js",
   "type": "module",
