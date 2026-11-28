@@ -2,6 +2,11 @@
   "name": "meeting-timezone-visualizer-server",
   "version": "1.0.0",
   "license": "MIT",
+  "author": "ShadowNoir",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shadownoir/meetingtz.git"
+  },
   "description": "Backend server for Meeting Timezone Visualizer",
   "main": "index.js",
   "type": "module",
@@ -15,8 +20,7 @@
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.0.3",
-    "uuid": "^9.0.1"
+    "mongoose": "^8.0.3"
   },
   "devDependencies": {
     "nodemon": "^3.0.2"

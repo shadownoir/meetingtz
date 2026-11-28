@@ -1,4 +1,4 @@
-# Meeting Timezone Visualizer - Design Documentation
+# MeetingTZ - Design Documentation
 
 ## Design Philosophy
 

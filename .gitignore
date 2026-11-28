@@ -58,3 +58,7 @@ yarn-error.log*
 *.bak
 .claude/
 CLAUDE.md
+
+# Validation script output
+responsive-shots/
+scripts/validation/node_modules

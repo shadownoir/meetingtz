@@ -3,14 +3,14 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { trackActivity } from '../middleware/activityTracker.js';
+import { validateRegister, validateLogin } from '../middleware/validation.js';
+import { limiters } from '../middleware/security.js';
 
 const router = express.Router();
 
 // Register a new user
-router.post('/register', async (req, res) => {
+router.post('/register', limiters.register, validateRegister, async (req, res) => {
   try {
-    console.log('Register request received:', req.body);
-    
     const { fullName, email, password } = req.body;
 
     // Validate input
@@ -23,7 +23,6 @@ router.post('/register', async (req, res) => {
     const userExists = await User.findOne({ email });
     
     if (userExists) {
-      console.log('User already exists:', email);
       return res.status(400).json({ message: 'User with this email already exists' });
     }
 
@@ -54,7 +53,7 @@ router.post('/register', async (req, res) => {
     const token = jwt.sign(
       { id: newUser._id, email: newUser.email }, 
       process.env.JWT_SECRET,
-      { expiresIn: '1d' }
+      { algorithm: 'HS256', expiresIn: '1d' }
     );
 
     // Return user data without password and token
@@ -76,15 +75,13 @@ router.post('/register', async (req, res) => {
 
   } catch (error) {
     console.error('Registration error:', error);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
 // Login user
-router.post('/login', async (req, res) => {
+router.post('/login', limiters.login, validateLogin, async (req, res) => {
   try {
-    console.log('Login request received:', req.body);
-    
     const { email, password } = req.body;
 
     // Validate input
@@ -97,7 +94,6 @@ router.post('/login', async (req, res) => {
     const user = await User.findOne({ email });
     
     if (!user) {
-      console.log('User not found:', email);
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
@@ -105,7 +101,6 @@ router.post('/login', async (req, res) => {
     const validPassword = await user.comparePassword(password);
     
     if (!validPassword) {
-      console.log('Invalid password for user:', email);
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
@@ -113,7 +108,7 @@ router.post('/login', async (req, res) => {
     const token = jwt.sign(
       { id: user._id, email: user.email }, 
       process.env.JWT_SECRET,
-      { expiresIn: '1d' }
+      { algorithm: 'HS256', expiresIn: '1d' }
     );
 
     console.log('User logged in successfully:', user._id);
@@ -144,7 +139,7 @@ router.post('/login', async (req, res) => {
 
   } catch (error) {
     console.error('Login error:', error);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error' });
   }
 });
 

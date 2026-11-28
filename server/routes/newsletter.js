@@ -1,5 +1,7 @@
 import express from 'express';
 import NewsletterSubscriber from '../models/NewsletterSubscriber.js';
+import { validateEmailBody } from '../middleware/validation.js';
+import { limiters } from '../middleware/security.js';
 
 const router = express.Router();
 
@@ -8,7 +10,7 @@ const router = express.Router();
  * @desc    Subscribe to the newsletter
  * @access  Public
  */
-router.post('/subscribe', async (req, res) => {
+router.post('/subscribe', limiters.newsletter, validateEmailBody, async (req, res) => {
   try {
     const { email } = req.body;
 
@@ -75,7 +77,7 @@ router.post('/subscribe', async (req, res) => {
  * @desc    Unsubscribe from the newsletter (soft delete)
  * @access  Public
  */
-router.post('/unsubscribe', async (req, res) => {
+router.post('/unsubscribe', limiters.newsletter, validateEmailBody, async (req, res) => {
   try {
     const { email } = req.body;
 
@@ -86,15 +88,10 @@ router.post('/unsubscribe', async (req, res) => {
     // Find and update subscription status
     const subscriber = await NewsletterSubscriber.findOne({ email });
     
-    if (!subscriber) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Email not found in our subscriber list' 
-      });
+    if (subscriber) {
+      subscriber.isActive = false;
+      await subscriber.save();
     }
-
-    subscriber.isActive = false;
-    await subscriber.save();
 
     res.status(200).json({ 
       success: true, 

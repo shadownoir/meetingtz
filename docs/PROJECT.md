@@ -1,4 +1,4 @@
-# Meeting Time Zone Visualizer - Technical Specification
+# MeetingTZ - Technical Specification
 
 ## Overview
 The Meeting Time Zone Visualizer is a web application designed to solve the problem of coordinating meetings across multiple time zones. It provides a simple, highly visual interface that allows users to add locations or specific time zones and displays them side-by-side on a timeline, highlighting overlapping standard working hours to help identify optimal meeting times.

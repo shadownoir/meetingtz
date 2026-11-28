@@ -160,7 +160,7 @@ const PrivacyPage: React.FC = () => {
               If you have any questions about this Privacy Policy, please contact us:
             </p>
             <ul className="list-disc pl-6 my-4 space-y-2">
-              <li>By email: privacy@meetingtz.app</li>
+              <li>By opening an issue: <a href="https://github.com/shadownoir/meetingtz/issues" target="_blank" rel="noopener noreferrer" className="text-primary dark:text-primary-light hover:underline">github.com/shadownoir/meetingtz/issues</a></li>
               <li>By visiting the contact page on our website: <Link to="/contact" className="text-primary dark:text-primary-light hover:underline">Contact Us</Link></li>
             </ul>
           </div>

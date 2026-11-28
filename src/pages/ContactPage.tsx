@@ -82,16 +82,16 @@ const ContactPage: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <p className="font-semibold text-text-primary dark:text-text-primary-dark text-lg">Email</p>
-                        <p className="text-text-secondary dark:text-text-secondary-dark mt-1 mb-2">contact@meetingtz.app</p>
+                        <p className="font-semibold text-text-primary dark:text-text-primary-dark text-lg">GitHub</p>
+                        <p className="text-text-secondary dark:text-text-secondary-dark mt-1 mb-2">github.com/shadownoir/meetingtz</p>
                         <a 
-                          href="mailto:contact@meetingtz.app" 
+                          href="https://github.com/shadownoir/meetingtz/issues" target="_blank" rel="noopener noreferrer" 
                           className="inline-flex items-center text-primary dark:text-primary-light text-sm font-medium px-3 py-1.5 rounded-full bg-primary/5 dark:bg-primary-light/5 hover:bg-primary/10 dark:hover:bg-primary-light/10 transition-colors duration-200"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                           </svg>
-                          Send an email
+                          Open an issue
                         </a>
                       </div>
                     </div>
@@ -304,11 +304,11 @@ const ContactPage: React.FC = () => {
               },
               {
                 question: "How do I get support if I have a technical issue?",
-                answer: "You can contact our support team via this contact form or by emailing support@meetingtz.app. We aim to respond to all inquiries within 24 business hours."
+                answer: "MeetingTZ is a personal open-source project. The best way to report a problem is to open an issue at github.com/shadownoir/meetingtz/issues. The contact form on this page is a demonstration and does not send messages."
               },
               {
                 question: "Can I suggest new features?",
-                answer: "Absolutely! We love hearing from our users. You can suggest features via our contact form or by emailing ideas@meetingtz.app."
+                answer: "Absolutely! Suggestions are welcome as issues at github.com/shadownoir/meetingtz/issues."
               }
             ].map((faq, index) => (
               <div key={index} className="border-b border-border dark:border-border-dark last:border-0 pb-6 last:pb-0">

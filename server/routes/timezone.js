@@ -2,8 +2,13 @@ import express from 'express';
 import TimezoneConfig from '../models/TimezoneConfig.js';
 import User from '../models/User.js';
 import { trackActivity } from '../middleware/activityTracker.js';
+import { validateConfigBody } from '../middleware/validation.js';
+import { validateObjectIdParam } from '../middleware/security.js';
 
 const router = express.Router();
+
+// Reject malformed ids early (400 instead of a database cast error)
+router.param('id', validateObjectIdParam);
 
 // Get all timezone configurations for a user
 router.get('/', async (req, res) => {
@@ -24,7 +29,7 @@ router.get('/', async (req, res) => {
       timezoneConfigs 
     });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
@@ -46,12 +51,12 @@ router.get('/:id', trackActivity('timezone_view'), async (req, res) => {
     
     res.status(200).json({ timezoneConfig });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
 // Create a new timezone configuration
-router.post('/', trackActivity('timezone_create', req => ({ name: req.body.name })), async (req, res) => {
+router.post('/', validateConfigBody({ partial: false }), trackActivity('timezone_create', req => ({ name: req.body.name })), async (req, res) => {
   try {
     const userId = req.user.id;
     const { name, timezones, isDefault } = req.body;
@@ -72,8 +77,7 @@ router.post('/', trackActivity('timezone_create', req => ({ name: req.body.name 
       for (const field of requiredFields) {
         if (!timezone[field]) {
           return res.status(400).json({
-            message: `Missing required field '${field}' in timezone data`,
-            receivedData: timezone
+            message: `Missing required field '${field}' in timezone data`
           });
         }
       }
@@ -148,15 +152,13 @@ router.post('/', trackActivity('timezone_create', req => ({ name: req.body.name 
   } catch (error) {
     console.error('Error saving timezone configuration:', error);
     res.status(500).json({ 
-      message: 'Server error while saving configuration', 
-      error: error.message,
-      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      message: 'Server error while saving configuration'
     });
   }
 });
 
 // Update a timezone configuration
-router.put('/:id', trackActivity('timezone_update', req => ({ id: req.params.id })), async (req, res) => {
+router.put('/:id', validateConfigBody({ partial: true }), trackActivity('timezone_update', req => ({ id: req.params.id })), async (req, res) => {
   try {
     const userId = req.user.id;
     const configId = req.params.id;
@@ -181,8 +183,7 @@ router.put('/:id', trackActivity('timezone_update', req => ({ id: req.params.id 
         for (const field of requiredFields) {
           if (!timezone[field]) {
             return res.status(400).json({
-              message: `Missing required field '${field}' in timezone data`,
-              receivedData: timezone
+              message: `Missing required field '${field}' in timezone data`
             });
           }
         }
@@ -249,9 +250,7 @@ router.put('/:id', trackActivity('timezone_update', req => ({ id: req.params.id 
   } catch (error) {
     console.error('Error updating timezone configuration:', error);
     res.status(500).json({ 
-      message: 'Server error while updating configuration', 
-      error: error.message,
-      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      message: 'Server error while updating configuration'
     });
   }
 });
@@ -274,7 +273,7 @@ router.delete('/:id', trackActivity('timezone_delete', req => ({ id: req.params.
     
     res.status(200).json({ message: 'Timezone configuration deleted successfully' });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error' });
   }
 });
 

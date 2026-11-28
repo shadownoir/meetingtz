@@ -48,9 +48,15 @@ cp .env.example .env
 | `JWT_SECRET` | yes | Secret used to sign login tokens. The server exits at startup if it is missing. Generate a long random value: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `MONGODB_URI` | yes | MongoDB connection string. |
 | `PORT` | no | API port, default `5000`. |
-| `NODE_ENV` | no | Only printed in the startup log. |
+| `NODE_ENV` | no | Set to `production` for a real deployment. This enables the strict JWT secret check (below). |
+| `CORS_ORIGINS` | no | Comma-separated browser origins allowed to call the API. Not needed when the frontend and API share one origin. If unset, local development origins (`localhost`/`127.0.0.1` on ports 5173, 4173, 3000) are allowed outside production and no cross-origin requests are allowed in production. |
+| `TRUST_PROXY` | no | Set (for example `1`) when behind a reverse proxy so rate limiting sees real client IPs. |
+| `ENABLE_DEMO_UPGRADE` | no | `false` disables the simulated "Upgrade to Pro" endpoint. |
+| `RATE_LIMIT_DISABLED` | no | `true` disables rate limiting. Development/testing only; ignored in production. |
 
 Use a different, private `JWT_SECRET` for each environment and never commit `server/.env`. The value in `.env.example` is only a placeholder.
+
+With `NODE_ENV=production` the server **refuses to start** if `JWT_SECRET` is missing, shorter than 32 characters, low-entropy, or looks like a placeholder or example value. Outside production a weak secret only logs a warning.
 
 The frontend has no environment variables: it calls the relative path `/api`.
 
@@ -83,10 +89,26 @@ Open the URL Vite prints (default http://localhost:5173). The Vite dev server pr
 npm run build    # type-checks and writes the frontend to dist/
 ```
 
-- Run the backend with `npm start` in `server/`, with `JWT_SECRET`, `MONGODB_URI` and optionally `PORT` set in the process environment.
+- Run the backend with `npm start` in `server/`, with `NODE_ENV=production`, a generated `JWT_SECRET`, `MONGODB_URI` and, if the frontend is served from a different origin, `CORS_ORIGINS` set in the process environment.
 - The Express server does not serve the frontend. Host `dist/` on a static web server and route `/api` to the backend, because the frontend uses the relative `/api` path.
 - Serve over HTTPS.
-- Before going public: use a strong unique `JWT_SECRET`, do not seed the demo accounts, and consider restricting CORS (currently open to all origins) and adding rate limiting.
+- Before going public: use a strong unique `JWT_SECRET`, do not seed the demo accounts, set `CORS_ORIGINS` if needed and `TRUST_PROXY` when behind a proxy. The built-in rate limiter is in memory and per process; use a proxy-level limiter for anything beyond a demo. See the security notes in the README.
+
+## Dependency audit
+
+`npm audit` was run on both packages during release preparation (November 2026) and compatible fixes were applied with `npm audit fix` (never `--force`).
+
+| Package | Before | After |
+|---|---|---|
+| Backend (`server/`) | 11 (2 critical, 7 high, 2 moderate) | **0** (also removed the unused `uuid` dependency) |
+| Frontend (root) | 28 (1 critical, 21 high, 5 moderate, 1 low) | 12 (7 high, 5 moderate) |
+
+The remaining frontend findings all need major-version upgrades and were left alone on purpose:
+
+- **Development-only tooling, not part of the production build:** `vite` / `esbuild` (dev-server request and file-access advisories, relevant only when running `npm run dev` on an untrusted network), `@typescript-eslint/*` and `minimatch` (ReDoS in lint tooling), `glob` / `sucrase` (build tooling).
+- **`react-router` / `react-router-dom` (moderate, runtime):** an open-redirect advisory for `<Link>`/`navigate()` with attacker-controlled backslash URLs. MeetingTZ only navigates to fixed internal paths (`/login`, `/dashboard`, ...) and never to user-supplied URLs, so it is not reachable here. Upgrading requires React Router 7.
+
+Re-run `npm audit` before deploying; results change over time.
 
 ## Troubleshooting
 

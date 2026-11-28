@@ -252,7 +252,7 @@ const Layout = () => {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mt-0.5 text-primary dark:text-primary-light mr-2" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                   </svg>
-                  <span className="text-text-secondary dark:text-text-secondary-dark text-sm">info@meetingtz.com</span>
+                  <a href="https://github.com/shadownoir/meetingtz/issues" target="_blank" rel="noopener noreferrer" className="text-text-secondary dark:text-text-secondary-dark text-sm hover:text-primary dark:hover:text-primary-light transition-colors">GitHub Issues</a>
                 </li>
               </ul>
             </div>
@@ -298,10 +298,10 @@ const Layout = () => {
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-primary dark:text-primary-light mr-2" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
               </svg>
-              <span className="text-text-secondary dark:text-text-secondary-dark text-sm">  {new Date().getFullYear()} Meeting Time Zone Visualizer. Released under the MIT License.</span>
+              <span className="text-text-secondary dark:text-text-secondary-dark text-sm">© {new Date().getFullYear()} MeetingTZ. Released under the MIT License.</span>
             </div>
             <div className="text-text-secondary dark:text-text-secondary-dark text-sm">
-              Design by <a href="https://naabstore.com" target="_blank" rel="noopener noreferrer" className="text-primary dark:text-primary-light hover:underline">NaabStore</a>
+              Developed by <a href="https://github.com/shadownoir" target="_blank" rel="noopener noreferrer" className="text-primary dark:text-primary-light hover:underline">ShadowNoir</a>
             </div>
           </div>
         </div>

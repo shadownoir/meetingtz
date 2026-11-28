@@ -85,9 +85,15 @@ Edit `server/.env`:
 | `JWT_SECRET` | yes | Secret used to sign login tokens. Generate a long random value, for example `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. The server will not start without it. |
 | `MONGODB_URI` | yes | MongoDB connection string, e.g. `mongodb://localhost:27017/meeting-timezone-visualizer`. |
 | `PORT` | no | API port. Defaults to `5000`. |
-| `NODE_ENV` | no | Only printed in the startup log. |
+| `NODE_ENV` | no | Set to `production` for a real deployment. This turns on the strict secret check described below. |
+| `CORS_ORIGINS` | no | Comma-separated browser origins allowed to call the API, e.g. `https://meetingtz.example.org`. Not needed when the frontend and API share one origin. If unset, local development origins (`localhost` / `127.0.0.1` on ports 5173, 4173, 3000) are allowed outside production and no cross-origin requests are allowed in production. |
+| `TRUST_PROXY` | no | Set (for example `1`) when the API runs behind a reverse proxy, so rate limiting uses real client IPs. |
+| `ENABLE_DEMO_UPGRADE` | no | Set to `false` to disable the simulated "Upgrade to Pro" endpoint. |
+| `RATE_LIMIT_DISABLED` | no | `true` disables rate limiting. Development and testing only; ignored in production. |
 
 Use a unique, private `JWT_SECRET` for every environment. Never commit `.env`.
+
+**JWT secret rules.** With `NODE_ENV=production` the server refuses to start if `JWT_SECRET` is missing, shorter than 32 characters, low-entropy, or looks like a placeholder (for example the value in `.env.example`). Outside production a weak secret only logs a warning.
 
 ### 4. Run the app
 
@@ -116,7 +122,7 @@ This creates two demo accounts (`demo@example.com` for Basic and `pro@example.co
 npm run build    # outputs the frontend to dist/
 ```
 
-- The backend is a plain Node process: run `npm start` in `server/` with `JWT_SECRET`, `MONGODB_URI` and optionally `PORT` set in its environment.
+- The backend is a plain Node process: run `npm start` in `server/` with `NODE_ENV=production`, a generated `JWT_SECRET`, `MONGODB_URI` and, if the frontend is on another origin, `CORS_ORIGINS` set in its environment.
 - The Express server does **not** serve the frontend. Host `dist/` with any static web server and route `/api` to the backend (the frontend calls the relative path `/api`, as the Vite dev proxy does in development).
 - Before exposing an instance publicly, review [Security notes](#security-notes).
 
@@ -129,17 +135,41 @@ MeetingTZ is a portfolio project, not a production service.
 - **Simulated features:** payments, billing and the Pro plan are demonstration-only. The home-page testimonials are fictional. The contact form does not send messages.
 - **Not implemented:** features listed as planned in the docs (Google Calendar integration, export, team sharing, browser notifications).
 - **Meetings are saved on demand:** meetings you create on the timeline are stored when you press **Update** (or **Save As New**) on the configuration, and require a saved configuration first.
-- **No automated tests or CI.** The checks run during release preparation were manual (build plus a scripted browser walkthrough).
-- **Minimal hardening:** see the security notes below.
+- **No automated test suite or CI.** Checks were run manually with the scripts described under [Validation scripts](#validation-scripts).
+- **Hardening is basic**, not a substitute for a security review. See the security notes below.
 
 ## Security notes
 
-MeetingTZ is a personal project and has not been through a formal security review. Before deploying it publicly:
+MeetingTZ is a personal portfolio project. It has basic hardening, has not had an independent security audit, and should not be described as production-ready.
 
-- Set a strong, unique `JWT_SECRET`. Do not use the placeholder from `.env.example`.
-- Do not run the demo seed script against a production database, and delete the demo accounts if they exist.
-- The API currently allows requests from any origin and has no rate limiting. Consider restricting CORS and adding rate limiting and request validation in front of or inside the API.
-- Serve the app over HTTPS.
+**Implemented**
+
+- Production startup is refused for missing, short, low-entropy or placeholder JWT secrets (see [Configure the server](#3-configure-the-server)).
+- CORS uses an explicit allow-list (`CORS_ORIGINS`) instead of allowing every origin.
+- In-memory rate limiting on login (failed attempts only), registration, newsletter, the demo upgrade, and a general limit on write requests and on the API as a whole.
+- Server-side validation of auth, profile, configuration, meeting, settings and newsletter input. Unknown fields are dropped, so a client cannot set its own plan or other protected fields.
+- Requests containing MongoDB operator keys (`$ne`, `$gt`, ...) are rejected, and route ids must be valid ObjectIds.
+- Request bodies are limited to 100 KB. Passwords are hashed with bcrypt. JWTs are signed and verified with HS256 and expire after one day.
+- Every data route is scoped to the authenticated user; other users' configurations and meetings return 404/401.
+- Error responses are generic: no stack traces or database messages are sent to clients, and passwords are no longer logged.
+- The "Upgrade to Pro" endpoint is a simulation. It takes no payment, only changes the caller's own plan flag, labels its response as simulated and can be turned off with `ENABLE_DEMO_UPGRADE=false`. It must not be used as a real entitlement or authorization mechanism.
+
+**Known limitations**
+
+- Rate limiting is per process and in memory: it resets on restart and is not shared between instances. Use a reverse proxy or CDN limiter for anything public, and set `TRUST_PROXY` when behind one.
+- The login token is stored in the browser's `localStorage`, so an XSS bug would expose it.
+- Registration and newsletter responses reveal whether an e-mail address is already registered or subscribed.
+- No e-mail verification, password reset, account lockout or multi-factor authentication.
+- Do not run the demo seed script against a shared or production database, and delete the demo accounts if they exist.
+- Serve the app over HTTPS. The API sends basic security headers but no Content Security Policy.
+- Some frontend development dependencies still have npm audit advisories that need major-version upgrades. See the dependency notes in [docs/INSTALLATION.md](docs/INSTALLATION.md#dependency-audit).
+
+## Validation scripts
+
+These are manual helpers, not an automated test suite. They create fictional users in whatever database the target API uses, so run them only against a throw-away local database.
+
+- `server/scripts/security-smoke.mjs`: API checks for authentication, validation, NoSQL injection, cross-account access, CORS and rate limits. Start the API with `RATE_LIMIT_DISABLED=true` for the functional run, and without it for `--rate-limits`.
+- `scripts/validation/`: a Playwright browser walkthrough of the main user flows. See the README in that folder.
 
 ## Documentation
 
@@ -150,12 +180,17 @@ MeetingTZ is a personal project and has not been through a formal security revie
 - [docs/COMPONENTS.md](docs/COMPONENTS.md): component notes
 - [docs/TIMELINE.md](docs/TIMELINE.md): timeline implementation details
 - [docs/PROGRESS.md](docs/PROGRESS.md): development log
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): fonts, icons and dependency licenses
 
 ## License
 
-MeetingTZ is released under the [MIT License](LICENSE). Copyright (c) 2025 ShadowNoir.
+MeetingTZ's original source code and documentation are released under the [MIT License](LICENSE). Copyright (c) 2025 ShadowNoir.
 
-The footer of the app credits NaabStore for design. That credit is kept as originally written.
+The MIT License does not cover third-party material such as fonts, icons and dependencies, which keep their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Contact
+
+This is a personal open-source project. Use [GitHub Issues](https://github.com/shadownoir/meetingtz/issues) for questions, bug reports and suggestions. No e-mail address or website is offered for support.
 
 ## Acknowledgments
 

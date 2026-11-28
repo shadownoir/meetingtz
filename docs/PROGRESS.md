@@ -1,4 +1,4 @@
-# Meeting Timezone Visualizer - Progress Tracker
+# MeetingTZ - Progress Tracker
 
 ## Completed Tasks
 

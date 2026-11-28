@@ -2,6 +2,11 @@
   "name": "meeting-timezone-visualizer",
   "private": true,
   "license": "MIT",
+  "author": "ShadowNoir",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shadownoir/meetingtz.git"
+  },
   "version": "0.1.0",
   "type": "module",
   "scripts": {

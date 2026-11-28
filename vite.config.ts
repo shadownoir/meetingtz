@@ -17,6 +17,5 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
-    allowedHosts: ['meetingtz.com'],
   },
 })

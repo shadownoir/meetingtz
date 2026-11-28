@@ -1,6 +1,7 @@
 import express from 'express';
 import { verifyToken } from '../middleware/auth.js';
 import UserSettings from '../models/UserSettings.js';
+import { validateSettingsBody } from '../middleware/validation.js';
 
 const router = express.Router();
 
@@ -33,7 +34,7 @@ router.get('/', verifyToken, async (req, res) => {
 });
 
 // Update user settings
-router.put('/', verifyToken, async (req, res) => {
+router.put('/', verifyToken, validateSettingsBody, async (req, res) => {
   try {
     const {
       theme,

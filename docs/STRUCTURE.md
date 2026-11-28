@@ -1,4 +1,4 @@
-# Meeting Timezone Visualizer - Project Structure
+# MeetingTZ - Project Structure
 
 ## Directory Structure
 

@@ -8,10 +8,13 @@ export const verifyToken = (req, res, next) => {
   }
 
   // Split Bearer from the token
-  const token = authHeader.split(' ')[1];
+  const [scheme, token] = authHeader.split(' ');
+  if (scheme !== 'Bearer' || !token) {
+    return res.status(401).json({ message: 'Access denied. No token provided.' });
+  }
   
   try {
-    const verified = jwt.verify(token, process.env.JWT_SECRET);
+    const verified = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
     req.user = verified;
     next();
   } catch (error) {

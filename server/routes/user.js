@@ -1,5 +1,7 @@
 import express from 'express';
 import User from '../models/User.js';
+import { validateProfileUpdate } from '../middleware/validation.js';
+import { limiters } from '../middleware/security.js';
 
 const router = express.Router();
 
@@ -28,12 +30,12 @@ router.get('/profile', async (req, res) => {
     
     res.status(200).json({ user: userResponse });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
 // Update user profile
-router.put('/profile', async (req, res) => {
+router.put('/profile', validateProfileUpdate, async (req, res) => {
   try {
     const userId = req.user.id;
     const { fullName } = req.body;
@@ -63,15 +65,20 @@ router.put('/profile', async (req, res) => {
     
     res.status(200).json({ message: 'Profile updated successfully', user: userResponse });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
 // Upgrade to Pro plan
 // NOTE: MeetingTZ is free. The Pro upgrade (and the checkout UI that calls this route)
 // is an intentional demonstration of a SaaS-style flow. No payment is required or processed.
-router.post('/upgrade-to-pro', async (req, res) => {
+// It only changes the caller's own plan flag. It is NOT a payment or authorization mechanism:
+// do not build real entitlements on it. Set ENABLE_DEMO_UPGRADE=false to disable it.
+router.post('/upgrade-to-pro', limiters.upgrade, async (req, res) => {
   try {
+    if (process.env.ENABLE_DEMO_UPGRADE === 'false') {
+      return res.status(403).json({ message: 'The demonstration upgrade is disabled on this server' });
+    }
     const userId = req.user.id;
     
     // Find user
@@ -109,11 +116,12 @@ router.post('/upgrade-to-pro', async (req, res) => {
     };
     
     res.status(200).json({ 
-      message: 'Successfully upgraded to Pro plan', 
+      message: 'Successfully upgraded to Pro plan (simulated: no payment was processed)',
+      simulated: true,
       user: userResponse 
     });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
